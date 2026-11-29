@@ -11,17 +11,23 @@ class CalculatorWizard
 {
     public const SESSION_KEY = 'public_calculator_wizard';
 
+    public const CUSTOM_SENTINEL = 'custom';
+
     public function __construct(protected CalculateEmissions $calculator) {}
 
     /**
      * All boundaries in wizard order: scheme sort, then boundary sort.
      * When a scheme is selected in the current run, only that scheme's
-     * boundaries are returned.
+     * boundaries are returned. Returns empty when in custom mode.
      *
      * @return Collection<int, Boundary>
      */
     public function orderedBoundaries(): Collection
     {
+        if ($this->isCustomMode()) {
+            return new Collection;
+        }
+
         $query = Boundary::query()
             ->with('scheme')
             ->join('schemes', 'schemes.id', '=', 'boundaries.scheme_id')
@@ -38,6 +44,171 @@ class CalculatorWizard
         }
 
         return $query->get();
+    }
+
+    public function isCustomMode(): bool
+    {
+        $raw = session()->get(self::SESSION_KEY);
+
+        return is_array($raw) && ($raw['is_custom'] ?? false) === true;
+    }
+
+    /**
+     * @return array<int, array{uid: string, activity_id: int, option_id: ?int, quantity: float, sort: int}>
+     */
+    public function customEntries(): array
+    {
+        $raw = session()->get(self::SESSION_KEY);
+        $entries = $raw['custom_entries'] ?? [];
+
+        if (! is_array($entries)) {
+            return [];
+        }
+
+        return array_values(array_filter($entries, fn ($e) => is_array($e) && isset($e['activity_id'])));
+    }
+
+    /**
+     * @return array<int, array{uid: string, activity_id: int, option_id: ?int, quantity: float, sort: int}>
+     */
+    public function customStash(): array
+    {
+        $raw = session()->get(self::SESSION_KEY);
+        $stash = $raw['custom_stash'] ?? [];
+
+        return is_array($stash) ? array_values($stash) : [];
+    }
+
+    public function isCustomAtReview(): bool
+    {
+        $raw = session()->get(self::SESSION_KEY);
+
+        return is_array($raw) && ($raw['custom_at_review'] ?? false) === true;
+    }
+
+    public function startCustom(): void
+    {
+        $raw = session()->get(self::SESSION_KEY);
+        $existingCustom = [];
+        $stash = [];
+
+        if (is_array($raw)) {
+            $existingCustom = is_array($raw['custom_entries'] ?? null) ? $raw['custom_entries'] : [];
+            $stash = is_array($raw['custom_stash'] ?? null) ? $raw['custom_stash'] : [];
+            // If stash has data and live is empty, restore it
+            if ($existingCustom === [] && $stash !== []) {
+                $existingCustom = $stash;
+                $stash = [];
+            }
+        }
+
+        session()->put(self::SESSION_KEY, [
+            'current' => 0,
+            'entries' => [],
+            'scheme_id' => null,
+            'is_custom' => true,
+            'custom_entries' => $existingCustom,
+            'custom_stash' => $stash,
+            'custom_at_review' => false,
+        ]);
+    }
+
+    public function stashCustom(): void
+    {
+        $raw = session()->get(self::SESSION_KEY);
+
+        if (! is_array($raw) || ($raw['is_custom'] ?? false) !== true) {
+            return;
+        }
+
+        $live = is_array($raw['custom_entries'] ?? null) ? $raw['custom_entries'] : [];
+
+        session()->put(self::SESSION_KEY, [
+            'current' => 0,
+            'entries' => [],
+            'scheme_id' => null,
+            'is_custom' => false,
+            'custom_entries' => [],
+            'custom_stash' => $live,
+            'custom_at_review' => false,
+        ]);
+    }
+
+    public function restoreCustomStash(): void
+    {
+        $raw = session()->get(self::SESSION_KEY);
+        $stash = is_array($raw['custom_stash'] ?? null) ? $raw['custom_stash'] : [];
+        $live = is_array($raw['custom_entries'] ?? null) ? $raw['custom_entries'] : [];
+
+        $restored = $live !== [] ? $live : $stash;
+
+        session()->put(self::SESSION_KEY, [
+            'current' => 0,
+            'entries' => [],
+            'scheme_id' => null,
+            'is_custom' => true,
+            'custom_entries' => $restored,
+            'custom_stash' => [],
+            'custom_at_review' => false,
+        ]);
+    }
+
+    /**
+     * @param  array<int, array{activity_id: int|string, option_id?: int|string|null, quantity?: float|int|string|null, sort?: int, uid?: string}>  $items
+     */
+    public function saveCustomEntries(array $items): void
+    {
+        $normalized = [];
+        $sort = 0;
+
+        foreach ($items as $row) {
+            if (! is_array($row) || ! isset($row['activity_id']) || $row['activity_id'] === '') {
+                continue;
+            }
+
+            $uid = isset($row['uid']) && is_string($row['uid']) && $row['uid'] !== ''
+                ? $row['uid']
+                : 'c_'.uniqid().'_'.$sort;
+
+            $normalized[] = [
+                'uid' => $uid,
+                'activity_id' => (int) $row['activity_id'],
+                'option_id' => isset($row['option_id']) && $row['option_id'] !== null && $row['option_id'] !== ''
+                    ? (int) $row['option_id']
+                    : null,
+                'quantity' => isset($row['quantity']) && $row['quantity'] !== null && $row['quantity'] !== ''
+                    ? (float) $row['quantity']
+                    : 0.0,
+                'sort' => isset($row['sort']) ? (int) $row['sort'] : $sort,
+            ];
+            $sort++;
+        }
+
+        // Re-sort by sort field
+        usort($normalized, fn ($a, $b) => $a['sort'] <=> $b['sort']);
+
+        $raw = session()->get(self::SESSION_KEY) ?? [];
+        $raw['custom_entries'] = $normalized;
+        // Ensure custom flags persist
+        $raw['is_custom'] = true;
+        $raw['current'] = $raw['current'] ?? 0;
+        $raw['entries'] = $raw['entries'] ?? [];
+        $raw['custom_stash'] = $raw['custom_stash'] ?? [];
+        $raw['custom_at_review'] = $raw['custom_at_review'] ?? false;
+
+        session()->put(self::SESSION_KEY, $raw);
+    }
+
+    public function setCustomAtReview(bool $atReview): void
+    {
+        $raw = session()->get(self::SESSION_KEY);
+
+        if (! is_array($raw)) {
+            return;
+        }
+
+        $raw['custom_at_review'] = $atReview;
+        session()->put(self::SESSION_KEY, $raw);
     }
 
     /**
@@ -60,7 +231,7 @@ class CalculatorWizard
     }
 
     /**
-     * @return array{current: int, entries: array<string, array{option_id: ?int, quantity: float}>, scheme_id: ?int}|null
+     * @return array{current: int, entries: array<string, array{option_id: ?int, quantity: float}>, scheme_id: ?int, is_custom: bool, custom_entries: array, custom_stash: array, custom_at_review: bool}|null
      */
     public function state(): ?array
     {
@@ -74,15 +245,38 @@ class CalculatorWizard
             'current' => (int) $state['current'],
             'entries' => is_array($state['entries']) ? $state['entries'] : [],
             'scheme_id' => isset($state['scheme_id']) ? (int) $state['scheme_id'] : null,
+            'is_custom' => (bool) ($state['is_custom'] ?? false),
+            'custom_entries' => is_array($state['custom_entries'] ?? null) ? $state['custom_entries'] : [],
+            'custom_stash' => is_array($state['custom_stash'] ?? null) ? $state['custom_stash'] : [],
+            'custom_at_review' => (bool) ($state['custom_at_review'] ?? false),
         ];
     }
 
     public function start(?int $schemeId = null): void
     {
+        $raw = session()->get(self::SESSION_KEY);
+        $customEntries = [];
+        $customStash = [];
+
+        if (is_array($raw)) {
+            $customStash = is_array($raw['custom_stash'] ?? null) ? $raw['custom_stash'] : [];
+            $customEntries = is_array($raw['custom_entries'] ?? null) ? $raw['custom_entries'] : [];
+        }
+
+        // When leaving custom for official, stash custom live entries
+        if ($this->isCustomMode()) {
+            $customStash = $customEntries;
+            $customEntries = [];
+        }
+
         session()->put(self::SESSION_KEY, [
             'current' => 0,
             'entries' => [],
             'scheme_id' => $schemeId,
+            'is_custom' => false,
+            'custom_entries' => $customEntries,
+            'custom_stash' => $customStash,
+            'custom_at_review' => false,
         ]);
     }
 
@@ -130,6 +324,118 @@ class CalculatorWizard
     }
 
     /**
+     * Flat review data for custom entries.
+     *
+     * @return array{items: \Illuminate\Support\Collection, total: float, sources: \Illuminate\Support\Collection, filled: int, count: int, hotspot: ?array}
+     */
+    public function customReviewData(): array
+    {
+        $entries = $this->customEntries();
+
+        if ($entries === []) {
+            return [
+                'items' => collect(),
+                'total' => 0.0,
+                'sources' => collect(),
+                'filled' => 0,
+                'count' => 0,
+                'hotspot' => null,
+            ];
+        }
+
+        $activityIds = collect($entries)->pluck('activity_id')->unique()->values()->all();
+        $optionIds = collect($entries)->pluck('option_id')->filter(fn ($v) => $v !== null)->unique()->values()->all();
+
+        $activities = Activity::query()
+            ->with([
+                'activityUnit',
+                'emissionFactor.source',
+                'process',
+                'options' => fn ($q) => $q->orderBy('options.id'),
+                'options.activityUnit',
+                'options.emissionFactor.source',
+            ])
+            ->whereIn('id', $activityIds)
+            ->get()
+            ->keyBy('id');
+
+        $calcInput = array_map(fn ($e) => [
+            'activity_id' => $e['activity_id'],
+            'option_id' => $e['option_id'],
+            'quantity' => $e['quantity'],
+        ], $entries);
+
+        $calculation = $this->calculator->handle(['items' => $calcInput]);
+
+        // Map calc result by position (allow duplicates, so preserve order)
+        $calcResults = $calculation['items'] ?? [];
+        $calcTotal = (float) ($calculation['total'] ?? 0);
+
+        $enriched = collect();
+        $sources = collect();
+
+        foreach ($entries as $idx => $row) {
+            $calcRow = $calcResults[$idx] ?? ['quantity' => $row['quantity'], 'emission_result' => 0, 'option_id' => $row['option_id'] ?? null];
+            $activity = $activities->get($row['activity_id']);
+
+            if ($activity === null) {
+                continue;
+            }
+
+            $optionId = $calcRow['option_id'] ?? $row['option_id'] ?? null;
+            $option = $optionId !== null ? $activity->options->firstWhere('id', (int) $optionId) : null;
+
+            if ($option !== null) {
+                $factor = (float) ($option->emissionFactor?->ef_value ?? 0);
+                $unit = $option->activityUnit?->unit_name ?? $activity->activityUnit?->unit_name ?? '';
+                $source = $option->emissionFactor?->source;
+                $optionName = $option->description;
+            } else {
+                $factor = (float) ($activity->emissionFactor?->ef_value ?? 0);
+                $unit = $activity->activityUnit?->unit_name ?? '';
+                $source = $activity->emissionFactor?->source;
+                $optionName = null;
+            }
+
+            $isHeritage = $activity->emissionFactor === null && $activity->options->isEmpty();
+
+            if ($source !== null) {
+                $sources->push($source);
+            }
+
+            $enriched->push([
+                'uid' => $row['uid'],
+                'activity_id' => $activity->getKey(),
+                'activity' => $activity->description,
+                'process' => $activity->process?->description,
+                'option_id' => $optionId,
+                'option' => $optionName,
+                'quantity' => (float) ($calcRow['quantity'] ?? $row['quantity']),
+                'unit' => $unit,
+                'factor' => $factor,
+                'source' => $source?->title,
+                'source_link' => $source?->link_reference,
+                'emission' => (float) ($calcRow['emission_result'] ?? 0),
+                'is_heritage' => $isHeritage,
+                'sort' => $row['sort'] ?? $idx,
+            ]);
+        }
+
+        $sources = $sources->filter()->unique('id')->values();
+        $filled = $enriched->where(fn ($r) => (float) $r['quantity'] > 0)->count();
+        $hotspot = $enriched->sortByDesc('emission')->first();
+
+        return [
+            'items' => $enriched->sortBy('sort')->values(),
+            'total' => $calcTotal,
+            'sources' => $sources,
+            'filled' => $filled,
+            'count' => $enriched->count(),
+            'hotspot' => $hotspot,
+        ];
+    }
+
+    /**
      * Per-scheme totals for saved entries outside the given boundary.
      *
      * @param  array<string, array{option_id: ?int, quantity: float}>  $entries
@@ -137,6 +443,10 @@ class CalculatorWizard
      */
     public function baseTotals(Boundary $currentBoundary, array $entries): array
     {
+        if ($this->isCustomMode()) {
+            return [];
+        }
+
         $currentActivityIds = $currentBoundary->processes
             ->flatMap(fn ($process) => $process->activities->pluck('id'))
             ->map(fn ($id): string => (string) (int) $id)
