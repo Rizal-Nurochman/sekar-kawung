@@ -63,15 +63,15 @@
             <div>
                 <p class="text-base font-bold leading-6 tracking-[0.08em]">TENTANG SEKAR KAWUNG</p>
                 <h1 id="about-heading" class="mt-6 max-w-[688px] text-4xl font-bold leading-tight tracking-[-0.02em] sm:text-5xl sm:leading-[1.2]">
-                    Memahami Jejak di Balik Setiap Kain
+                    Mendukung Produksi Tekstil yang Berkelanjutan
                 </h1>
                 <div class="mt-6 space-y-[18px] text-base leading-[30px] lg:text-justify">
-                    <p>Kalkulator Karbon Sekar Kawung membantu pengguna memperkirakan emisi gas rumah kaca dari produksi tekstil, mulai dari budidaya biji kapas hingga kain jadi dalam batas produksi yang ditetapkan.</p>
-                    <p>Dengan mencatat data aktivitas, penggunaan material, dan konsumsi energi, pengguna dapat lebih memahami bagaimana setiap kegiatan produksi berkontribusi terhadap jejak karbon produk. Hasilnya menjadi titik awal untuk meninjau penggunaan sumber daya dan mengidentifikasi peluang perbaikan.</p>
+                    <p>Sekar Kawung merupakan platform kalkulator jejak karbon milik <strong>Yayasan Sekar Kawung</strong> yang dirancang untuk membantu pelaku Usaha Mikro, Kecil, dan Menengah (UMKM) tekstil di Indonesia menilai kinerja lingkungan produk mereka. Platform ini menyediakan sarana untuk memperkirakan emisi gas rumah kaca yang terkait dengan aktivitas produksi tekstil dalam batas sistem yang telah ditetapkan.</p>
+                    <p>Informasi yang dihasilkan dapat digunakan untuk mengidentifikasi tahapan produksi dengan kontribusi emisi terbesar serta menemukan peluang efisiensi penggunaan bahan baku, energi, air, dan sumber daya lainnya. Hasilnya diharapkan dapat menjadi bahan pertimbangan dalam pengambilan keputusan dan mendorong produksi tekstil yang lebih berkelanjutan.</p>
                 </div>
             </div>
             <img
-                src="{{ asset('images/landing/about-environment.png') }}"
+                src="{{ asset('images/landing/about-page.webp') }}"
                 alt="Ilustrasi bumi dengan bangunan, pohon, dan energi terbarukan"
                 width="1254"
                 height="1254"
@@ -85,19 +85,19 @@
         <div class="mx-auto grid w-full max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[600px_520px] lg:gap-20 lg:px-0">
             <div class="space-y-6">
                 <h2 id="report-heading" class="text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-[40px] sm:leading-[48px]">Apa Itu Laporan Jejak Karbon Produk?</h2>
-                <p class="text-lg leading-[30px] lg:text-justify">Laporan Jejak Karbon Produk merangkum perkiraan emisi gas rumah kaca suatu produk dalam batas produksi yang ditetapkan. Laporan ini menjelaskan apa yang dinilai, kegiatan apa saja yang disertakan, dan bagaimana hasilnya dihitung.</p>
-                <p class="text-lg leading-[30px] lg:text-justify">Hasil dinyatakan dalam ekuivalen karbon dioksida (CO₂e) dan perlu dibaca bersama kuantitas produk, periode pelaporan, sumber data, serta asumsi yang dipakai dalam penilaian.</p>
+                <p class="text-lg leading-[30px] lg:text-justify">Laporan Jejak Karbon Produk (Product Carbon Footprint/PCF Report) menyajikan estimasi total emisi gas rumah kaca (GRK) yang terkait dengan suatu produk tekstil berdasarkan batas sistem dan metode perhitungan yang telah ditetapkan.</p>
+                <p class="text-lg leading-[30px] lg:text-justify">Hasil perhitungan dinyatakan dalam satuan ekuivalen karbon dioksida (CO₂e). Laporan ini membantu pengguna memahami besarnya jejak karbon produk, mengenali sumber emisi utama, serta mengevaluasi peluang pengurangan emisi dalam proses produksi.</p>
             </div>
             <div>
                 <h3 class="text-2xl font-bold leading-8">Cakupan Laporan</h3>
                 <ul class="mt-6 space-y-4 text-lg leading-[30px]">
-                    <li class="flex gap-[14px]"><span aria-hidden="true">—</span><span>Produk dan kuantitas yang dinilai</span></li>
-                    <li class="flex gap-[14px]"><span aria-hidden="true">—</span><span>Batas produksi dan kegiatan yang disertakan</span></li>
-                    <li class="flex gap-[14px]"><span aria-hidden="true">—</span><span>Data aktivitas dan faktor emisi</span></li>
-                    <li class="flex gap-[14px]"><span aria-hidden="true">—</span><span>Total perkiraan emisi dan rincian aktivitas</span></li>
-                    <li class="flex gap-[14px]"><span aria-hidden="true">—</span><span>Sumber data, asumsi, dan keterbatasan</span></li>
+                    <li class="flex gap-[14px]"><span aria-hidden="true">1.</span><span>Deskripsi produk dan jumlah produk yang dinilai.</span></li>
+                    <li class="flex gap-[14px]"><span aria-hidden="true">2.</span><span>Batas sistem dan tahapan produksi yang diperhitungkan.</span></li>
+                    <li class="flex gap-[14px]"><span aria-hidden="true">3.</span><span>Data aktivitas dan faktor emisi yang digunakan.</span></li>
+                    <li class="flex gap-[14px]"><span aria-hidden="true">4.</span><span>Total estimasi emisi GRK dan rincian kontribusi setiap aktivitas.</span></li>
+                    <li class="flex gap-[14px]"><span aria-hidden="true">5.</span><span>Sumber data, asumsi, dan keterbatasan perhitungan.</span></li>
                 </ul>
-                <p class="mt-6 text-base leading-6">Emisi per satuan produk hanya ditampilkan jika kuantitas keluaran dan satuannya sudah ditetapkan.</p>
+                <p class="mt-6 text-base italic leading-6">Emisi per unit produk ditampilkan apabila jumlah produk dan satuan yang digunakan telah ditetapkan dengan jelas.</p>
             </div>
         </div>
     </section>
