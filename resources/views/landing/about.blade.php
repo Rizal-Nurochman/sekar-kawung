@@ -63,15 +63,15 @@
             <div>
                 <p class="text-base font-bold leading-6 tracking-[0.08em]">TENTANG SEKAR KAWUNG</p>
                 <h1 id="about-heading" class="mt-6 max-w-[688px] text-4xl font-bold leading-tight tracking-[-0.02em] sm:text-5xl sm:leading-[1.2]">
-                    Memahami Jejak di Balik Setiap Kain
+                    Mendukung Produksi Tekstil yang Berkelanjutan
                 </h1>
                 <div class="mt-6 space-y-[18px] text-base leading-[30px] lg:text-justify">
-                    <p>Kalkulator Karbon Sekar Kawung membantu pengguna memperkirakan emisi gas rumah kaca dari produksi tekstil, mulai dari budidaya biji kapas hingga kain jadi dalam batas produksi yang ditetapkan.</p>
-                    <p>Dengan mencatat data aktivitas, penggunaan material, dan konsumsi energi, pengguna dapat lebih memahami bagaimana setiap kegiatan produksi berkontribusi terhadap jejak karbon produk. Hasilnya menjadi titik awal untuk meninjau penggunaan sumber daya dan mengidentifikasi peluang perbaikan.</p>
+                    <p>Sekar Kawung merupakan platform kalkulator jejak karbon milik <strong>Yayasan Sekar Kawung</strong> yang dirancang untuk membantu pelaku Usaha Mikro, Kecil, dan Menengah (UMKM) tekstil di Indonesia menilai kinerja lingkungan produk mereka. Platform ini menyediakan sarana untuk memperkirakan emisi gas rumah kaca yang terkait dengan aktivitas produksi tekstil dalam batas sistem yang telah ditetapkan.</p>
+                    <p>Informasi yang dihasilkan dapat digunakan untuk mengidentifikasi tahapan produksi dengan kontribusi emisi terbesar serta menemukan peluang efisiensi penggunaan bahan baku, energi, air, dan sumber daya lainnya. Hasilnya diharapkan dapat menjadi bahan pertimbangan dalam pengambilan keputusan dan mendorong produksi tekstil yang lebih berkelanjutan.</p>
                 </div>
             </div>
             <img
-                src="{{ asset('images/landing/about-environment.png') }}"
+                src="{{ asset('images/landing/about-page.webp') }}"
                 alt="Ilustrasi bumi dengan bangunan, pohon, dan energi terbarukan"
                 width="1254"
                 height="1254"
