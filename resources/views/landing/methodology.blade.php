@@ -7,9 +7,9 @@
     ];
 
     $inputs = [
-        ['number' => '01', 'title' => 'Data Aktivitas', 'description' => 'Kuantitas sumber daya yang dipakai dalam kegiatan produksi yang disertakan, dicatat untuk periode penilaian dan kuantitas produksi yang konsisten.'],
-        ['number' => '02', 'title' => 'Faktor Emisi', 'description' => 'Nilai yang menyatakan emisi gas rumah kaca per satuan aktivitas. Sumber, satuan, relevansi geografis, dan tahun referensinya perlu didokumentasikan.'],
-        ['number' => '03', 'title' => 'Perkiraan Emisi', 'description' => 'Kontribusi terhitung dari suatu aktivitas, dinyatakan dalam ekuivalen karbon dioksida (CO₂e) jika faktor yang dipilih mewakili gabungan emisi gas rumah kaca.'],
+        ['number' => '01', 'title' => 'Tetapkan batas dan periode', 'description' => 'Tentukan produk, batas sistem, dan periode data yang akan dinilai agar perhitungan konsisten.'],
+        ['number' => '02', 'title' => 'Catat data aktivitas', 'description' => 'Masukkan kuantitas tiap sumber daya yang dipakai dalam kegiatan produksi pada batas yang dipilih.'],
+        ['number' => '03', 'title' => 'Hitung dan jumlahkan emisi', 'description' => 'Kalikan kuantitas dengan faktor emisi yang sesuai, lalu jumlahkan kontribusi tiap aktivitas menjadi total emisi (CO₂e).'],
     ];
 
     $examples = [
@@ -61,7 +61,7 @@
                 <p class="mt-4 text-base leading-6">Satuan aktivitas harus sama dengan satuan yang dipakai faktor emisi. Total emisi dihitung dengan menjumlahkan kontribusi yang disertakan tanpa penghitungan ganda.</p>
             </div>
 
-            <h3 class="mt-9 text-[32px] font-bold leading-10 tracking-[-0.02em]">Memahami Input</h3>
+            <h3 class="mt-9 text-[32px] font-bold leading-10 tracking-[-0.02em]">Alur Perhitungan</h3>
             <dl class="mt-9 border-t border-mist-100">
                 @foreach ($inputs as $input)
                     <div class="grid gap-3 border-b border-mist-100 py-6 sm:grid-cols-[30px_244px_minmax(0,1fr)] sm:gap-8">
