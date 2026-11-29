@@ -6,29 +6,47 @@
     'submitOnChange' => false,
     'confirmTitle' => 'Ganti skema?',
     'confirmMessage' => null,
+    'showCustom' => true,
 ])
 
 @php
+    use App\Actions\Public\CalculatorWizard;
+
     $schemes = collect($schemes);
     $isCompact = $variant === 'compact';
     $label = $isCompact ? 'Skema' : 'Skema perhitungan';
     $selectedValue = (string) ($selected ?? '');
-    $selectedScheme = $selectedValue === ''
+
+    $isCustomSelected = $selectedValue === CalculatorWizard::CUSTOM_SENTINEL;
+
+    $selectedScheme = $selectedValue === '' || $isCustomSelected
         ? null
         : $schemes->first(fn ($scheme) => (string) $scheme->getKey() === $selectedValue);
 
-    if ($selectedValue !== '' && $selectedScheme === null) {
+    if ($selectedValue !== '' && ! $isCustomSelected && $selectedScheme === null) {
         $selectedValue = '';
     }
 
-    $selectedName = $selectedScheme?->description ?? 'Semua skema';
+    $selectedName = $isCustomSelected
+        ? 'Skema Kustom — racik aktivitas sendiri'
+        : ($selectedScheme?->description ?? 'Semua skema');
 
-    $options = collect([['value' => '', 'name' => 'Semua skema']])
+    $options = collect([['value' => '', 'name' => 'Semua skema', 'kind' => 'all']])
         ->concat($schemes->map(fn ($scheme) => [
             'value' => (string) $scheme->getKey(),
             'name' => (string) $scheme->description,
-        ]))
-        ->values();
+            'kind' => 'scheme',
+        ]));
+
+    if ($showCustom) {
+        $options = $options->push([
+            'value' => CalculatorWizard::CUSTOM_SENTINEL,
+            'name' => 'Skema Kustom — racik aktivitas sendiri',
+            'kind' => 'custom',
+        ]);
+    }
+
+    $options = $options->values();
 @endphp
 
 <div
@@ -61,6 +79,9 @@
             @foreach ($schemes as $scheme)
                 <option value="{{ $scheme->id }}" @selected($selectedValue === (string) $scheme->id)>{{ $scheme->description }}</option>
             @endforeach
+            @if ($showCustom)
+                <option value="{{ \App\Actions\Public\CalculatorWizard::CUSTOM_SENTINEL }}" @selected($isCustomSelected)>Skema Kustom — racik aktivitas sendiri</option>
+            @endif
         </select>
 
         <div x-show="ready" x-cloak>
@@ -111,7 +132,7 @@
                     x-on:mouseleave="active = selectedIndex"
                     class="max-h-80 overflow-y-auto overscroll-contain p-1.5"
                 >
-                    <template x-for="(option, index) in options" :key="option.value">
+                    <template x-for="(option, index) in options" :key="option.value + '-' + index">
                         <li
                             role="option"
                             x-bind:id="'{{ $id }}-option-' + index"
@@ -123,9 +144,11 @@
                                 'bg-sage-50 font-semibold text-pine-900': option.value === value,
                                 'font-medium text-ink-soft': option.value !== value,
                                 'bg-sage-50/60': option.value !== value && active === index,
+                                'border-t border-line mt-1 pt-1': option.kind === 'custom',
                             }"
-                            class="flex cursor-pointer items-center rounded-lg px-3 py-3 text-[13.5px] leading-5 transition-colors"
+                            class="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-3 text-[13.5px] leading-5 transition-colors"
                         >
+                            <span x-show="option.kind === 'custom'" class="shrink-0 text-[13px]">✦</span>
                             <span class="min-w-0 flex-1 break-words" x-text="option.name"></span>
                         </li>
                     </template>
