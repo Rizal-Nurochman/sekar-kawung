@@ -223,7 +223,7 @@ export const customSchemeBuilder = (params = {}) => ({
     },
 
     syncHidden() {
-        // For recalculation, no hidden sync needed yet — hidden inputs are x-bound via rows
+        // For recalculation, no hidden sync needed yet - hidden inputs are x-bound via rows
         this.$dispatch('custom-recalculated');
     },
 

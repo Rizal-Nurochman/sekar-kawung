@@ -28,7 +28,7 @@
     }
 
     $selectedName = $isCustomSelected
-        ? 'Skema Kustom — racik aktivitas sendiri'
+        ? 'Racik Aktivitas Sendiri'
         : ($selectedScheme?->description ?? 'Semua skema');
 
     $options = collect([['value' => '', 'name' => 'Semua skema', 'kind' => 'all']])
@@ -41,7 +41,7 @@
     if ($showCustom) {
         $options = $options->push([
             'value' => CalculatorWizard::CUSTOM_SENTINEL,
-            'name' => 'Skema Kustom — racik aktivitas sendiri',
+            'name' => 'Racik Aktivitas Sendiri',
             'kind' => 'custom',
         ]);
     }
@@ -80,7 +80,7 @@
                 <option value="{{ $scheme->id }}" @selected($selectedValue === (string) $scheme->id)>{{ $scheme->description }}</option>
             @endforeach
             @if ($showCustom)
-                <option value="{{ \App\Actions\Public\CalculatorWizard::CUSTOM_SENTINEL }}" @selected($isCustomSelected)>Skema Kustom — racik aktivitas sendiri</option>
+                <option value="{{ \App\Actions\Public\CalculatorWizard::CUSTOM_SENTINEL }}" @selected($isCustomSelected)>Racik Aktivitas Sendiri</option>
             @endif
         </select>
 
