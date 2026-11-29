@@ -144,6 +144,8 @@
         </div>
     </footer>
 
+    <x-confirm-dialog />
+
     {{ $scripts ?? '' }}
 </body>
 </html>

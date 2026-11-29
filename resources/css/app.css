@@ -34,6 +34,11 @@
     --color-line: #dfe7e0;
     --color-line-strong: #cdd9d0;
     --color-ink-muted: #5d6d62;
+
+    /* Confirmation dialog motion and depth. */
+    --ease-out-quiet: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-quiet: cubic-bezier(0.4, 0, 1, 1);
+    --shadow-dialog: 0 24px 60px -24px rgba(0, 53, 36, 0.45);
 }
 
 @layer base {
@@ -154,5 +159,9 @@
 
     .btn-secondary {
         @apply border border-line-strong bg-white text-pine-900 hover:border-pine-900/30 hover:bg-sage-50;
+    }
+
+    .btn-danger {
+        @apply bg-red-700 text-white hover:bg-red-800;
     }
 }

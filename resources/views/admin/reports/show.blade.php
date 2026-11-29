@@ -222,7 +222,18 @@
     <x-admin.ui.panel class="mt-6" title="Zona berbahaya">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="max-w-[60ch] text-[13px] leading-6 text-ink-muted">Menghapus laporan juga menghapus seluruh item perhitungan di dalamnya. Tindakan ini tidak dapat dibatalkan.</p>
-            <form method="POST" action="{{ route('admin.reports.destroy', $report) }}" onsubmit="return confirm('Hapus laporan ini beserta seluruh itemnya?')">
+            <form
+                x-data="{}"
+                method="POST"
+                action="{{ route('admin.reports.destroy', $report) }}"
+                x-on:submit.prevent="$store.confirm.submit($event, {
+                    title: 'Hapus laporan ini?',
+                    description: 'Laporan ini beserta seluruh item perhitungan di dalamnya akan dihapus permanen.',
+                    confirmLabel: 'Hapus laporan',
+                    icon: 'trash',
+                    tone: 'danger',
+                })"
+            >
                 @csrf
                 @method('DELETE')
                 <x-admin.ui.button type="submit" variant="danger" size="sm">

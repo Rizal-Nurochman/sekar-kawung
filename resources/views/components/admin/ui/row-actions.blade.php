@@ -4,13 +4,14 @@
     'editLabel' => 'Ubah',
     'deleteRoute' => null,
     'deleteLabel' => 'Hapus',
-    'deleteConfirm' => 'Hapus data ini? Tindakan ini tidak dapat dibatalkan.',
+    'deleteConfirm' => null,
     'extra' => [],
 ])
 
 @php
     $extraLinks = collect($extra)->filter(fn ($link) => ! empty($link['route']));
     $hasActions = $editRoute || $deleteRoute || $extraLinks->isNotEmpty();
+    $confirmDescription = $deleteConfirm ?? $label.' akan dihapus dan tidak dapat dikembalikan.';
 @endphp
 
 @if ($hasActions)
@@ -43,7 +44,17 @@
                     @endforeach
 
                     @if ($deleteRoute)
-                        <form method="POST" action="{{ $deleteRoute }}" onsubmit="return confirm('{{ $deleteConfirm }}')">
+                        <form
+                            method="POST"
+                            action="{{ $deleteRoute }}"
+                            x-on:submit.prevent="$store.confirm.submit($event, {
+                                title: 'Hapus data ini?',
+                                description: @js($confirmDescription),
+                                confirmLabel: 'Hapus',
+                                icon: 'trash',
+                                tone: 'danger',
+                            })"
+                        >
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="flex w-full items-center gap-2 rounded-[0.4rem] px-2.5 py-1.5 text-left text-[13px] font-medium text-red-700 transition-colors hover:bg-red-50" role="menuitem">

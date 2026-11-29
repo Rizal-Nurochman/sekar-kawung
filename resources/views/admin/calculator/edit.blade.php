@@ -5,9 +5,23 @@
 <x-admin.layouts.app title="Kalkulator - Admin Sekar Kawung" heading="Kalkulator Emisi Karbon" subheading="Alur pengisian berurutan dari proses pertama hingga ulasan akhir.">
     @if (in_array($mode, ['step', 'review'], true))
         <x-slot:actions>
-            <form method="POST" action="{{ route('admin.calculator.reset') }}">
+            <form
+                x-data="{}"
+                method="POST"
+                action="{{ route('admin.calculator.reset') }}"
+                x-on:submit.prevent="$store.confirm.submit($event, {
+                    title: 'Ulangi dari awal?',
+                    description: 'Semua isian yang tersimpan akan dihapus. Skema yang dipilih tetap sama.',
+                    confirmLabel: 'Ulangi',
+                    icon: 'rotate',
+                    tone: 'default',
+                })"
+            >
                 @csrf
-                <x-admin.ui.button type="submit" variant="ghost" onclick="return confirm('Ulangi dari awal? Isian tersimpan akan dihapus.')">
+                <x-admin.ui.button
+                    type="submit"
+                    variant="ghost"
+                >
                     <x-lucide-rotate-ccw />
                     Ulangi
                 </x-admin.ui.button>

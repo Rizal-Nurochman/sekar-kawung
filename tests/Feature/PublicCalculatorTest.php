@@ -442,3 +442,30 @@ it('resets progress when the scheme is changed mid-run', function () {
     expect($wizard->state()['scheme_id'])->toBe($atbm->id)
         ->and($wizard->state()['entries'])->toBe([]);
 });
+
+it('renders every scheme in the picker on the start screen', function () {
+    $gedog = Scheme::factory()->create(['description' => 'Gedog Tuban', 'sort_order' => 1]);
+    $atbm = Scheme::factory()->create(['description' => 'Tenun ATBM Pisano', 'sort_order' => 2]);
+
+    Boundary::factory()->for($gedog)->create(['sort_order' => 1]);
+
+    $this->get(route('calculator'))->assertOk()
+        ->assertSee('Skema perhitungan', false)
+        ->assertSee('id="start-scheme"', false)
+        ->assertSee('id="start-scheme-trigger"', false)
+        ->assertSee('role="listbox"', false)
+        ->assertSee('Semua skema', false)
+        ->assertSee($gedog->description, false)
+        ->assertSee($atbm->description, false);
+});
+
+it('keeps the selected scheme in the native select on a step', function () {
+    [$scheme] = publicCalculatorContext();
+
+    $this->post(route('calculator.start'), ['scheme_id' => $scheme->id])->assertRedirect(route('calculator'));
+
+    $this->get(route('calculator'))->assertOk()
+        ->assertSee('id="scheme-picker"', false)
+        ->assertSee('name="scheme_id"', false)
+        ->assertSee('value="'.$scheme->id.'" selected', false);
+});

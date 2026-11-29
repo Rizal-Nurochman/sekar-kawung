@@ -172,6 +172,8 @@
         </div>
     </div>
 
+    <x-confirm-dialog />
+
     {{ $scripts ?? '' }}
 </body>
 </html>

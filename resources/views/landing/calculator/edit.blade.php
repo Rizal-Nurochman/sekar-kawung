@@ -17,18 +17,12 @@
         </section>
     @elseif ($mode === 'start')
         <section class="mx-auto flex min-h-[40dvh] w-full max-w-[1200px] items-center justify-center px-4 pb-20 sm:px-6 lg:px-0">
-            <div class="w-full max-w-xs text-center">
+            <div class="w-full max-w-md">
                 <h2 class="text-xl font-bold leading-7 tracking-tight text-pine-900">Kalkulator Emisi Karbon</h2>
 
-                <form id="start-form" method="POST" action="{{ route('calculator.start') }}" class="mt-6 text-left">
+                <form id="start-form" method="POST" action="{{ route('calculator.start') }}" class="mt-6">
                     @csrf
-                    <label for="start-scheme" class="text-[13px] font-medium text-ink-muted">Skema perhitungan</label>
-                    <select id="start-scheme" name="scheme_id" class="control mt-1 h-12 w-full">
-                        <option value="">Semua skema</option>
-                        @foreach ($schemes as $scheme)
-                            <option value="{{ $scheme->id }}" @selected((int) ($selectedSchemeId ?? 0) === (int) $scheme->id)>{{ $scheme->description }}</option>
-                        @endforeach
-                    </select>
+                    <x-landing.scheme-select id="start-scheme" :schemes="$schemes" :selected="$selectedSchemeId ?? null" />
                     <p class="mt-2 text-[13px] leading-5 text-ink-muted">Pilih satu skema, atau hitung semua skema sekaligus.</p>
                     <button id="start-calculator" type="submit" class="mt-4 inline-flex w-full items-center justify-center rounded-full bg-pine-900 px-6 py-3 text-base font-semibold leading-6 text-white transition-colors hover:bg-pine-950">
                         Mulai Menghitung
@@ -369,9 +363,20 @@
                             </button>
                         </form>
                         <div class="flex items-center gap-3">
-                            <form method="POST" action="{{ route('calculator.reset') }}">
+                            <form
+                                x-data="{}"
+                                method="POST"
+                                action="{{ route('calculator.reset') }}"
+                                x-on:submit.prevent="$store.confirm.submit($event, {
+                                    title: 'Ulangi dari awal?',
+                                    description: 'Semua isian yang tersimpan akan dihapus. Skema yang dipilih tetap sama.',
+                                    confirmLabel: 'Ulangi',
+                                    icon: 'rotate',
+                                    tone: 'default',
+                                })"
+                            >
                                 @csrf
-                                <button id="wizard-reset" type="submit" class="btn btn-secondary" onclick="return confirm('Ulangi dari awal? Isian tersimpan akan dihapus.')">
+                                <button id="wizard-reset" type="submit" class="btn btn-secondary">
                                     Ulangi
                                 </button>
                             </form>
