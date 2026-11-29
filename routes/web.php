@@ -29,6 +29,9 @@ Route::post('/calculator/mulai', [PublicCalculatorController::class, 'start'])->
 Route::post('/calculator/langkah', [PublicCalculatorController::class, 'step'])->name('calculator.step');
 Route::post('/calculator/ulasan/kembali', [PublicCalculatorController::class, 'backFromReview'])->name('calculator.backFromReview');
 Route::post('/calculator/ulang', [PublicCalculatorController::class, 'reset'])->name('calculator.reset');
+Route::post('/calculator/kustom/simpan', [PublicCalculatorController::class, 'customSave'])->name('calculator.custom.save');
+Route::post('/calculator/kustom/ulasan', [PublicCalculatorController::class, 'customReview'])->name('calculator.custom.review');
+Route::post('/calculator/kustom/ulasan/kembali', [PublicCalculatorController::class, 'backFromCustomReview'])->name('calculator.custom.backFromReview');
 Route::view('/methodology', 'landing.methodology')->name('methodology');
 Route::view('/about', 'landing.about')->name('about');
 

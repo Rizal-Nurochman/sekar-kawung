@@ -15,6 +15,10 @@
         <section class="mx-auto w-full max-w-[1200px] px-4 pb-20 sm:px-6 lg:px-0">
             <p class="text-[13px] leading-6 text-ink-muted">Belum ada skema atau proses yang tersedia saat ini.</p>
         </section>
+    @elseif ($mode === 'custom')
+        @include('landing.calculator._custom-canvas')
+    @elseif ($mode === 'custom-review')
+        @include('landing.calculator._custom-review')
     @elseif ($mode === 'start')
         <section class="mx-auto flex min-h-[40dvh] w-full max-w-[1200px] items-center justify-center px-4 pb-20 sm:px-6 lg:px-0">
             <div class="w-full max-w-md">
@@ -136,7 +140,7 @@
                                                         name="items[{{ $rowIndex }}][quantity]"
                                                         value="{{ $currentQuantity }}"
                                                         placeholder="0"
-                                                        aria-label="{{ $activity->description }} — kuantitas"
+                                                        aria-label="{{ $activity->description }}, kuantitas"
                                                         class="min-w-0 flex-1 bg-transparent px-3.5 text-[16px] tabular-nums text-ink-soft outline-none placeholder:text-slate-300"
                                                         data-quantity-input
                                                         data-base-ef="{{ (float) ($activity->emissionFactor?->ef_value ?? 0) }}"
