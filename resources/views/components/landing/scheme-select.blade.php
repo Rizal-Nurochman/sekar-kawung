@@ -31,26 +31,37 @@
         ? 'Racik Aktivitas Sendiri'
         : ($selectedScheme?->description ?? 'Semua skema');
 
-    $options = collect([['value' => '', 'name' => 'Semua skema', 'kind' => 'all']])
+    $sekarOptions = collect([['value' => '', 'name' => 'Semua skema', 'kind' => 'sekar', 'isDefault' => true]])
         ->concat($schemes->map(fn ($scheme) => [
             'value' => (string) $scheme->getKey(),
             'name' => (string) $scheme->description,
-            'kind' => 'scheme',
-        ]));
+            'kind' => 'sekar',
+            'isDefault' => false,
+        ]))->values();
 
+    $kustomOptions = collect();
     if ($showCustom) {
-        $options = $options->push([
+        $kustomOptions = $kustomOptions->push([
             'value' => CalculatorWizard::CUSTOM_SENTINEL,
             'name' => 'Racik Aktivitas Sendiri',
-            'kind' => 'custom',
+            'kind' => 'kustom',
+            'isDefault' => false,
         ]);
     }
 
-    $options = $options->values();
+    $sections = collect([
+        ['id' => 'sekar-kawung', 'label' => 'Sekar Kawung', 'options' => $sekarOptions],
+        ['id' => 'kustom', 'label' => 'Kustom', 'options' => $kustomOptions],
+    ])->filter(fn ($s) => $s['options']->isNotEmpty())->values();
+
+    $flatOptions = $sections->flatMap(fn ($sec) => collect($sec['options'])->map(fn ($opt) => array_merge($opt, ['sectionId' => $sec['id'], 'sectionLabel' => $sec['label']])))->values();
+    $options = $flatOptions->map(fn ($o) => ['value' => $o['value'], 'name' => $o['name'], 'kind' => $o['kind']])->values();
 @endphp
 
 <div
     x-data="schemeSelect({
+        sections: @js($sections),
+        flatOptions: @js($flatOptions),
         options: @js($options),
         selected: @js($selectedValue),
         submitOnChange: @js($submitOnChange),
@@ -75,12 +86,16 @@
             x-bind:hidden="ready"
             class="control {{ $isCompact ? 'h-10 w-full sm:w-80' : 'h-12 w-full' }}"
         >
-            <option value="" @selected($selectedValue === '')>Semua skema</option>
-            @foreach ($schemes as $scheme)
-                <option value="{{ $scheme->id }}" @selected($selectedValue === (string) $scheme->id)>{{ $scheme->description }}</option>
-            @endforeach
+            <optgroup label="Sekar Kawung">
+                <option value="" @selected($selectedValue === '')>Semua skema</option>
+                @foreach ($schemes as $scheme)
+                    <option value="{{ $scheme->id }}" @selected($selectedValue === (string) $scheme->id)>{{ $scheme->description }}</option>
+                @endforeach
+            </optgroup>
             @if ($showCustom)
-                <option value="{{ \App\Actions\Public\CalculatorWizard::CUSTOM_SENTINEL }}" @selected($isCustomSelected)>Racik Aktivitas Sendiri</option>
+                <optgroup label="Kustom">
+                    <option value="{{ \App\Actions\Public\CalculatorWizard::CUSTOM_SENTINEL }}" @selected($isCustomSelected)>Racik Aktivitas Sendiri</option>
+                </optgroup>
             @endif
         </select>
 
@@ -94,7 +109,7 @@
                 aria-controls="{{ $id }}-listbox"
                 aria-labelledby="{{ $id }}-label {{ $id }}-value"
                 x-bind:aria-expanded="open"
-                x-bind:aria-activedescendant="open ? '{{ $id }}-option-' + active : null"
+                x-bind:aria-activedescendant="open ? flatOptions[active]?.value ? '{{ $id }}-option-' + active : null : null"
                 x-bind:title="selectedName"
                 x-on:click="toggle()"
                 x-on:keydown="onKeydown($event)"
@@ -124,41 +139,42 @@
                 x-transition:leave-end="opacity-0 -translate-y-1 scale-[0.98] motion-reduce:transform-none"
                 class="absolute left-0 top-full z-30 mt-2 overflow-hidden rounded-panel border border-line bg-white shadow-[0_20px_44px_-16px_rgba(0,53,36,0.28)] {{ $isCompact ? 'w-full sm:w-80' : 'w-full' }}"
             >
-                <ul
-                    x-ref="list"
-                    id="{{ $id }}-listbox"
-                    role="listbox"
-                    aria-labelledby="{{ $id }}-label"
-                    x-on:mouseleave="active = selectedIndex"
-                    class="max-h-80 overflow-y-auto overscroll-contain p-1.5"
-                >
-                    <template x-for="(option, index) in options" :key="option.value + '-' + index">
-                        <li
-                            role="option"
-                            x-bind:id="'{{ $id }}-option-' + index"
-                            x-bind:aria-selected="option.value === value"
-                            x-on:click="select(index)"
-                            x-on:mousedown.prevent
-                            x-on:mouseenter="active = index"
-                            x-bind:class="{
-                                'bg-sage-50 font-semibold text-pine-900': option.value === value,
-                                'font-medium text-ink-soft': option.value !== value,
-                                'bg-sage-50/60': option.value !== value && active === index,
-                                'border-t border-line mt-1 pt-1': option.kind === 'custom',
-                            }"
-                            class="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-3 text-[13.5px] leading-5 transition-colors"
-                        >
-                            <span x-show="option.kind === 'custom'" class="shrink-0 text-[13px]">✦</span>
-                            <span class="min-w-0 flex-1 break-words" x-text="option.name"></span>
-                        </li>
+<div
+                x-ref="list" id="{{ $id }}-listbox" role="listbox" aria-labelledby="{{ $id }}-label" x-on:mouseleave="active = selectedIndex" class="max-h-80 overflow-y-auto overscroll-contain">
+                    <template x-for="(section, sIdx) in sections" :key="section.id">
+                        <div role="group" x-bind:aria-labelledby="'{{ $id }}-group-' + section.id" x-bind:class="sIdx > 0 ? 'border-t border-line bg-foam-50/50' : ''">
+                            <p x-bind:id="'{{ $id }}-group-' + section.id" class="px-3.5 pt-2.5 pb-1 text-[11px] font-semibold tracking-wide text-ink-muted" x-text="section.label"></p>
+                            <ul class="p-1.5 pt-0">
+                                <template x-for="(opt, oIdx) in section.options" :key="section.id + '-' + opt.value">
+                                    <li
+                                        role="option"
+                                        x-bind:id="'{{ $id }}-option-' + flatIndexFor(section.id, opt.value)"
+                                        x-bind:aria-selected="opt.value === value"
+                                        x-on:click="select(flatIndexFor(section.id, opt.value))"
+                                        x-on:mousedown.prevent
+                                        x-on:mouseenter="active = flatIndexFor(section.id, opt.value)"
+                                        x-bind:class="{
+                                            'bg-sage-50 font-semibold text-pine-900': opt.value === value,
+                                            'font-medium text-ink-soft': opt.value !== value,
+                                            'bg-sage-50/60': opt.value !== value && active === flatIndexFor(section.id, opt.value),
+                                        }"
+                                        class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-[13.5px] leading-5 transition-colors"
+                                    >
+                                        <template x-if="opt.kind === 'sekar'">
+                                            <img src="{{ asset('images/landing/hero-mark.png') }}" alt="" width="24" height="24" class="size-6 shrink-0 rounded object-contain" aria-hidden="true" loading="lazy" decoding="async">
+                                        </template>
+                                        <template x-if="opt.kind === 'kustom'">
+                                            <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-foam-100 text-[13px] text-pine-900" aria-hidden="true">✎</span>
+                                        </template>
+                                        <span class="min-w-0 flex-1 truncate" x-text="opt.name"></span>
+                                        <span x-show="opt.isDefault" class="shrink-0 rounded-full bg-sage-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-pine-900">Default</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
                     </template>
-                </ul>
+                </div>
 
-                @if ($confirmMessage)
-                    <p class="border-t border-line bg-foam-50 px-3.5 py-2.5 text-xs leading-4 text-ink-muted">
-                        {{ $confirmMessage }}
-                    </p>
-                @endif
             </div>
         </div>
     </div>

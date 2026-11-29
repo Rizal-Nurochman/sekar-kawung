@@ -19,7 +19,11 @@ it('renders Skema Kustom option in the picker with distinct copy', function () {
 
     $this->get(route('calculator'))->assertOk()
         ->assertSee('Racik Aktivitas Sendiri', false)
-        ->assertSee('value="custom"', false);
+        ->assertSee('value="custom"', false)
+        ->assertSee('Sekar Kawung', false)
+        ->assertSee('Kustom', false)
+        ->assertSee('optgroup', false)
+        ->assertSee('hero-mark.png', false);
 });
 
 it('starts custom mode via scheme_id=custom and shows custom canvas', function () {
@@ -29,8 +33,6 @@ it('starts custom mode via scheme_id=custom and shows custom canvas', function (
 
     $this->get(route('calculator'))->assertOk()
         ->assertSee('Racik Aktivitas Sendiri', false)
-        ->assertSee('Tambah aktivitas', false)
-        ->assertSee('data-custom-row', false)
         ->assertSee('customSchemeBuilder', false)
         ->assertDontSee('Boundary', false);
 

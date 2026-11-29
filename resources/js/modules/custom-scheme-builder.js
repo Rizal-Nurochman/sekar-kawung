@@ -6,40 +6,38 @@ const trimNumber = (value, precision) => {
 const formatEmission = (value) => trimNumber(Number(value) || 0, 4);
 
 export const customSchemeBuilder = (params = {}) => ({
-    library: Array.isArray(params.library) ? params.library : [],
+    libraryFlat: [],
+    libraryGroups: [],
     rows: [],
-    searchStates: {}, // uid -> { query, open, activeIndex }
+    searchStates: {},
     uidCounter: 0,
 
     init() {
+        const raw = params.library;
+        if (Array.isArray(raw)) {
+            this.libraryFlat = raw;
+            this.libraryGroups = [{ key: 'all', name: 'Semua', count: raw.length, activities: raw, sort: 1 }];
+        } else if (raw && typeof raw === 'object') {
+            this.libraryFlat = Array.isArray(raw.flat) ? raw.flat : [];
+            this.libraryGroups = Array.isArray(raw.groups) ? raw.groups : [];
+        }
+
         const entries = Array.isArray(params.entries) ? params.entries : [];
-        // entries from server: [{uid, activity_id, option_id, quantity, sort}]
-        // Build id map
-        const libById = new Map(this.library.map((a) => [Number(a.id), a]));
+        const flatById = new Map(this.libraryFlat.map((a) => [Number(a.id), a]));
 
         entries.forEach((entry, idx) => {
             const uid = entry.uid ?? `c_${this.uidCounter++}_${idx}`;
-            const lib = libById.get(Number(entry.activity_id));
-            const row = this.buildRow(uid, lib ?? null, entry.option_id ?? null, entry.quantity ?? 0, entry.sort ?? idx);
+            const lib = flatById.get(Number(entry.activity_id));
+            const row = this.buildRow(uid, lib ?? null, entry.option_id ?? null, entry.quantity ?? 0, entry.sort ?? idx, entry.activity_id);
             this.rows.push(row);
-            this.searchStates[uid] = { query: lib ? lib.description : '', open: false, activeIndex: 0 };
-            // Keep counter consistent
-            if (typeof uid === 'string') {
-                const m = uid.match(/_(\d+)_/);
-                if (m) {
-                    const n = Number.parseInt(m[1], 10);
-                    if (! Number.isNaN(n) && n >= this.uidCounter) {
-                        this.uidCounter = n + 1;
-                    }
-                }
-            }
+            this.searchStates[uid] = { query: lib ? lib.description : '', open: false, flatIndex: 0, activeGroupKey: null };
         });
 
         this.uidCounter = Math.max(this.uidCounter, this.rows.length);
         this.$nextTick(() => this.syncHidden());
     },
 
-    buildRow(uid, lib, optionId, quantity, sort) {
+    buildRow(uid, lib, optionId, quantity, sort, rawActivityId = null) {
         const optionIdNum = optionId != null && optionId !== '' ? Number(optionId) : null;
         let unit = lib?.unit ?? '';
         let ef = lib?.ef ?? 0;
@@ -56,12 +54,14 @@ export const customSchemeBuilder = (params = {}) => ({
 
         return {
             uid: String(uid),
-            activity_id: lib ? Number(lib.id) : null,
+            activity_id: lib ? Number(lib.id) : (rawActivityId != null ? Number(rawActivityId) : null),
+            raw_activity_id: rawActivityId != null ? Number(rawActivityId) : null,
             option_id: optionIdNum,
             quantity: quantity != null && quantity !== '' ? Number(quantity) : 0,
             unit,
             ef,
-            processName: lib?.process ?? '',
+            processName: lib?.process ?? lib?.processRaw ?? '',
+            processKey: lib?.processKey ?? '',
             hasOptions,
             optionsList,
             isHeritage: Boolean(lib?.isHeritage),
@@ -70,47 +70,53 @@ export const customSchemeBuilder = (params = {}) => ({
         };
     },
 
-    get filteredLibrary() {
-        // Used per row via method filteredFor(uid)
-        return this.library;
+    filteredGroupsFor(uid) {
+        const state = this.searchStates[uid];
+        const q = (state?.query ?? '').toLowerCase().trim();
+        if (q === '') return this.libraryGroups;
+
+        const filtered = [];
+        for (const group of this.libraryGroups) {
+            const matched = group.activities.filter((a) => {
+                const hay = `${a.description} ${a.process ?? ''} ${a.unit ?? ''}`.toLowerCase();
+                return hay.includes(q);
+            });
+            if (matched.length > 0) filtered.push({ ...group, activities: matched });
+        }
+
+        return filtered;
+    },
+
+    // Flatten grouped result for keyboard nav + legacy filteredFor
+    filteredFlatFor(uid) {
+        return this.filteredGroupsFor(uid).flatMap((g) => g.activities);
     },
 
     filteredFor(uid) {
+        return this.filteredFlatFor(uid);
+    },
+
+    // For template: get active flat item
+    activeItemFor(uid) {
         const state = this.searchStates[uid];
-        const q = (state?.query ?? '').toLowerCase().trim();
-        if (q === '') {
-            return this.library;
-        }
-        return this.library.filter((a) => {
-            const hay = `${a.description} ${a.process ?? ''} ${a.unit ?? ''}`.toLowerCase();
-            return hay.includes(q);
-        });
+        if (!state) return null;
+        const flat = this.filteredFlatFor(uid);
+        return flat[state.flatIndex] ?? null;
     },
 
     addRow() {
         const uid = `c_new_${this.uidCounter++}_${Date.now()}`;
         this.rows.push({
-            uid,
-            activity_id: null,
-            option_id: null,
-            quantity: 0,
-            unit: '',
-            ef: 0,
-            processName: '',
-            hasOptions: false,
-            optionsList: [],
-            isHeritage: false,
-            sort: this.rows.length,
-            libDescription: '',
+            uid, activity_id: null, raw_activity_id: null, option_id: null, quantity: 0, unit: '', ef: 0,
+            processName: '', processKey: '', hasOptions: false, optionsList: [], isHeritage: false, sort: this.rows.length, libDescription: '',
         });
-        this.searchStates[uid] = { query: '', open: true, activeIndex: 0 };
+        this.searchStates[uid] = { query: '', open: true, flatIndex: 0, activeGroupKey: null };
         this.$nextTick(() => this.syncHidden());
     },
 
     removeRow(uid) {
         this.rows = this.rows.filter((r) => r.uid !== uid);
         delete this.searchStates[uid];
-        // Re-sort
         this.rows.forEach((r, idx) => { r.sort = idx; });
         this.$nextTick(() => this.syncHidden());
     },
@@ -139,42 +145,29 @@ export const customSchemeBuilder = (params = {}) => ({
         const state = this.searchStates[uid];
         if (state) {
             state.open = true;
-            state.activeIndex = 0;
+            state.flatIndex = 0;
         }
     },
 
     comboboxKeydown(event, uid) {
         const state = this.searchStates[uid];
         if (!state) return;
-        const filtered = this.filteredFor(uid);
+        const flat = this.filteredFlatFor(uid);
         switch (event.key) {
             case 'ArrowDown':
                 event.preventDefault();
-                if (!state.open) {
-                    state.open = true;
-                    return;
-                }
-                state.activeIndex = Math.min(filtered.length - 1, state.activeIndex + 1);
+                if (!state.open) { state.open = true; return; }
+                state.flatIndex = Math.min(flat.length - 1, state.flatIndex + 1);
                 break;
             case 'ArrowUp':
                 event.preventDefault();
-                if (!state.open) {
-                    state.open = true;
-                    state.activeIndex = filtered.length - 1;
-                    return;
-                }
-                state.activeIndex = Math.max(0, state.activeIndex - 1);
+                if (!state.open) { state.open = true; state.flatIndex = flat.length - 1; return; }
+                state.flatIndex = Math.max(0, state.flatIndex - 1);
                 break;
             case 'Enter':
                 event.preventDefault();
-                if (!state.open) {
-                    state.open = true;
-                    return;
-                }
-                {
-                    const item = filtered[state.activeIndex];
-                    if (item) this.selectActivity(uid, item);
-                }
+                if (!state.open) { state.open = true; return; }
+                { const item = flat[state.flatIndex]; if (item) this.selectActivity(uid, item); }
                 break;
             case 'Escape':
                 state.open = false;
@@ -186,12 +179,13 @@ export const customSchemeBuilder = (params = {}) => ({
         const row = this.rows.find((r) => r.uid === uid);
         if (!row) return;
         row.activity_id = Number(libItem.id);
+        row.raw_activity_id = Number(libItem.id);
         row.hasOptions = Boolean(libItem.hasOptions);
         row.optionsList = libItem.options ?? [];
-        row.processName = libItem.process ?? '';
+        row.processName = libItem.process ?? libItem.processRaw ?? '';
+        row.processKey = libItem.processKey ?? '';
         row.isHeritage = Boolean(libItem.isHeritage);
         row.libDescription = libItem.description ?? '';
-        // Reset option
         row.option_id = null;
         row.unit = libItem.unit ?? '';
         row.ef = libItem.ef ?? 0;
@@ -200,7 +194,7 @@ export const customSchemeBuilder = (params = {}) => ({
         if (state) {
             state.query = libItem.description ?? '';
             state.open = false;
-            state.activeIndex = 0;
+            state.flatIndex = 0;
         }
         this.$nextTick(() => this.syncHidden());
     },
@@ -208,46 +202,27 @@ export const customSchemeBuilder = (params = {}) => ({
     onOptionChange(row) {
         const optId = row.option_id != null ? Number(row.option_id) : null;
         if (optId == null) {
-            // fallback to activity base
-            const lib = this.library.find((a) => Number(a.id) === Number(row.activity_id));
+            const lib = this.libraryFlat.find((a) => Number(a.id) === Number(row.activity_id));
             row.unit = lib?.unit ?? '';
             row.ef = lib?.ef ?? 0;
         } else {
             const opt = row.optionsList.find((o) => Number(o.id) === optId);
-            if (opt) {
-                row.unit = opt.unit || row.unit || '';
-                row.ef = opt.ef ?? row.ef;
-            }
+            if (opt) { row.unit = opt.unit || row.unit || ''; row.ef = opt.ef ?? row.ef; }
         }
         this.$nextTick(() => this.syncHidden());
     },
 
-    syncHidden() {
-        // For recalculation, no hidden sync needed yet - hidden inputs are x-bound via rows
-        this.$dispatch('custom-recalculated');
-    },
+    syncHidden() { this.$dispatch('custom-recalculated'); },
 
     rowEmission(row) {
         const qty = Number(row.quantity) || 0;
         if (qty === 0) return 0;
         if (row.hasOptions && (row.option_id == null || row.option_id === '')) return 0;
-        const factor = Number(row.ef) || 0;
-        return qty * factor;
+        return qty * (Number(row.ef) || 0);
     },
 
-    get total() {
-        return this.rows.reduce((sum, r) => sum + this.rowEmission(r), 0);
-    },
-
-    get formattedTotal() {
-        return formatEmission(this.total);
-    },
-
-    get count() {
-        return this.rows.length;
-    },
-
-    selectOnFocus(event) {
-        try { event.target.select(); } catch (_) {}
-    },
+    get total() { return this.rows.reduce((s, r) => s + this.rowEmission(r), 0); },
+    get formattedTotal() { return formatEmission(this.total); },
+    get count() { return this.rows.length; },
+    selectOnFocus(e) { try { e.target.select(); } catch (_) {} },
 });

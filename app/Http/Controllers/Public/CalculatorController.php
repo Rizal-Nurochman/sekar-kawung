@@ -34,7 +34,6 @@ class CalculatorController extends Controller
                     'schemes' => $schemes,
                     'selectedSchemeId' => $selectedSchemeId,
                     'isCustomMode' => true,
-                    'customConfirmMessage' => 'Isian kustom akan disimpan dan bisa dipulihkan saat kembali ke Kustom.',
                 ]);
             }
 
@@ -49,7 +48,6 @@ class CalculatorController extends Controller
                 'customEntries' => $customEntries,
                 'activityLibrary' => $activityLibrary,
                 'isCustomMode' => true,
-                'customConfirmMessage' => 'Isian kustom akan disimpan dan bisa dipulihkan saat kembali ke Kustom.',
             ]);
         }
 
@@ -281,7 +279,13 @@ class CalculatorController extends Controller
     }
 
     /**
-     * @return array<int, array{id: int, description: string, process: ?string, unit: string, ef: float, hasOptions: bool, isHeritage: bool, options: array<int, array{id: int, description: string, unit: string, ef: float}>}>
+     * Temporary fix: grouped by collapsed Process (10 unique), all warna listed.
+     * Activities deduped inside each group by normalized description.
+     *
+     * @return array{
+     *   flat: array<int, array{id: int, description: string, process: ?string, processKey: string, unit: string, ef: float, hasOptions: bool, isHeritage: bool, options: array}>,
+     *   groups: array<int, array{key: string, name: string, count: int, activities: array}>
+     * }
      */
     private function activityLibrary(): array
     {
@@ -299,7 +303,7 @@ class CalculatorController extends Controller
             ->orderBy('id')
             ->get();
 
-        return $activities->map(function (Activity $activity): array {
+        $flat = $activities->map(function (Activity $activity): array {
             $hasOptions = $activity->options->isNotEmpty();
             $isHeritage = $activity->emission_factor_id === null && ! $hasOptions;
 
@@ -307,6 +311,8 @@ class CalculatorController extends Controller
                 'id' => (int) $activity->getKey(),
                 'description' => (string) $activity->description,
                 'process' => $activity->process?->description ? (string) $activity->process->description : null,
+                'processKey' => $this->normalizeProcessKey($activity->process?->description ?? ''),
+                'processRaw' => $activity->process?->description ?? '',
                 'unit' => (string) ($activity->activityUnit?->unit_name ?? ''),
                 'ef' => (float) ($activity->emissionFactor?->ef_value ?? 0),
                 'hasOptions' => $hasOptions,
@@ -319,5 +325,106 @@ class CalculatorController extends Controller
                 ])->values()->all(),
             ];
         })->values()->all();
+
+        // For Kustom display: trim transport names to "Transport" (same EF across all transport rows, quantity x option EF)
+        $flatForKustom = array_map(function (array $item): array {
+            if ($this->isTransportActivity($item['description'])) {
+                $item['description'] = 'Transport';
+                $item['_transport'] = true;
+            }
+
+            return $item;
+        }, $flat);
+
+        // Group by processKey, dedupe activities inside each group by normalized description
+        // After transport trim, all "Transport ke X" collapse to one "Transport" per group
+        $grouped = [];
+        $seenInGroup = []; // [processKey => [normDesc => true]]
+
+        foreach ($flatForKustom as $item) {
+            $pKey = $item['processKey'];
+            if ($pKey === '') {
+                $pKey = 'lainnya';
+            }
+
+            if (! isset($grouped[$pKey])) {
+                $grouped[$pKey] = [
+                    'key' => $pKey,
+                    'name' => $item['processRaw'] ?: $item['process'] ?: 'Lainnya',
+                    'rawNames' => [],
+                    'activities' => [],
+                ];
+                $seenInGroup[$pKey] = [];
+            }
+
+            if (! in_array($item['processRaw'], $grouped[$pKey]['rawNames'], true) && $item['processRaw'] !== '') {
+                $grouped[$pKey]['rawNames'][] = $item['processRaw'];
+            }
+
+            $normDesc = $this->normalizeActivityKey($item['description']);
+            if (isset($seenInGroup[$pKey][$normDesc])) {
+                continue;
+            }
+            $seenInGroup[$pKey][$normDesc] = true;
+
+            $grouped[$pKey]['activities'][] = $item;
+        }
+
+        // Sort groups by desired order: budidaya first, then paska, benang, batik, pewarnaan
+        $orderMap = [
+            'mengolah tanah/media tanam' => 1,
+            'pemeliharaan tanaman kapas' => 2,
+            'pemanenan' => 3,
+            'paska panen' => 4,
+            'pembuatan benang' => 5,
+            'membatik tulis tangan' => 6,
+            'pewarnaan batik (biru)' => 7,
+            'pewarnaan batik (cokelat)' => 8,
+            'pewarnaan batik (warna lainnya)' => 9,
+            'pewarnaan batik (putih)' => 10,
+        ];
+
+        $groupsList = collect($grouped)->map(function ($g) use ($orderMap): array {
+            $key = $g['key'];
+            // Choose clean display name: strip "Proses " prefix for canvas headers
+            $display = preg_replace('/^Proses\s+/i', '', $g['name']);
+            $display = trim($display);
+
+            return [
+                'key' => $key,
+                'name' => $display !== '' ? $display : $g['name'],
+                'count' => count($g['activities']),
+                'sort' => $orderMap[$key] ?? 99,
+                'activities' => $g['activities'],
+            ];
+        })->sortBy('sort')->values()->all();
+
+        return [
+            'flat' => $flat,
+            'groups' => $groupsList,
+        ];
+    }
+
+    private function normalizeProcessKey(string $name): string
+    {
+        $s = strtolower(trim($name));
+        // Remove leading "proses " if present for grouping, but keep parens for warna distinction
+        // Untuk Kustom kita ingin semua warna tetap terpisah, jadi keep full lowercased
+        // Collapse "pembuatan benang – hingga jadi kain" variants with en-dash/em-dash
+        $s = str_replace(['–', '—', '  '], ['-', '-', ' '], $s);
+
+        return trim($s);
+    }
+
+    private function normalizeActivityKey(string $name): string
+    {
+        return strtolower(trim($name));
+    }
+
+    private function isTransportActivity(string $name): bool
+    {
+        $lower = strtolower(trim($name));
+
+        return str_contains($lower, 'transport') || str_contains($lower, 'pengiriman sliver');
     }
 }

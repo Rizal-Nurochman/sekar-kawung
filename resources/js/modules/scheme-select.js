@@ -1,4 +1,6 @@
 export const schemeSelect = (params = {}) => ({
+    sections: Array.isArray(params.sections) ? params.sections : [],
+    flatOptions: Array.isArray(params.flatOptions) ? params.flatOptions : (Array.isArray(params.options) ? params.options : []),
     options: Array.isArray(params.options) ? params.options : [],
     value: String(params.selected ?? ''),
     submitOnChange: Boolean(params.submitOnChange),
@@ -9,7 +11,8 @@ export const schemeSelect = (params = {}) => ({
     ready: false,
 
     init() {
-        if (! this.options.some((option) => String(option.value) === this.value)) {
+        const pool = this.flatOptions.length > 0 ? this.flatOptions : this.options;
+        if (!pool.some((option) => String(option.value) === this.value)) {
             this.value = '';
         }
 
@@ -18,13 +21,20 @@ export const schemeSelect = (params = {}) => ({
     },
 
     get selectedIndex() {
-        const index = this.options.findIndex((option) => String(option.value) === this.value);
+        const pool = this.flatOptions.length > 0 ? this.flatOptions : this.options;
+        const index = pool.findIndex((option) => String(option.value) === this.value);
 
         return index >= 0 ? index : 0;
     },
 
     get selectedName() {
-        return this.options[this.selectedIndex]?.name ?? 'Semua skema';
+        const pool = this.flatOptions.length > 0 ? this.flatOptions : this.options;
+        return pool[this.selectedIndex]?.name ?? 'Semua skema';
+    },
+
+    flatIndexFor(sectionId, value) {
+        const pool = this.flatOptions.length > 0 ? this.flatOptions : this.options;
+        return pool.findIndex((opt) => String(opt.value) === String(value) && (opt.sectionId ? opt.sectionId === sectionId : true));
     },
 
     toggle() {
@@ -49,17 +59,19 @@ export const schemeSelect = (params = {}) => ({
     },
 
     move(step) {
-        if (this.options.length === 0) {
+        const pool = this.flatOptions.length > 0 ? this.flatOptions : this.options;
+        if (pool.length === 0) {
             return;
         }
 
-        this.active = (this.active + step + this.options.length) % this.options.length;
+        this.active = (this.active + step + pool.length) % pool.length;
 
         this.$nextTick(() => this.scrollActiveIntoView());
     },
 
     async select(index) {
-        const option = this.options[index];
+        const pool = this.flatOptions.length > 0 ? this.flatOptions : this.options;
+        const option = pool[index];
 
         if (! option) {
             return;
@@ -106,7 +118,8 @@ export const schemeSelect = (params = {}) => ({
     },
 
     scrollActiveIntoView() {
-        this.$refs.list?.children[this.active]?.scrollIntoView({ block: 'nearest' });
+        const id = `${this.$el.querySelector('[role=\"listbox\"]')?.id}-option-${this.active}`;
+        document.getElementById(id)?.scrollIntoView({ block: 'nearest' });
     },
 
     onKeydown(event) {
@@ -118,7 +131,7 @@ export const schemeSelect = (params = {}) => ({
 
             case 'ArrowUp':
                 event.preventDefault();
-                this.open ? this.move(-1) : this.openList(this.options.length - 1);
+                this.open ? this.move(-1) : this.openList((this.flatOptions.length || this.options.length) - 1);
                 break;
 
             case 'Home':
@@ -137,7 +150,8 @@ export const schemeSelect = (params = {}) => ({
                 }
 
                 event.preventDefault();
-                this.active = Math.max(this.options.length - 1, 0);
+                const poolEnd = this.flatOptions.length > 0 ? this.flatOptions : this.options;
+                this.active = Math.max(poolEnd.length - 1, 0);
                 this.$nextTick(() => this.scrollActiveIntoView());
                 break;
 

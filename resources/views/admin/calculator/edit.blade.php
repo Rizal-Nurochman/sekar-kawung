@@ -135,24 +135,47 @@
                                             <label for="items-{{ $rowIndex }}-quantity" class="flex min-h-10 items-end text-[14px] font-medium leading-5 text-slate-900"><span>{{ $activity->description }}</span></label>
 
                                             @if ($hasOptions)
-                                                <select
-                                                    id="items-{{ $rowIndex }}-option"
-                                                    name="items[{{ $rowIndex }}][option_id]"
-                                                    aria-label="Opsi untuk {{ $activity->description }}"
-                                                    class="control mt-2 h-12"
-                                                    data-option-select
-                                                    x-on:change="syncUnit($event, '{{ $fallbackUnit }}')"
-                                                >
-                                                    <option value="">Pilih opsi</option>
-                                                    @foreach ($activity->options as $opt)
-                                                        <option
-                                                            value="{{ $opt->id }}"
-                                                            data-ef="{{ (float) ($opt->emissionFactor?->ef_value ?? 0) }}"
-                                                            data-unit="{{ $opt->activityUnit?->unit_name ?? '' }}"
-                                                            @selected((string) $currentOptionId === (string) $opt->id)
-                                                        >{{ $opt->description }}</option>
-                                                    @endforeach
-                                                </select>
+                                                <div class="relative mt-2" x-data="{ open: false }" x-on:click.outside="open = false" data-option-combobox>
+                                                    <button type="button"
+                                                        class="flex h-12 w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-white px-3.5 text-left text-[14px] font-medium text-pine-900 hover:border-sage-600/50"
+                                                        x-on:click="open = !open"
+                                                        x-bind:id="'items-{{ $rowIndex }}-option-trigger'"
+                                                        data-option-trigger
+                                                    >
+                                                        <span data-option-label x-text="(() => { const sel = document.getElementById('items-{{ $rowIndex }}-option'); const opt = sel?.options[sel.selectedIndex]; return opt ? opt.textContent : 'Pilih opsi'; })()">Pilih opsi</span>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4 shrink-0 text-ink-muted"><path fill-rule="evenodd" d="M5.22 8.78a.75.75 0 0 1 1.06 0L10 12.5l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.84a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+                                                    </button>
+                                                    <div x-show="open" x-cloak class="absolute left-0 top-full z-20 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-line bg-white p-1 shadow-[0_12px_32px_-12px_rgba(0,53,36,0.28)]">
+                                                        <ul role="listbox" class="space-y-0.5">
+                                                            @foreach ($activity->options as $opt)
+                                                                <li role="option"
+                                                                    class="cursor-pointer rounded-lg px-3 py-2.5 text-[13px] font-medium text-pine-900 hover:bg-sage-50"
+                                                                    data-ef="{{ (float) ($opt->emissionFactor?->ef_value ?? 0) }}"
+                                                                    data-unit="{{ $opt->activityUnit?->unit_name ?? '' }}"
+                                                                    x-on:click="(() => { const sel = document.getElementById('items-{{ $rowIndex }}-option'); sel.value = '{{ $opt->id }}'; sel.dispatchEvent(new Event('change', {bubbles:true})); $el.closest('[data-option-combobox]').querySelector('[data-option-label]').textContent = '{{ $opt->description }}'; const row = $el.closest('[data-calculator-row]'); const pill = row?.querySelector('[data-unit-pill]'); if(pill){ pill.textContent = '{{ $opt->activityUnit?->unit_name ?? $fallbackUnit }}'; pill.title = pill.textContent; } open = false; })()"
+                                                                >{{ $opt->description }}</li>
+                                                            @endforeach
+                                                        </ul>
+                                                    </div>
+                                                    <select
+                                                        id="items-{{ $rowIndex }}-option"
+                                                        name="items[{{ $rowIndex }}][option_id]"
+                                                        aria-label="Opsi untuk {{ $activity->description }}"
+                                                        class="hidden"
+                                                        data-option-select
+                                                        x-on:change="syncUnit($event, '{{ $fallbackUnit }}')"
+                                                    >
+                                                        <option value="">Pilih opsi</option>
+                                                        @foreach ($activity->options as $opt)
+                                                            <option
+                                                                value="{{ $opt->id }}"
+                                                                data-ef="{{ (float) ($opt->emissionFactor?->ef_value ?? 0) }}"
+                                                                data-unit="{{ $opt->activityUnit?->unit_name ?? '' }}"
+                                                                @selected((string) $currentOptionId === (string) $opt->id)
+                                                            >{{ $opt->description }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
                                             @else
                                                 <input type="hidden" name="items[{{ $rowIndex }}][option_id]" value="">
                                             @endif
