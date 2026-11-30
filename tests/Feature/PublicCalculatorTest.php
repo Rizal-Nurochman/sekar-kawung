@@ -53,7 +53,7 @@ it('shows process 1 with option dropdown, unit pill, and live-total wiring', fun
     $this->post(route('calculator.start'))->assertRedirect(route('calculator'));
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Ruang Lingkup 1 dari', false)
+        ->assertSee('Ruang Lingkup 1 :', false)
         ->assertSee($scheme->description, false)
         ->assertSee($boundary->description, false)
         ->assertSee('Pilih opsi', false)
@@ -94,7 +94,7 @@ it('carries each scheme subtotal into the next step', function () {
     // On the ATBM step, the Gedog subtotal is carried over (3 × 2 = 6)
     // while the ATBM scheme starts at zero until typed.
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Ruang Lingkup 2 dari', false)
+        ->assertSee('Ruang Lingkup 2 :', false)
         ->assertSee('Gedog Tuban', false)
         ->assertSee('Tenun ATBM Pisano', false)
         ->assertSee('baseSchemeTotals', false)
@@ -129,7 +129,7 @@ it('advances through steps and preserves entries on refresh', function () {
     ])->assertRedirect(route('calculator'));
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Ruang Lingkup 2 dari', false);
+        ->assertSee('Ruang Lingkup 2 :', false);
 
     $this->post(route('calculator.step'), [
         'boundary_id' => $second->id,
@@ -140,7 +140,7 @@ it('advances through steps and preserves entries on refresh', function () {
     ])->assertRedirect();
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Ruang Lingkup 1 dari', false)
+        ->assertSee('Ruang Lingkup 1 :', false)
         ->assertSee('value="3"', false);
 
     expect(SustainabilityReport::query()->count())->toBe(0);
@@ -331,7 +331,7 @@ it('redirects to the saved position when posting out of order', function () {
     ])->assertRedirect(route('calculator'))->assertSessionHasErrors('general');
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Ruang Lingkup 1 dari', false);
+        ->assertSee('Ruang Lingkup 1 :', false);
 
     expect(SustainabilityReport::query()->count())->toBe(0);
 });
@@ -355,7 +355,7 @@ it('restarts cleanly after reset with no persisted rows', function () {
 
     $this->get(route('calculator'))->assertOk()
         ->assertSee('Mulai Menghitung', false)
-        ->assertDontSee('Ruang Lingkup 1 dari', false);
+        ->assertDontSee('Ruang Lingkup 1 :', false);
 
     expect(SustainabilityReport::query()->count())->toBe(0)
         ->and(SustainabilityReportItem::query()->count())->toBe(0);
@@ -379,7 +379,7 @@ it('walks only the selected scheme when one is chosen', function () {
     $this->post(route('calculator.start'), ['scheme_id' => $gedog->id])->assertRedirect(route('calculator'));
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Ruang Lingkup 1 dari 1', false)
+        ->assertSee('Ruang Lingkup 1 :', false)
         ->assertSee('Boundary Gedog', false)
         ->assertDontSee('Boundary ATBM', false);
 
@@ -407,7 +407,7 @@ it('walks every scheme when Semua skema is selected', function () {
     $this->post(route('calculator.start'), ['scheme_id' => ''])->assertRedirect(route('calculator'));
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Ruang Lingkup 1 dari 2', false);
+        ->assertSee('Ruang Lingkup 1 :', false);
 });
 
 it('resets progress when the scheme is changed mid-run', function () {
@@ -435,7 +435,7 @@ it('resets progress when the scheme is changed mid-run', function () {
     $this->post(route('calculator.start'), ['scheme_id' => $atbm->id])->assertRedirect(route('calculator'));
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Ruang Lingkup 1 dari 1', false)
+        ->assertSee('Ruang Lingkup 1 :', false)
         ->assertSee('Boundary ATBM', false);
 
     $wizard = app(CalculatorWizard::class);

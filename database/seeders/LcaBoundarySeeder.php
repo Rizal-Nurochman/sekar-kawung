@@ -15,7 +15,7 @@ class LcaBoundarySeeder extends Seeder
             'id' => 1,
             'scheme_id' => 1,
             'sort_order' => 1,
-            'description' => 'Proses Produksi dari Biji Sampai Jadi Kain Gedog Tuban',
+            'description' => 'Proses Produksi dari Biji Kapas Sampai Jadi Kain Gedog Tuban',
         ],
         [
             'id' => 2,
@@ -27,7 +27,7 @@ class LcaBoundarySeeder extends Seeder
             'id' => 3,
             'scheme_id' => 2,
             'sort_order' => 1,
-            'description' => 'Proses Produksi dari Biji Sampai Jadi Kain Tenun ATBM Pisano',
+            'description' => 'Proses Produksi dari Biji Kapas Sampai Jadi Kain Tenun ATBM Pisano',
         ],
         [
             'id' => 4,

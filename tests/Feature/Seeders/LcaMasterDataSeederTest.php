@@ -16,9 +16,9 @@ it('seeds every LCA master data table with the expected row count', function () 
     $this->assertDatabaseCount('schemes', 2);
     $this->assertDatabaseCount('boundaries', 4);
     expect(Boundary::query()->orderBy('id')->pluck('description')->all())->toBe([
-        'Proses Produksi dari Biji Sampai Jadi Kain Gedog Tuban',
+        'Proses Produksi dari Biji Kapas Sampai Jadi Kain Gedog Tuban',
         'Proses dari Kain Gedog Tuban sampai Kain Batik Gedog Tuban',
-        'Proses Produksi dari Biji Sampai Jadi Kain Tenun ATBM Pisano',
+        'Proses Produksi dari Biji Kapas Sampai Jadi Kain Tenun ATBM Pisano',
         'Proses dari Kain Tenun ATBM Pisano sampai Kain Batik Tenun ATBM Pisano',
     ]);
     $this->assertDatabaseCount('processes', 17);
@@ -33,10 +33,10 @@ it('seeds every LCA master data table with the expected row count', function () 
 it('links the seeded scheme hierarchy', function () {
     $this->seed(LcaMasterDataSeeder::class);
 
-    $this->assertDatabaseHas('schemes', ['description' => 'Biji sampai Kain Batik Gedog Tuban']);
-    $this->assertDatabaseHas('schemes', ['description' => 'Biji sampai Kain Batik Tenun ATBM Pisano']);
+    $this->assertDatabaseHas('schemes', ['description' => 'Biji Kapas sampai Kain Batik Gedog Tuban']);
+    $this->assertDatabaseHas('schemes', ['description' => 'Biji Kapas sampai Kain Batik Tenun ATBM Pisano']);
 
-    $scheme = Scheme::query()->where('description', 'Biji sampai Kain Batik Gedog Tuban')->firstOrFail();
+    $scheme = Scheme::query()->where('description', 'Biji Kapas sampai Kain Batik Gedog Tuban')->firstOrFail();
 
     expect($scheme->boundaries)->toHaveCount(2)
         ->and($scheme->boundaries->first()->processes)->toHaveCount(5)
@@ -74,7 +74,7 @@ it('orders the seeded schemes by their sort order', function () {
     $this->seed(LcaMasterDataSeeder::class);
 
     expect(Scheme::query()->orderBy('sort_order')->pluck('description')->all())
-        ->toBe(['Biji sampai Kain Batik Gedog Tuban', 'Biji sampai Kain Batik Tenun ATBM Pisano']);
+        ->toBe(['Biji Kapas sampai Kain Batik Gedog Tuban', 'Biji Kapas sampai Kain Batik Tenun ATBM Pisano']);
 });
 
 it('can be seeded twice without duplicating rows', function () {

@@ -11,7 +11,7 @@
     </div>
 
     <h2 class="text-lg font-bold leading-7 tracking-tight text-pine-900">
-        Racik Aktivitas Sendiri
+        Custom
         <span class="ml-2 text-[13px] font-medium tabular-nums text-ink-muted" x-text="`${count} aktivitas`">{{ count($customEntries) }} aktivitas</span>
     </h2>
     <p class="mt-1 text-[13px] leading-5 text-ink-muted">Ketik untuk mencari aktivitas, dikelompokkan per proses.</p>
@@ -165,7 +165,7 @@
             </form>
         </div>
 
-        <aside class="hidden lg:block" aria-label="Ringkasan kustom">
+        <aside class="hidden lg:block" aria-label="Ringkasan custom">
             <div class="sticky top-24 space-y-4">
                 <div class="rounded-panel border border-line bg-white px-5 py-4">
                     <p class="text-[13px] font-medium text-ink-muted">Total sementara</p>

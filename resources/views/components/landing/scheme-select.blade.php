@@ -28,7 +28,7 @@
     }
 
     $selectedName = $isCustomSelected
-        ? 'Racik Aktivitas Sendiri'
+        ? 'Custom'
         : ($selectedScheme?->description ?? 'Semua skema');
 
     $sekarOptions = collect([['value' => '', 'name' => 'Semua skema', 'kind' => 'sekar', 'isDefault' => true]])
@@ -43,7 +43,7 @@
     if ($showCustom) {
         $kustomOptions = $kustomOptions->push([
             'value' => CalculatorWizard::CUSTOM_SENTINEL,
-            'name' => 'Racik Aktivitas Sendiri',
+            'name' => 'Custom',
             'kind' => 'kustom',
             'isDefault' => false,
         ]);
@@ -51,7 +51,7 @@
 
     $sections = collect([
         ['id' => 'sekar-kawung', 'label' => 'Sekar Kawung', 'options' => $sekarOptions],
-        ['id' => 'kustom', 'label' => 'Kustom', 'options' => $kustomOptions],
+        ['id' => 'kustom', 'label' => 'Custom', 'options' => $kustomOptions],
     ])->filter(fn ($s) => $s['options']->isNotEmpty())->values();
 
     $flatOptions = $sections->flatMap(fn ($sec) => collect($sec['options'])->map(fn ($opt) => array_merge($opt, ['sectionId' => $sec['id'], 'sectionLabel' => $sec['label']])))->values();
@@ -93,8 +93,8 @@
                 @endforeach
             </optgroup>
             @if ($showCustom)
-                <optgroup label="Kustom">
-                    <option value="{{ \App\Actions\Public\CalculatorWizard::CUSTOM_SENTINEL }}" @selected($isCustomSelected)>Racik Aktivitas Sendiri</option>
+                <optgroup label="Custom">
+                    <option value="{{ \App\Actions\Public\CalculatorWizard::CUSTOM_SENTINEL }}" @selected($isCustomSelected)>Custom</option>
                 </optgroup>
             @endif
         </select>

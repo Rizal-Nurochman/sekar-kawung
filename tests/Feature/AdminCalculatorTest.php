@@ -56,7 +56,7 @@ it('starts the wizard and shows the first process with schema name', function ()
     $this->post(route('admin.calculator.start'))->assertRedirect(route('admin.calculator.edit'));
 
     $this->get(route('admin.calculator.edit'))->assertOk()
-        ->assertSee('Ruang Lingkup 1 dari 1', false)
+        ->assertSee('Ruang Lingkup 1 :', false)
         ->assertSee($boundary->description, false)
         ->assertSee($scheme->description, false)
         ->assertSee('Total sementara', false)
@@ -86,7 +86,7 @@ it('advances through steps and preserves entries on refresh', function () {
 
     // Refresh resumes the second step with the first step saved.
     $this->get(route('admin.calculator.edit'))->assertOk()
-        ->assertSee('Ruang Lingkup 2 dari', false)
+        ->assertSee('Ruang Lingkup 2 :', false)
         ->assertSee($second->description, false);
 
     // Go back, the first quantity is still there.
@@ -99,7 +99,7 @@ it('advances through steps and preserves entries on refresh', function () {
     ])->assertRedirect();
 
     $this->get(route('admin.calculator.edit'))->assertOk()
-        ->assertSee('Ruang Lingkup 1 dari', false)
+        ->assertSee('Ruang Lingkup 1 :', false)
         ->assertSee('value="3"', false);
 });
 
@@ -198,7 +198,7 @@ it('shows a comprehensive review only at the end with save action', function () 
 
     $this->get(route('admin.calculator.edit'))->assertOk()
         ->assertSee('Periksa kembali sebelum menerbitkan', false)
-        ->assertSee('Ruang Lingkup 1 dari 1', false)
+        ->assertSee('Ruang Lingkup 1 :', false)
         ->assertSee('Subtotal ruang lingkup', false)
         ->assertSee('Rincian per tahap', false)
         ->assertSee('Rincian aktivitas', false)

@@ -13,10 +13,10 @@ class HomeController extends Controller
     public static function boundaryCards(): array
     {
         return [
-            ['title' => 'Dari Biji Kapas hingga Kain Gedog Tuban', 'body' => 'Data proses belum tersedia.'],
-            ['title' => 'Dari Kain Gedog Tuban hingga Kain Batik Gedog Tuban', 'body' => 'Data proses belum tersedia.'],
-            ['title' => 'Dari Biji Kapas hingga Kain Tenun Pisano', 'body' => 'Data proses belum tersedia.'],
-            ['title' => 'Dari Kain Tenun Pisano hingga Kain Batik Tenun Pisano', 'body' => 'Data proses belum tersedia.'],
+            ['title' => '1. Dari Biji Kapas hingga Kain Gedog Tuban', 'body' => 'Data proses belum tersedia.'],
+            ['title' => '2. Dari Kain Gedog Tuban hingga Kain Batik Gedog Tuban', 'body' => 'Data proses belum tersedia.'],
+            ['title' => '3. Dari Biji Kapas hingga Kain Tenun Pisano', 'body' => 'Data proses belum tersedia.'],
+            ['title' => '4. Dari Kain Tenun Pisano hingga Kain Batik Tenun Pisano', 'body' => 'Data proses belum tersedia.'],
         ];
     }
 
@@ -35,8 +35,8 @@ class HomeController extends Controller
 
         $cards = $schemes
             ->flatMap(fn (Scheme $scheme) => $scheme->boundaries)
-            ->map(fn ($boundary) => [
-                'title' => $titles[$boundary->id] ?? $boundary->description,
+            ->map(fn ($boundary, int $index) => [
+                'title' => ($index + 1).'. '.($titles[$boundary->id] ?? $boundary->description),
                 'body' => $boundary->description,
             ])
             ->values()

@@ -9,11 +9,11 @@ uses(RefreshDatabase::class);
 function seedPublicSchemes(): array
 {
     $gedog = Scheme::factory()->create([
-        'description' => 'Biji sampai Kain Batik Gedog Tuban',
+        'description' => 'Biji Kapas sampai Kain Batik Gedog Tuban',
         'sort_order' => 1,
     ]);
     $atbm = Scheme::factory()->create([
-        'description' => 'Biji sampai Kain Batik Tenun ATBM Pisano',
+        'description' => 'Biji Kapas sampai Kain Batik Tenun ATBM Pisano',
         'sort_order' => 2,
     ]);
 
@@ -41,7 +41,7 @@ it('selects a scheme from the picker and starts the wizard', function () {
         ->assertAttribute('#start-scheme-trigger', 'aria-expanded', 'false')
         ->assertSeeIn('#start-scheme-value', 'Gedog Tuban')
         ->click('#start-calculator')
-        ->assertSee('Ruang Lingkup 1 dari 1')
+        ->assertSee('Ruang Lingkup 1 :')
         ->assertSee($gedog->description)
         ->assertNoJavaScriptErrors();
 });
@@ -59,7 +59,7 @@ it('selects a scheme with the keyboard and closes the picker with escape', funct
         ->keys('#start-scheme-trigger', 'ArrowDown')
         ->keys('#start-scheme-trigger', 'Enter')
         ->assertAttribute('#start-scheme-trigger', 'aria-expanded', 'false')
-        ->assertSeeIn('#start-scheme-value', 'Biji sampai Kain Batik Gedog Tuban')
+        ->assertSeeIn('#start-scheme-value', 'Biji Kapas sampai Kain Batik Gedog Tuban')
         ->assertNoJavaScriptErrors();
 });
 
@@ -71,7 +71,7 @@ it('restarts the wizard when a different scheme is chosen from the compact picke
     $page->click('#start-scheme-trigger')
         ->click('#start-scheme-listbox [role="option"]:has-text("Gedog Tuban")')
         ->click('#start-calculator')
-        ->assertSee('Ruang Lingkup 1 dari 1');
+        ->assertSee('Ruang Lingkup 1 :');
 
     $page->click('#scheme-picker-trigger')
         ->assertVisible('#scheme-picker-listbox')

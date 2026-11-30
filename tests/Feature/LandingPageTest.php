@@ -49,7 +49,7 @@ it('renders four boundary cards from the database', function () {
         ->assertSee('Dari Kain Gedog Tuban hingga Kain Batik Gedog Tuban')
         ->assertSee('Dari Biji Kapas hingga Kain Tenun Pisano')
         ->assertSee('Dari Kain Tenun Pisano hingga Kain Batik Tenun Pisano')
-        ->assertSee('Proses Produksi dari Biji Sampai Jadi Kain Gedog Tuban')
+        ->assertSee('Proses Produksi dari Biji Kapas Sampai Jadi Kain Gedog Tuban')
         ->assertDontSee('From Seed to Tuban Gedog Batik Fabric')
         ->assertDontSee('From Seed to Pisano Handwoven Batik Fabric');
 });

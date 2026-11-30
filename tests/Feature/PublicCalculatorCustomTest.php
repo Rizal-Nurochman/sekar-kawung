@@ -18,10 +18,10 @@ it('renders Skema Kustom option in the picker with distinct copy', function () {
     Boundary::factory()->create(['scheme_id' => Scheme::query()->first()->id, 'sort_order' => 1]);
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Racik Aktivitas Sendiri', false)
+        ->assertSee('Custom', false)
         ->assertSee('value="custom"', false)
         ->assertSee('Sekar Kawung', false)
-        ->assertSee('Kustom', false)
+        ->assertSee('Custom', false)
         ->assertSee('optgroup', false)
         ->assertSee('hero-mark.png', false);
 });
@@ -32,7 +32,7 @@ it('starts custom mode via scheme_id=custom and shows custom canvas', function (
     $this->post(route('calculator.start'), ['scheme_id' => 'custom'])->assertRedirect(route('calculator'));
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Racik Aktivitas Sendiri', false)
+        ->assertSee('Custom', false)
         ->assertSee('customSchemeBuilder', false)
         ->assertDontSee('Ruang Lingkup', false);
 
@@ -63,7 +63,7 @@ it('saves custom entries with quantities and shows them in review', function () 
     ])->assertRedirect(route('calculator'));
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Racik Aktivitas Sendiri', false)
+        ->assertSee('Custom', false)
         ->assertSee('Aktivitas Kustom Uji', false)
         ->assertSee('kg CO2e', false)
         ->assertSee('id="calculator-print"', false)
@@ -128,7 +128,7 @@ it('exclusive total in custom mode no official boundaries shown', function () {
     $this->post(route('calculator.start'), ['scheme_id' => 'custom']);
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Racik Aktivitas Sendiri', false)
+        ->assertSee('Custom', false)
         ->assertDontSee('Ruang Lingkup Gedog', false)
         ->assertSee('Total sementara', false);
 });
@@ -237,7 +237,7 @@ it('back from custom review returns to canvas with rows preserved', function () 
     $this->post(route('calculator.custom.backFromReview'))->assertRedirect(route('calculator'));
 
     $this->get(route('calculator'))->assertOk()
-        ->assertSee('Racik Aktivitas Sendiri', false)
+        ->assertSee('Custom', false)
         ->assertSee('data-custom-row', false);
 
     expect(app(CalculatorWizard::class)->customEntries())->not->toBeEmpty();

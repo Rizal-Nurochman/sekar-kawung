@@ -8,7 +8,7 @@
         </select>
     </x-admin.ui.field>
 
-    <x-admin.ui.field label="Deskripsi" name="description" required hint="Contoh: Proses Produksi dari Biji Sampai Jadi Kain">
+    <x-admin.ui.field label="Deskripsi" name="description" required hint="Contoh: Proses Produksi dari Biji Kapas Sampai Jadi Kain">
         <input id="description" name="description" type="text" value="{{ old('description', $boundary->description ?? '') }}" required maxlength="255" class="control" @error('description') aria-invalid="true" aria-describedby="description-error" @enderror>
     </x-admin.ui.field>
 

@@ -101,7 +101,7 @@
                 </div>
             @endif
 
-            <nav class="flex items-center justify-between gap-3 pt-1" aria-label="Tindakan ulasan kustom">
+            <nav class="flex items-center justify-between gap-3 pt-1" aria-label="Tindakan ulasan custom">
                 <form method="POST" action="{{ route('calculator.custom.backFromReview') }}">
                     @csrf
                     <button id="wizard-back-custom-review" type="submit" class="btn btn-secondary">Kembali ke aktivitas</button>
@@ -113,7 +113,7 @@
                         action="{{ route('calculator.reset') }}"
                         x-on:submit.prevent="$store.confirm.submit($event, {
                             title: 'Ulangi dari awal?',
-                            description: 'Semua isian kustom yang tersimpan akan dihapus.',
+                            description: 'Semua isian custom yang tersimpan akan dihapus.',
                             confirmLabel: 'Ulangi',
                             icon: 'rotate',
                             tone: 'default',
@@ -127,7 +127,7 @@
             </nav>
         </div>
 
-        <aside class="hidden lg:block" aria-label="Ringkasan akhir kustom">
+        <aside class="hidden lg:block" aria-label="Ringkasan akhir custom">
             <div class="sticky top-24 space-y-4">
                 <div class="rounded-panel border border-line bg-white px-5 py-4">
                     <p class="text-[13px] font-medium text-ink-muted">Total akhir</p>
