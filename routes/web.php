@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActiveReportController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BoundaryImageController;
 use App\Http\Controllers\Admin\CalculatorController as AdminCalculatorController;
 use App\Http\Controllers\Admin\Config\ActivityController;
 use App\Http\Controllers\Admin\Config\ActivityOptionController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OldHomeController;
+use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\CalculatorController as PublicCalculatorController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,7 +35,7 @@ Route::post('/calculator/kustom/simpan', [PublicCalculatorController::class, 'cu
 Route::post('/calculator/kustom/ulasan', [PublicCalculatorController::class, 'customReview'])->name('calculator.custom.review');
 Route::post('/calculator/kustom/ulasan/kembali', [PublicCalculatorController::class, 'backFromCustomReview'])->name('calculator.custom.backFromReview');
 Route::view('/methodology', 'landing.methodology')->name('methodology');
-Route::view('/about', 'landing.about')->name('about');
+Route::get('/about', AboutController::class)->name('about');
 
 Route::get('/health', function () {
     return response()->json([
@@ -50,6 +52,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
     Route::middleware('auth')->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
+        Route::resource('boundary-images', BoundaryImageController::class)->only(['index', 'update', 'destroy'])->parameters(['boundary-images' => 'boundary']);
         Route::get('/kalkulator', [AdminCalculatorController::class, 'edit'])->name('calculator.edit');
         Route::post('/kalkulator/mulai', [AdminCalculatorController::class, 'start'])->name('calculator.start');
         Route::post('/kalkulator/langkah', [AdminCalculatorController::class, 'step'])->name('calculator.step');

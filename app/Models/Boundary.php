@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['scheme_id', 'description', 'sort_order'])]
+#[Fillable(['scheme_id', 'description', 'sort_order', 'image_path'])]
 class Boundary extends Model
 {
     use HasFactory;
@@ -19,6 +20,28 @@ class Boundary extends Model
             'scheme_id' => 'integer',
             'sort_order' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::deleted(static function (Boundary $boundary): void {
+            $path = $boundary->image_path;
+
+            if (! $path) {
+                return;
+            }
+
+            Storage::disk('public')->delete($path);
+        });
+    }
+
+    public function imageUrl(): ?string
+    {
+        if (! $this->image_path) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->image_path);
     }
 
     public function scheme(): BelongsTo

@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Models\Boundary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -78,6 +81,33 @@ it('shows each production boundary with its own scope on the about page', functi
         ->assertSee('Dari Biji Kapas hingga Kain')
         ->assertSee('Dari Kain hingga Kain Batik')
         ->assertDontSee('From Seed to Finished Fabric');
+});
+
+it('renders the about page without a broken image when no boundary image exists', function () {
+    $this->seed();
+
+    $this->get('/about')->assertOk()
+        ->assertSee('Empat Ruang Lingkup Produksi')
+        ->assertSee('Gambar belum tersedia untuk')
+        ->assertDontSee('storage/boundaries/');
+});
+
+it('renders a boundary image on the about page when it is set', function () {
+    Storage::fake('public');
+    $this->seed();
+
+    $file = UploadedFile::fake()->image('gedog-tuban.jpg');
+    $storedPath = $file->storePublicly('boundaries', 'public');
+
+    $boundary = Boundary::query()->orderBy('id')->firstOrFail();
+    $boundary->image_path = $storedPath;
+    $boundary->save();
+
+    $this->get('/about')->assertOk()
+        ->assertSee('Empat Ruang Lingkup Produksi')
+        ->assertSee('Kain Gedog Tuban')
+        ->assertSee('/storage/boundaries/', false)
+        ->assertSee('alt="Kain Gedog Tuban"', false);
 });
 
 it('serves the remaining separate routes', function () {

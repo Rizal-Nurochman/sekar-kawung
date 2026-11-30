@@ -10,6 +10,7 @@
     $navigation = [
         'Kerja' => [
             ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'layout-dashboard'],
+            ['label' => 'Gambar', 'route' => 'admin.boundary-images.index', 'active' => 'admin.boundary-images.*', 'icon' => 'image'],
             ['label' => 'Kalkulator', 'route' => 'admin.calculator.edit', 'active' => 'admin.calculator.*', 'icon' => 'calculator'],
             ['label' => 'Laporan', 'route' => 'admin.reports.index', 'active' => 'admin.reports.*', 'icon' => 'file-text'],
         ],

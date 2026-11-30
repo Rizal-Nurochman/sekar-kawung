@@ -1,58 +1,3 @@
-@php
-    $boundaries = [
-        [
-            'number' => '01',
-            'title' => 'Kain Gedog Tuban',
-            'scope' => 'Dari Biji Kapas hingga Kain',
-            'summary' => 'Budidaya kapas dan pengolahan manual hingga menjadi kain Gedog tenun tangan.',
-            'activities' => [
-                'Persiapan tanah dan media tanam',
-                'Perawatan tanaman kapas',
-                'Panen, penjemuran, dan penyimpanan alami',
-                'Pemisahan biji dan penguraian serat secara manual setelah panen',
-                'Pemintalan dan pertenunan tangan',
-            ],
-        ],
-        [
-            'number' => '02',
-            'title' => 'Kain Batik Gedog Tuban',
-            'scope' => 'Dari Kain hingga Kain Batik',
-            'summary' => 'Batik tulis dan kegiatan pewarnaan yang tercantum untuk kain Gedog Tuban.',
-            'activities' => [
-                'Batik tulis: malam, penerangan, dan gas kompor',
-                'Pewarnaan batik biru: transportasi ke Temanggung, gas perebusan, pasta Strobilanthes cussia, dan penjemuran',
-                'Pewarnaan batik cokelat: serbuk gergaji mahoni, kayu bakar, dan penjemuran',
-                'Warna batik lainnya: transportasi ke DIY, bahan tanaman, kayu bakar, dan penjemuran',
-            ],
-        ],
-        [
-            'number' => '03',
-            'title' => 'Kain Tenun Pisano (ATBM)',
-            'scope' => 'Dari Biji Kapas hingga Kain',
-            'summary' => 'Budidaya kapas, persiapan benang berbantuan mesin, dan pertenunan tangan ATBM, termasuk tahap transportasi yang tercantum.',
-            'activities' => [
-                'Persiapan tanah dan media tanam',
-                'Perawatan tanaman kapas',
-                'Panen, penjemuran, dan penyimpanan alami',
-                'Transportasi pascapanen, pemisahan biji dengan mesin, dan penguraian serat dengan listrik',
-                'Produksi benang menjadi kain: transportasi sliver, pemintalan pabrik, pertenunan ATBM di Karangasem, Klaten, dan transportasi kembali ke Yogya',
-            ],
-        ],
-        [
-            'number' => '04',
-            'title' => 'Kain Batik Tenun Pisano (ATBM)',
-            'scope' => 'Dari Kain hingga Kain Batik',
-            'summary' => 'Batik tulis dan tahap pewarnaan biru serta putih yang tercantum untuk kain ATBM Pisano.',
-            'activities' => [
-                'Batik tulis: transportasi ke Tancep/DIY, malam, penerangan, dan gas kompor',
-                'Pewarnaan batik biru: transportasi ke Temanggung, gas perebusan, pasta Strobilanthes cussia, dan penjemuran',
-                'Pewarnaan batik putih: transportasi ke DIY, daun, kulit kayu, akar atau bunga, kayu bakar, dan penjemuran',
-            ],
-        ],
-    ];
-
-@endphp
-
 <x-landing.layouts.app
     title="Tentang Sekar Kawung | Memahami Jejak di Balik Setiap Kain"
     description="Pelajari bagaimana Sekar Kawung menjelaskan batas produksi tekstil, data aktivitas, faktor emisi, dan jejak karbon produk."
@@ -114,17 +59,35 @@
 
             <div class="mt-8 grid gap-6 lg:grid-cols-2">
                 @foreach ($boundaries as $boundary)
-                    <article class="min-h-[560px] rounded-2xl border border-pine-900 bg-mist-100 p-6 sm:p-8">
-                        <p class="text-base font-bold leading-6">{{ $boundary['number'] }}</p>
-                        <h3 class="mt-3 text-2xl font-bold leading-8">{{ $boundary['title'] }}</h3>
-                        <p class="mt-3 text-base leading-6">{{ $boundary['scope'] }}</p>
-                        <p class="mt-5 text-lg leading-[30px]">{{ $boundary['summary'] }}</p>
-                        <h4 class="mt-5 text-base font-bold leading-6">Kegiatan yang Disertakan</h4>
-                        <ul class="mt-3 space-y-2 text-lg leading-[30px]">
-                            @foreach ($boundary['activities'] as $activity)
-                                <li class="flex gap-3"><span aria-hidden="true">•</span><span>{{ $activity }}</span></li>
-                            @endforeach
-                        </ul>
+                    <article class="flex min-h-[560px] flex-col overflow-hidden rounded-2xl border border-pine-900 bg-mist-100">
+                        @if (! empty($boundary['image_url']))
+                            <div class="aspect-[4/3] w-full overflow-hidden bg-white">
+                                <img
+                                    src="{{ $boundary['image_url'] }}"
+                                    alt="{{ $boundary['title'] }}"
+                                    class="size-full object-cover"
+                                    loading="lazy"
+                                    decoding="async"
+                                >
+                            </div>
+                        @else
+                            <div class="flex aspect-[4/3] w-full items-center justify-center bg-sage-50/70 px-6 text-center text-sm leading-6 text-ink-muted">
+                                <span>Gambar belum tersedia untuk {{ $boundary['title'] }}.</span>
+                            </div>
+                        @endif
+
+                        <div class="flex flex-1 flex-col p-6 sm:p-8">
+                            <p class="text-base font-bold leading-6">{{ $boundary['number'] }}</p>
+                            <h3 class="mt-3 text-2xl font-bold leading-8">{{ $boundary['title'] }}</h3>
+                            <p class="mt-3 text-base leading-6">{{ $boundary['scope'] }}</p>
+                            <p class="mt-5 text-lg leading-[30px]">{{ $boundary['summary'] }}</p>
+                            <h4 class="mt-5 text-base font-bold leading-6">Kegiatan yang Disertakan</h4>
+                            <ul class="mt-3 space-y-2 text-lg leading-[30px]">
+                                @foreach ($boundary['activities'] as $activity)
+                                    <li class="flex gap-3"><span aria-hidden="true">•</span><span>{{ $activity }}</span></li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </article>
                 @endforeach
             </div>

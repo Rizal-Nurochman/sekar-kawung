@@ -22,6 +22,7 @@ class BoundaryFactory extends Factory
             'scheme_id' => Scheme::factory(),
             'description' => fake()->words(3, true),
             'sort_order' => 0,
+            'image_path' => null,
         ];
     }
 }
