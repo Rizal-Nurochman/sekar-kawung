@@ -154,7 +154,6 @@
                 @foreach ($references as $reference)
                     <article class="flex min-h-[300px] flex-col gap-4 rounded-xl border border-mist-100 bg-white p-6">
                         <div class="flex items-start justify-between gap-3">
-                            <span class="rounded-full bg-mist-100 px-[10px] py-1 text-base font-bold leading-6">Referensi</span>
                             <span class="text-base font-bold leading-6">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                         </div>
                         <h3 class="text-[22px] font-bold leading-[30px]">{{ $reference['title'] }}</h3>
