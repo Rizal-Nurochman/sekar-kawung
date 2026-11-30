@@ -15,6 +15,15 @@ export default defineConfig({
                 bunny('Plus Jakarta Sans', {
                     weights: [400, 500, 600, 700, 800],
                 }),
+                // Proxy for FONTSPRING DEMO - Clari (commercial, Figma 349:1091 uses 50/36px Regular 500)
+                // Closest free: Instrument Serif (high-contrast serif, open S) + Fraunces as fallback
+                bunny('Instrument Serif', {
+                    weights: [400],
+                }),
+                bunny('Fraunces', {
+                    weights: [400, 500, 600, 700],
+                    styles: ['normal'],
+                }),
             ],
         }),
         tailwindcss(),

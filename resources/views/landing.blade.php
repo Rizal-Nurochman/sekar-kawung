@@ -1,14 +1,14 @@
 <x-landing.layouts.app>
     <x-slot:hero>
         {{-- Hero — vertical lockup left: mark+wordmark stacked, content right --}}
-        <section class="mx-auto grid w-full max-w-[1152px] items-center gap-8 px-4 py-20 sm:px-6 sm:py-24 lg:min-h-[734px] lg:grid-cols-[340px_minmax(0,1fr)] lg:items-center lg:gap-12 lg:py-24 xl:grid-cols-[380px_minmax(0,1fr)] xl:gap-16 xl:px-0">
-            {{-- Content — RIGHT side on desktop --}}
+        <section class="mx-auto grid w-full max-w-[1152px] items-center gap-6 px-4 py-12 pb-20 sm:px-6 sm:py-16 lg:min-h-[640px] lg:grid-cols-[340px_minmax(0,1fr)] lg:items-center lg:gap-6 lg:py-16 xl:grid-cols-[380px_minmax(0,1fr)] xl:gap-8 xl:px-0">
+            {{-- Content — RIGHT side, Clari per Figma 349:1091 (406:1522 FontSpring Demo Clari 50/36px Regular) --}}
             <div class="order-2 min-w-0 lg:order-2">
-                <h1 class="max-w-[20ch] text-balance font-sans text-[28px] font-bold leading-[1.08] tracking-[-0.02em] text-[#2a2a2a] sm:max-w-[22ch] sm:text-[34px] lg:max-w-none lg:whitespace-nowrap lg:text-[36px] xl:text-[42px]">
+                <h1 class="font-sans text-[28px] font-bold tracking-[-0.02em] text-[#3c3c3c] sm:text-[34px] lg:text-[28px] xl:text-[40px] tracking-normal">
                     Kalkulator Emisi Karbon Produk Tekstil
                 </h1>
 
-                <p class="mt-4 max-w-[60ch] text-pretty text-[17px] font-normal leading-7 tracking-normal text-ink-soft sm:max-w-[64ch] sm:text-[18px] sm:leading-8 lg:max-w-[65ch]">
+                <p class="mt-4 max-w-[60ch] text-pretty text-[18px] font-normal leading-7 tracking-normal text-ink-soft sm:max-w-[64ch] sm:text-[18px] sm:leading-8 lg:max-w-[65ch]">
                     Menghitung emisi gas rumah kaca dan jejak karbon produk tekstil tradisional Indonesia untuk mendukung produksi yang lebih berkelanjutan.
                 </p>
 
