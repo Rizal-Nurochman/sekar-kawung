@@ -58,7 +58,7 @@
     {{-- About / Emissions --}}
     <section class="bg-pine-900 py-16 sm:py-24" aria-labelledby="emissions-heading">
         <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0">
-            <div class="grid items-start gap-10 lg:grid-cols-[536px_1fr] lg:gap-16">
+            <div class="grid items-center gap-10 lg:grid-cols-[536px_1fr] lg:gap-16">
                 <div class="text-justify">
                     <h2 id="emissions-heading" class="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl sm:leading-[1.15]">
                         Memahami Emisi Gas Rumah Kaca dan Jejak Karbon Produk Tekstil
@@ -74,20 +74,20 @@
                     </p>
                 </div>
                 <img
-    src="https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_1200/f_auto/q_auto/v1796038272/156a7437-cdae-4be7-a764-f1371fa26f78.png"
-    srcset="
-        https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_480/f_auto/q_auto/v1796038272/156a7437-cdae-4be7-a764-f1371fa26f78.png 480w,
-        https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_768/f_auto/q_auto/v1796038272/156a7437-cdae-4be7-a764-f1371fa26f78.png 768w,
-        https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_1200/f_auto/q_auto/v1796038272/156a7437-cdae-4be7-a764-f1371fa26f78.png 1200w
-    "
-    sizes="(max-width: 768px) 100vw, 600px"
-    alt="Infografis tahapan produksi tekstil dari kapas hingga kain"
-    width="1200"
-    height="1200"
-    loading="lazy"
-    decoding="async"
-    class="h-auto w-full rounded-2xl object-contain"
-/>
+                    src="https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_1200/f_auto/q_auto/v1796038272/156a7437-cdae-4be7-a764-f1371fa26f78.png"
+                    srcset="
+                        https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_480/f_auto/q_auto/v1796038272/156a7437-cdae-4be7-a764-f1371fa26f78.png 480w,
+                        https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_768/f_auto/q_auto/v1796038272/156a7437-cdae-4be7-a764-f1371fa26f78.png 768w,
+                        https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_1200/f_auto/q_auto/v1796038272/156a7437-cdae-4be7-a764-f1371fa26f78.png 1200w
+                    "
+                    sizes="(max-width: 768px) 100vw, 600px"
+                    alt="Infografis tahapan produksi tekstil dari kapas hingga kain"
+                    width="1200"
+                    height="1200"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-auto w-full rounded-2xl object-contain"
+                />
             </div>
 
             <div class="pt-16 sm:pt-24 text-center">
