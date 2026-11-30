@@ -70,17 +70,17 @@
                 </div>
             </div>
             <img
-                src="https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_448/f_auto/q_auto/v1796012500/about-page.png"
+                src="https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_448/f_auto/q_auto/v1796053161/1e09acb1-e979-4cc0-b3c0-ee6e6ad807a5.png"
                 srcset="
-                    https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_320/f_auto/q_auto/v1796012500/about-page.png 320w,
-                    https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_448/f_auto/q_auto/v1796012500/about-page.png 448w,
-                    https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_896/f_auto/q_auto/v1796012500/about-page.png 896w
-                       "
+                    https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_320/f_auto/q_auto/v1796053161/1e09acb1-e979-4cc0-b3c0-ee6e6ad807a5.png 320w,
+                    https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_448/f_auto/q_auto/v1796053161/1e09acb1-e979-4cc0-b3c0-ee6e6ad807a5.png 448w,
+                    https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_896/f_auto/q_auto/v1796053161/1e09acb1-e979-4cc0-b3c0-ee6e6ad807a5.png 896w
+                "
                 sizes="(max-width: 448px) 100vw, 448px"
-                alt="Ilustrasi proses produksi kain Gedog Tuban berkelanjutan"
+                alt="Perajin tekstil tradisional sedang memintal kapas menggunakan alat pemintal kayu"
                 width="448"
                 height="448"
-                class="mx-auto h-auto w-full max-w-[448px] object-contain"
+                class="mx-auto h-auto w-full max-w-[448px] aspect-square rounded-full object-cover"
                 fetchpriority="high"
             >
         </section>
