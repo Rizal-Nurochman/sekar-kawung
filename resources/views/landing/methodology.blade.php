@@ -58,14 +58,13 @@
 <x-landing.layouts.app
     title="Metodologi | Sekar Kawung"
     description="Cara Kalkulator Karbon Sekar Kawung memperkirakan emisi produksi tekstil menggunakan data aktivitas dan faktor emisi."
-    hero-background="bg-white"
 >
-    <x-slot:hero>
+    <div class="-mt-[84px] bg-white pt-[84px] sm:-mt-[92px] sm:pt-[92px]">
         <section class="mx-auto w-full max-w-[1200px] px-4 pb-9 pt-16 text-pine-900 sm:px-6 lg:px-0" aria-labelledby="methodology-heading">
             <h1 id="methodology-heading" class="text-4xl font-bold leading-tight tracking-[-0.02em] sm:text-5xl sm:leading-[58px]">Metodologi</h1>
             <p class="mt-5 text-lg leading-[30px] lg:text-justify">Kalkulator Karbon Sekar Kawung memakai data aktivitas untuk memperkirakan emisi gas rumah kaca dalam batas produksi tekstil yang ditetapkan. Penggunaan material dan energi dihubungkan dengan faktor emisi yang relevan untuk menghitung kontribusi setiap kegiatan yang disertakan. Penilaian mengikuti kegiatan produksi yang tercatat untuk batas yang dipilih. Hasilnya perlu ditafsirkan bersama sumber data, satuan, dan asumsi yang dipakai.</p>
         </section>
-    </x-slot:hero>
+    </div>
 
     <section class="bg-white pb-9 text-pine-900" aria-labelledby="footprints-heading">
         <div class="mx-auto w-full max-w-[1200px] border-t border-mist-100 px-4 pt-9 sm:px-6 lg:px-0">

@@ -56,9 +56,8 @@
 <x-landing.layouts.app
     title="Tentang Sekar Kawung | Memahami Jejak di Balik Setiap Kain"
     description="Pelajari bagaimana Sekar Kawung menjelaskan batas produksi tekstil, data aktivitas, faktor emisi, dan jejak karbon produk."
-    hero-background="bg-white"
 >
-    <x-slot:hero>
+    <div class="-mt-[84px] bg-white pt-[84px] sm:-mt-[92px] sm:pt-[92px]">
         <section class="mx-auto grid w-full max-w-[1200px] items-center gap-10 px-4 pb-20 pt-14 text-pine-900 sm:px-6 lg:grid-cols-[minmax(0,688px)_minmax(0,448px)] lg:gap-16 lg:px-0 lg:pb-24 lg:pt-[88px]" aria-labelledby="about-heading">
             <div>
                 <p class="text-base font-bold leading-6 tracking-[0.08em]">TENTANG SEKAR KAWUNG</p>
@@ -85,7 +84,7 @@
                 fetchpriority="high"
             >
         </section>
-    </x-slot:hero>
+    </div>
 
     <section class="bg-mist-100 py-8 text-pine-900" aria-labelledby="report-heading">
         <div class="mx-auto grid w-full max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[600px_520px] lg:gap-20 lg:px-0">

@@ -1,10 +1,11 @@
 <x-landing.layouts.app>
-    <x-slot:hero>
-        {{-- Hero — vertical lockup left: mark+wordmark stacked, content right --}}
-        <section class="mx-auto grid w-full max-w-[1152px] items-center gap-6 px-4 py-12 pb-20 sm:px-6 sm:py-16 lg:min-h-[640px] lg:grid-cols-[340px_minmax(0,1fr)] lg:items-center lg:gap-6 lg:py-16 xl:grid-cols-[380px_minmax(0,1fr)] xl:gap-8 xl:px-0">
-            {{-- Content — RIGHT side, Clari per Figma 349:1091 (406:1522 FontSpring Demo Clari 50/36px Regular) --}}
-            <div class="order-2 min-w-0 lg:order-2">
-                <h1 class="font-sans text-[28px] font-bold tracking-[-0.02em] text-[#3c3c3c] sm:text-[34px] lg:text-[28px] xl:text-[40px] tracking-normal">
+    <div class="relative isolate -mt-[84px] overflow-hidden bg-mist-100 pt-[84px] sm:-mt-[92px] sm:pt-[92px]">
+        <img src="{{ asset('images/landing/hero-background.png') }}" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-8">
+
+        <section class="relative mx-auto grid w-full max-w-[1152px] items-center gap-6 px-4 py-12 pb-20 sm:px-6 sm:py-16 lg:min-h-[640px] lg:grid-cols-[340px_minmax(0,1fr)] lg:items-center lg:gap-6 lg:py-16 xl:grid-cols-[380px_minmax(0,1fr)] xl:gap-8 xl:px-0">
+
+            <div class="relative order-2 min-w-0 lg:order-2">
+                <h1 class="font-sans text-[28px] font-bold tracking-normal text-[#3c3c3c] sm:text-[34px] lg:text-[28px] xl:text-[40px]">
                     Kalkulator Emisi Karbon Produk Tekstil
                 </h1>
 
@@ -28,8 +29,7 @@
                 </div>
             </div>
 
-            {{-- Brand lockup — LEFT side on desktop, centered --}}
-            <div class="order-1 flex w-full flex-col items-center justify-center gap-5 lg:order-1">
+            <div class="relative order-1 flex w-full flex-col items-center justify-center gap-5 lg:order-1">
                 <img
                     src="{{ asset('images/landing/hero-mark-tight.webp') }}"
                     alt=""
@@ -52,7 +52,7 @@
                 </picture>
             </div>
         </section>
-    </x-slot:hero>
+    </div>
 
     {{-- Emissions --}}
     <section class="bg-pine-900 py-16 sm:py-24" aria-labelledby="emissions-heading">

@@ -1,7 +1,6 @@
 @props([
     'title' => 'Sekar Kawung - Material Berkelanjutan',
     'description' => 'Merawat biodiversitas melalui budaya untuk mencapai ekonomi lestari.',
-    'heroBackground' => 'bg-mist-100',
 ])
 
 <!DOCTYPE html>
@@ -71,10 +70,6 @@
                 </nav>
             </div>
         </header>
-    </div>
-
-    <div class="{{ $heroBackground }} -mt-[84px] pt-[84px] sm:-mt-[92px] sm:pt-[92px]">
-        {{ $hero ?? '' }}
     </div>
 
     <main id="main" class="flex-1">
