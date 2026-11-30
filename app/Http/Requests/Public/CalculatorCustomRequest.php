@@ -20,7 +20,7 @@ class CalculatorCustomRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'items' => ['required', 'array'],
+            'items' => ['nullable', 'array'],
             'items.*.activity_id' => ['required', 'integer', 'exists:activities,id'],
             'items.*.option_id' => ['nullable', 'integer', 'exists:options,id'],
             'items.*.quantity' => ['nullable', 'numeric', 'min:0'],
