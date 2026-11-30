@@ -70,7 +70,7 @@
         <p class="text-[13px] font-medium text-ink-muted">{{ $boundary->scheme?->description }}</p>
         <div class="mt-1 flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="wizard-progress" class="text-lg font-bold leading-7 tracking-tight text-pine-900">
-                Ruang Lingkup {{ $position }} dari {{ $totalSteps }} : {{ $boundary->description }}
+                Ruang Lingkup {{ $position }} : {{ $boundary->description }}
             </h2>
             <p class="text-[13px] tabular-nums text-ink-muted">{{ $percent }}%</p>
         </div>
@@ -303,7 +303,7 @@
                     <section aria-labelledby="review-proses-{{ $boundary['id'] }}" class="mt-2">
                         <p class="text-[13px] font-medium text-ink-muted">{{ $boundary['scheme'] }}</p>
                         <h2 id="review-proses-{{ $boundary['id'] }}" class="mt-1 text-lg font-bold leading-7 tracking-tight text-pine-900">
-                            Ruang Lingkup {{ $position }} dari {{ $boundaryCount }} : {{ $boundary['description'] }}
+                            Ruang Lingkup {{ $position }} : {{ $boundary['description'] }}
                         </h2>
                         <p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-panel bg-pine-900 px-4 py-3">
                             <span class="text-[13px] font-semibold text-white">Subtotal ruang lingkup</span>

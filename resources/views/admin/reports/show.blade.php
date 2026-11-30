@@ -101,7 +101,7 @@
                     @endphp
                     <section aria-labelledby="proses-{{ $boundary['id'] }}">
                         <h3 id="proses-{{ $boundary['id'] }}" class="text-lg font-bold leading-7 tracking-tight text-pine-900">
-                            Ruang Lingkup {{ $position }} dari {{ $boundaryTotal }} : {{ $boundary['description'] }}
+                            Ruang Lingkup {{ $position }} : {{ $boundary['description'] }}
                         </h3>
                         <p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-panel bg-pine-900 px-4 py-3">
                             <span class="text-[13px] font-semibold text-white">Subtotal ruang lingkup</span>
