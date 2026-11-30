@@ -19,10 +19,10 @@
                     fetchpriority="high"
                 >
                 <h1 class="-mt-2 font-serif text-3xl font-normal leading-tight text-black sm:text-4xl lg:-mt-[17px] lg:text-[36px] lg:leading-[64px] xl:w-max xl:origin-left xl:scale-x-[1.22] xl:text-[42px] xl:whitespace-nowrap">
-                    Kalkulator Emisi Jejak Karbon
+                    Kalkulator Emisi Karbon Produk Tekstil
                 </h1>
                 <p class="mt-4 text-xl font-light leading-8 tracking-wide text-black sm:text-2xl lg:text-[28px] lg:tracking-[2px]">
-                    Merawat biodiversitas melalui budaya untuk mencapai ekonomi lestari.
+                    Menghitung emisi gas rumah kaca dan jejak karbon produk tekstil tradisional Indonesia untuk mendukung produksi yang lebih berkelanjutan.
                 </p>
                 <div class="mt-6">
                     <a
@@ -42,10 +42,16 @@
             <div class="grid items-start gap-10 lg:grid-cols-[536px_1fr] lg:gap-16">
                 <div>
                     <h2 id="emissions-heading" class="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl sm:leading-[1.15]">
-                        Apa Itu Emisi Karbon dan Jejak Karbon?
+                        Memahami Emisi Gas Rumah Kaca dan Jejak Karbon Produk Tekstil
                     </h2>
                     <p class="mt-6 max-w-[65ch] text-lg leading-8 text-sage-muted">
-                        Emisi karbon umumnya merujuk pada karbon dioksida (CO₂) yang dilepaskan melalui kegiatan seperti pembakaran bahan bakar dan penggunaan energi. Jejak karbon mengukur total emisi gas rumah kaca (termasuk CO₂, metana (CH₄), dan dinitrogen oksida (N₂O)) yang dihasilkan secara langsung maupun tidak langsung oleh seseorang, organisasi, atau suatu kegiatan. Nilainya dinyatakan dalam ekuivalen karbon dioksida (CO₂e). Memahami emisi ini membantu mengidentifikasi peluang untuk mengurangi dampak lingkungan.
+                        Emisi gas rumah kaca (GRK), seperti karbon dioksida (CO₂), metana (CH₄), dan dinitrogen oksida (N₂O), dilepaskan melalui berbagai aktivitas manusia, termasuk kegiatan produksi.
+                    </p>
+                    <p class="mt-4 max-w-[65ch] text-lg leading-8 text-sage-muted">
+                        Jejak karbon produk (Product Carbon Footprint/PCF) mengukur total emisi GRK yang terkait dengan suatu produk sepanjang tahapan siklus hidup yang ditetapkan. Pada produk tekstil, emisi dapat berasal dari penyediaan bahan baku, pengolahan, pewarnaan, penggunaan energi, dan transportasi.
+                    </p>
+                    <p class="mt-4 max-w-[65ch] text-lg leading-8 text-sage-muted">
+                        <strong>Kalkulator Sekar Kawung</strong> membantu menghitung emisi tersebut berdasarkan data aktivitas dan faktor emisi, dengan hasil dalam satuan <strong>kg CO₂e per unit produk.</strong> Hasilnya dapat digunakan untuk mengenali sumber emisi utama dan mengevaluasi peluang pengurangannya.
                     </p>
                 </div>
                 <img
