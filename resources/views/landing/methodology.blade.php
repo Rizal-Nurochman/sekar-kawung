@@ -147,30 +147,34 @@
 
     <section id="references" class="bg-white pb-[72px] pt-9 text-pine-900" aria-labelledby="references-heading">
         <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0">
-            <h2 id="references-heading" class="text-[32px] font-bold leading-10 tracking-[-0.02em]">Riset dan Referensi</h2>
-            <p class="mt-6 text-lg leading-[30px]">Telusuri dokumen riset dan sumber yang mendukung metodologi perhitungan serta faktor emisi.</p>
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 id="references-heading" class="text-[32px] font-bold leading-10 tracking-[-0.02em]">Riset dan Referensi</h2>
+                    <p class="mt-3 text-lg leading-[30px]">Sumber yang mendukung metodologi perhitungan dan faktor emisi.</p>
+                </div>
+                <p class="text-sm font-medium tabular-nums text-ink-muted">{{ count($references) }} referensi</p>
+            </div>
 
-            <div class="mt-6 grid gap-6 sm:grid-cols-2">
+            <ol class="mt-8 divide-y divide-mist-100 border-y border-mist-100">
                 @foreach ($references as $reference)
-                    <article class="flex min-h-[300px] flex-col gap-4 rounded-xl border border-mist-100 bg-white p-6">
-                        <div class="flex items-start justify-between gap-3">
-                            <span class="text-base font-bold leading-6">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                    <li class="grid gap-2 py-6 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:gap-6">
+                        <span class="text-sm font-semibold tabular-nums text-ink-muted">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                        <div class="min-w-0">
+                            <p class="text-base leading-6 text-ink-soft">
+                                <span class="font-semibold text-pine-900">{{ $reference['authors'] }}</span>
+                                ({{ $reference['year'] }}).
+                                <cite class="font-medium italic text-pine-900">{{ $reference['title'] }}</cite>.
+                                <span class="text-ink-muted">{{ $reference['publisher'] }}</span>.
+                            </p>
+                            <p class="mt-1 text-sm leading-6 text-ink-muted">{{ $reference['description'] }}</p>
                         </div>
-                        <h3 class="text-[22px] font-bold leading-[30px]">{{ $reference['title'] }}</h3>
-                        <p class="text-base leading-6">{{ $reference['authors'] }} · {{ $reference['year'] }}</p>
-                        <p class="text-base leading-6">{{ $reference['description'] }}</p>
-                        <p class="text-base font-semibold leading-6">{{ $reference['publisher'] }}</p>
-                        <div class="mt-auto text-base leading-6">
-                            <a href="{{ $reference['url'] }}" target="_blank" rel="noopener" class="font-bold opacity-65 hover:underline">Lihat Sumber Asli ↗</a>
-                            <p class="mt-1 truncate opacity-80">{{ parse_url($reference['url'], PHP_URL_HOST) }}</p>
-                        </div>
-                    </article>
+                        <a href="{{ $reference['url'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm font-semibold text-pine-900 hover:underline sm:justify-self-end">
+                            DOI / Sumber
+                            <x-lucide-external-link class="size-3.5" />
+                        </a>
+                    </li>
                 @endforeach
-            </div>
-
-            <div class="mt-6 text-right">
-                <a href="https://drive.google.com/drive/folders/1vf70j8QPtK_jGX2RfLpfe-XMUvfHXcJJ" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-pine-900 px-[33px] py-[15px] text-base font-bold leading-5 text-white">Lihat Semua Referensi <img src="{{ asset('images/landing/methodology-arrow.svg') }}" alt="" width="16" height="16"></a>
-            </div>
+            </ol>
         </div>
     </section>
 </x-landing.layouts.app>

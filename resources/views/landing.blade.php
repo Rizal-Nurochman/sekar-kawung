@@ -73,7 +73,13 @@
                     </p>
                 </div>
                 <img
-                    src="{{ asset('images/landing/emissions-factory.png') }}"
+                    src="https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_1200/f_auto/q_auto/v1796017460/9dda9a2e-a9b0-4bd9-bdde-26a096541c8c.png"
+                    srcset="
+                       https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_480/f_auto/q_auto/v1796017460/9dda9a2e-a9b0-4bd9-bdde-26a096541c8c.png 480w,
+                       https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_768/f_auto/q_auto/v1796017460/9dda9a2e-a9b0-4bd9-bdde-26a096541c8c.png 768w,
+                       https://res.cloudinary.com/ym6a6a9q/image/upload/c_limit,w_1200/f_auto/q_auto/v1796017460/9dda9a2e-a9b0-4bd9-bdde-26a096541c8c.png 1200w
+                           "
+                    sizes="(max-width: 768px) 100vw, 600px"
                     alt="Pabrik dengan latar ladang hijau"
                     width="1200"
                     height="660"
