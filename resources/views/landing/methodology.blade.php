@@ -26,6 +26,33 @@
         'Tautan sumber asli',
         'Asumsi yang relevan',
     ];
+
+    $references = [
+        [
+            'title' => 'Indonesia Zero Emissions Application (EMISI): Methodology for Calculating Individual Emissions from Food, Clothing, Electricity Consumption, and Solid Waste',
+            'authors' => 'Sari, D., Rizki, M., Nathania, B., Ahmad, M., Gan, P. G., & Noor, N.',
+            'year' => '2021',
+            'publisher' => 'World Resources Institute',
+            'description' => 'Metodologi perhitungan emisi dari konsumsi pakaian dan listrik yang menjadi acuan struktur data aktivitas serta faktor emisi.',
+            'url' => 'https://doi.org/10.46830/writn.20.00095',
+        ],
+        [
+            'title' => 'Carbon footprint of global cotton production',
+            'authors' => 'Yu, Z., & Yang, Y.',
+            'year' => '2025',
+            'publisher' => 'Resources, Environment and Sustainability',
+            'description' => 'Estimasi jejak karbon produksi kapas global dan faktor pendorong emisi utama, termasuk pupuk nitrogen dan penggunaan energi.',
+            'url' => 'https://doi.org/10.1016/j.resenv.2025.100214',
+        ],
+        [
+            'title' => 'Life Cycle Assessment for Cotton: Country averages, organic, regenerative, recycled',
+            'authors' => 'Thylmann, D., Matzke, I., Howell, C., Johnson, R., & Deimling, S.',
+            'year' => '2026',
+            'publisher' => 'Textile Exchange',
+            'description' => 'Dataset LCA kapas cradle-to-gate untuk rata-rata negara, organik, regeneratif, dan daur ulang; acuan batas sistem dan data inventaris.',
+            'url' => 'https://textileexchange.org/knowledge-center/reports/cotton-life-cycle-assessment/',
+        ],
+    ];
 @endphp
 
 <x-landing.layouts.app
@@ -124,25 +151,26 @@
             <p class="mt-6 text-lg leading-[30px]">Telusuri dokumen riset dan sumber yang mendukung metodologi perhitungan serta faktor emisi.</p>
 
             <div class="mt-6 grid gap-6 sm:grid-cols-2">
-                @foreach (range(1, 4) as $number)
+                @foreach ($references as $reference)
                     <article class="flex min-h-[300px] flex-col gap-4 rounded-xl border border-mist-100 bg-white p-6">
                         <div class="flex items-start justify-between gap-3">
-                            <span class="rounded-full bg-mist-100 px-[10px] py-1 text-base font-bold leading-6">Referensi akan ditambahkan</span>
-                            <span class="text-base font-bold leading-6">{{ str_pad((string) $number, 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="rounded-full bg-mist-100 px-[10px] py-1 text-base font-bold leading-6">Referensi</span>
+                            <span class="text-base font-bold leading-6">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                         </div>
-                        <h3 class="text-[22px] font-bold leading-[30px]">[Judul Lengkap Paper atau Laporan]</h3>
-                        <p class="text-base leading-6">[Penulis / Organisasi] · [Tahun]</p>
-                        <p class="text-base leading-6">[Penjelasan singkat tentang bagaimana sumber ini mendukung metodologi atau faktor emisi.]</p>
+                        <h3 class="text-[22px] font-bold leading-[30px]">{{ $reference['title'] }}</h3>
+                        <p class="text-base leading-6">{{ $reference['authors'] }} · {{ $reference['year'] }}</p>
+                        <p class="text-base leading-6">{{ $reference['description'] }}</p>
+                        <p class="text-base font-semibold leading-6">{{ $reference['publisher'] }}</p>
                         <div class="mt-auto text-base leading-6">
-                            <p class="font-bold opacity-65">Lihat Sumber Asli ↗</p>
-                            <p class="mt-1 opacity-80">Tautan sumber belum tersedia</p>
+                            <a href="{{ $reference['url'] }}" target="_blank" rel="noopener" class="font-bold opacity-65 hover:underline">Lihat Sumber Asli ↗</a>
+                            <p class="mt-1 truncate opacity-80">{{ parse_url($reference['url'], PHP_URL_HOST) }}</p>
                         </div>
                     </article>
                 @endforeach
             </div>
 
             <div class="mt-6 text-right">
-                <button type="button" disabled title="Referensi belum tersedia" class="inline-flex items-center gap-2 rounded-xl bg-pine-900 px-[33px] py-[15px] text-base font-bold leading-5 text-white">Lihat Semua Referensi <img src="{{ asset('images/landing/methodology-arrow.svg') }}" alt="" width="16" height="16"></button>
+                <a href="https://drive.google.com/drive/folders/1vf70j8QPtK_jGX2RfLpfe-XMUvfHXcJJ" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-pine-900 px-[33px] py-[15px] text-base font-bold leading-5 text-white">Lihat Semua Referensi <img src="{{ asset('images/landing/methodology-arrow.svg') }}" alt="" width="16" height="16"></a>
             </div>
         </div>
     </section>
