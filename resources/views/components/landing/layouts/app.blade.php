@@ -109,7 +109,7 @@
                         </li>
                         <li class="flex gap-3">
                             <x-fas-location-dot class="h-5 w-5 shrink-0" />
-                            <span class="text-[14px] text-justify">Gg. Narada No. 9A, Santren, Caturtunggal, Depok, Sleman Regency, Special Region of Yogyakarta 55281</span>
+                            <span class="text-[14px]">Gg. Narada No. 9A, Santren, Caturtunggal, Depok, Sleman Regency, Special Region of Yogyakarta 55281</span>
                         </li>
                     </ul>
                 </div>

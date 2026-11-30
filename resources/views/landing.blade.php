@@ -1,4 +1,5 @@
 <x-landing.layouts.app>
+    {{-- Hero Section --}}
     <div class="relative isolate -mt-[84px] overflow-hidden bg-mist-100 pt-[84px] sm:-mt-[92px] sm:pt-[92px]">
         <img src="{{ asset('images/landing/hero-background.png') }}" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-8">
 
@@ -54,7 +55,7 @@
         </section>
     </div>
 
-    {{-- Emissions --}}
+    {{-- About / Emissions --}}
     <section class="bg-pine-900 py-16 sm:py-24" aria-labelledby="emissions-heading">
         <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0">
             <div class="grid items-start gap-10 lg:grid-cols-[536px_1fr] lg:gap-16">
