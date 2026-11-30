@@ -71,10 +71,16 @@
                 </div>
             </div>
             <img
-                src="{{ asset('images/landing/about-page.png') }}"
-                alt="Ilustrasi bumi dengan bangunan, pohon, dan energi terbarukan"
-                width="1254"
-                height="1254"
+                src="https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_448/f_auto/q_auto/v1796012500/about-page.png"
+                srcset="
+                    https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_320/f_auto/q_auto/v1796012500/about-page.png 320w,
+                    https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_448/f_auto/q_auto/v1796012500/about-page.png 448w,
+                    https://res.cloudinary.com/ym6a6a9q/image/upload/c_scale,w_896/f_auto/q_auto/v1796012500/about-page.png 896w
+                       "
+                sizes="(max-width: 448px) 100vw, 448px"
+                alt="Ilustrasi proses produksi kain Gedog Tuban berkelanjutan"
+                width="448"
+                height="448"
                 class="mx-auto h-auto w-full max-w-[448px] object-contain"
                 fetchpriority="high"
             >
