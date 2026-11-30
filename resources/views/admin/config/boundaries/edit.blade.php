@@ -1,9 +1,9 @@
-<x-admin.layouts.app title="Ubah Boundary - Konfigurasi" heading="Ubah boundary" subheading="{{ $boundary->description }}">
+<x-admin.layouts.app title="Ubah Ruang Lingkup - Konfigurasi" heading="Ubah ruang lingkup" subheading="{{ $boundary->description }}">
     <x-slot:breadcrumbs>
         <x-admin.ui.breadcrumbs :items="[
             ['label' => 'Konfigurasi', 'url' => route('admin.config.index')],
-            ['label' => 'Boundary', 'url' => route('admin.config.boundaries.index')],
-            ['label' => 'Ubah boundary'],
+            ['label' => 'Ruang Lingkup', 'url' => route('admin.config.boundaries.index')],
+            ['label' => 'Ubah ruang lingkup'],
         ]" />
     </x-slot:breadcrumbs>
 

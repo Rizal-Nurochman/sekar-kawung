@@ -109,8 +109,8 @@
 
     <section class="bg-white pb-20 pt-8 text-pine-900" aria-labelledby="boundaries-heading">
         <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0">
-            <h2 id="boundaries-heading" class="text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-[40px] sm:leading-[48px]">Empat Boundary Produksi</h2>
-            <p class="mt-5 text-lg leading-[30px]">Boundary produksi menentukan kegiatan mana yang disertakan dalam perhitungan jejak karbon serta di mana penilaian dimulai dan berakhir. Kalkulator mencakup empat jalur produksi, masing-masing dengan rangkaian kegiatannya sendiri.</p>
+            <h2 id="boundaries-heading" class="text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-[40px] sm:leading-[48px]">Empat Ruang Lingkup Produksi</h2>
+            <p class="mt-5 text-lg leading-[30px]">Ruang lingkup produksi menentukan kegiatan mana yang disertakan dalam perhitungan jejak karbon serta di mana penilaian dimulai dan berakhir. Kalkulator mencakup empat jalur produksi, masing-masing dengan rangkaian kegiatannya sendiri.</p>
 
             <div class="mt-8 grid gap-6 lg:grid-cols-2">
                 @foreach ($boundaries as $boundary)

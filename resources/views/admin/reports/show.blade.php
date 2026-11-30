@@ -78,7 +78,7 @@
                     <span class="block border-t-2 border-pine-900 pt-3">
                         <span id="skema-{{ $scheme['id'] }}-heading" class="block text-base font-bold leading-6 tracking-tight text-pine-900">{{ $scheme['name'] }}</span>
                         <span class="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-                            <span class="text-[13px] leading-5 text-ink-muted">{{ $scheme["boundaries"]->count() }} boundary</span>
+                            <span class="text-[13px] leading-5 text-ink-muted">{{ $scheme["boundaries"]->count() }} ruang lingkup</span>
                             <span class="text-xl font-bold tabular-nums tracking-tight text-pine-900">{{ \App\Support\Number::emissionId($scheme['total']) }} <span class="text-[12px] font-medium text-ink-muted">kg CO2e</span></span>
                         </span>
                     </span>
@@ -101,10 +101,10 @@
                     @endphp
                     <section aria-labelledby="proses-{{ $boundary['id'] }}">
                         <h3 id="proses-{{ $boundary['id'] }}" class="text-lg font-bold leading-7 tracking-tight text-pine-900">
-                            Boundary {{ $position }} dari {{ $boundaryTotal }} : {{ $boundary['description'] }}
+                            Ruang Lingkup {{ $position }} dari {{ $boundaryTotal }} : {{ $boundary['description'] }}
                         </h3>
                         <p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-panel bg-pine-900 px-4 py-3">
-                            <span class="text-[13px] font-semibold text-white">Subtotal boundary</span>
+                            <span class="text-[13px] font-semibold text-white">Subtotal ruang lingkup</span>
                             <span class="text-xl font-bold tabular-nums tracking-tight text-white">{{ \App\Support\Number::emissionId($boundary['total']) }} <span class="text-[12px] font-medium text-sage-pale">kg CO2e</span></span>
                         </p>
 
@@ -112,7 +112,7 @@
                                 <x-admin.ui.panel class="mt-4" flush>
                                     <x-admin.ui.empty-state
                                         title="Belum ada isian pada proses ini"
-                                        description="Boundary ini belum punya kuantitas tersimpan pada laporan ini."
+                                        description="Ruang lingkup ini belum punya kuantitas tersimpan pada laporan ini."
                                     >
                                         <x-slot:icon>
                                             <x-lucide-list-tree />

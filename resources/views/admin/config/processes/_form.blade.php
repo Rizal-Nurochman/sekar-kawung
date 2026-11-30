@@ -1,7 +1,7 @@
 <div class="space-y-4">
-    <x-admin.ui.field label="Boundary" name="boundary_id" required>
+    <x-admin.ui.field label="Ruang Lingkup" name="boundary_id" required>
         <select id="boundary_id" name="boundary_id" required class="control" @error('boundary_id') aria-invalid="true" aria-describedby="boundary_id-error" @enderror>
-            <option value="">Pilih boundary</option>
+            <option value="">Pilih ruang lingkup</option>
             @foreach ($boundaries as $boundary)
                 <option value="{{ $boundary->id }}" @selected((string) old('boundary_id', $process->boundary_id ?? '') === (string) $boundary->id)>{{ $boundary->description }}</option>
             @endforeach

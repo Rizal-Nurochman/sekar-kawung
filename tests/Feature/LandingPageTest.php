@@ -44,7 +44,7 @@ it('renders four boundary cards from the database', function () {
     expect($cards)->toHaveCount(4);
 
     $this->get('/')->assertOk()
-        ->assertSee('Boundary Produksi')
+        ->assertSee('Ruang Lingkup Produksi')
         ->assertSee('Dari Biji Kapas hingga Kain Gedog Tuban')
         ->assertSee('Dari Kain Gedog Tuban hingga Kain Batik Gedog Tuban')
         ->assertSee('Dari Biji Kapas hingga Kain Tenun Pisano')
@@ -74,7 +74,7 @@ it('serves the methodology page with calculation examples', function () {
 
 it('shows each production boundary with its own scope on the about page', function () {
     $this->get('/about')->assertOk()
-        ->assertSee('Empat Boundary Produksi')
+        ->assertSee('Empat Ruang Lingkup Produksi')
         ->assertSee('Dari Biji Kapas hingga Kain')
         ->assertSee('Dari Kain hingga Kain Batik')
         ->assertDontSee('From Seed to Finished Fabric');

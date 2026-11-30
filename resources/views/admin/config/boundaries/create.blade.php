@@ -1,9 +1,9 @@
-<x-admin.layouts.app title="Tambah Boundary - Konfigurasi" heading="Tambah boundary" subheading="Tentukan batas sistem di dalam sebuah skema.">
+<x-admin.layouts.app title="Tambah Ruang Lingkup - Konfigurasi" heading="Tambah ruang lingkup" subheading="Tentukan batas sistem di dalam sebuah skema.">
     <x-slot:breadcrumbs>
         <x-admin.ui.breadcrumbs :items="[
             ['label' => 'Konfigurasi', 'url' => route('admin.config.index')],
-            ['label' => 'Boundary', 'url' => route('admin.config.boundaries.index')],
-            ['label' => 'Tambah boundary'],
+            ['label' => 'Ruang Lingkup', 'url' => route('admin.config.boundaries.index')],
+            ['label' => 'Tambah ruang lingkup'],
         ]" />
     </x-slot:breadcrumbs>
 

@@ -41,7 +41,7 @@ it('selects a scheme from the picker and starts the wizard', function () {
         ->assertAttribute('#start-scheme-trigger', 'aria-expanded', 'false')
         ->assertSeeIn('#start-scheme-value', 'Gedog Tuban')
         ->click('#start-calculator')
-        ->assertSee('Boundary 1 dari 1')
+        ->assertSee('Ruang Lingkup 1 dari 1')
         ->assertSee($gedog->description)
         ->assertNoJavaScriptErrors();
 });
@@ -71,7 +71,7 @@ it('restarts the wizard when a different scheme is chosen from the compact picke
     $page->click('#start-scheme-trigger')
         ->click('#start-scheme-listbox [role="option"]:has-text("Gedog Tuban")')
         ->click('#start-calculator')
-        ->assertSee('Boundary 1 dari 1');
+        ->assertSee('Ruang Lingkup 1 dari 1');
 
     $page->click('#scheme-picker-trigger')
         ->assertVisible('#scheme-picker-listbox')

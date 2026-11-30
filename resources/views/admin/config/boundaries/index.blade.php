@@ -1,28 +1,28 @@
-<x-admin.layouts.app title="Boundary - Konfigurasi" heading="Boundary" subheading="Batas sistem di dalam skema.">
+<x-admin.layouts.app title="Ruang Lingkup - Konfigurasi" heading="Ruang Lingkup" subheading="Batas sistem di dalam skema.">
     <x-slot:breadcrumbs>
         <x-admin.ui.breadcrumbs :items="[
             ['label' => 'Konfigurasi', 'url' => route('admin.config.index')],
-            ['label' => 'Boundary'],
+            ['label' => 'Ruang Lingkup'],
         ]" />
     </x-slot:breadcrumbs>
 
     <x-admin.ui.data-shell
-        title="Boundary"
+        title="Ruang Lingkup"
         :count="$boundaries->total()"
-        count-label="boundary"
-        create-label="Tambah boundary"
+        count-label="ruang lingkup"
+        create-label="Tambah ruang lingkup"
         :create-route="route('admin.config.boundaries.create')"
     >
         @if ($boundaries->isEmpty())
             <x-admin.ui.empty-state
-                title="Belum ada boundary"
-                description="Boundary menandai batas sistem, misalnya kain mentah atau kain batik. Kalkulator memakai urutannya untuk menggabungkan tahap."
+                title="Belum ada ruang lingkup"
+                description="Ruang lingkup menandai batas sistem, misalnya kain mentah atau kain batik. Kalkulator memakai urutannya untuk menggabungkan tahap."
             >
                 <x-slot:icon>
                     <x-lucide-workflow />
                 </x-slot:icon>
                 <x-slot:action>
-                    <x-admin.ui.button :href="route('admin.config.boundaries.create')" variant="primary" size="sm">Tambah boundary</x-admin.ui.button>
+                    <x-admin.ui.button :href="route('admin.config.boundaries.create')" variant="primary" size="sm">Tambah ruang lingkup</x-admin.ui.button>
                 </x-slot:action>
             </x-admin.ui.empty-state>
         @else

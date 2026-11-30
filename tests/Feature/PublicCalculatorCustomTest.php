@@ -34,7 +34,7 @@ it('starts custom mode via scheme_id=custom and shows custom canvas', function (
     $this->get(route('calculator'))->assertOk()
         ->assertSee('Racik Aktivitas Sendiri', false)
         ->assertSee('customSchemeBuilder', false)
-        ->assertDontSee('Boundary', false);
+        ->assertDontSee('Ruang Lingkup', false);
 
     expect(app(CalculatorWizard::class)->isCustomMode())->toBeTrue();
 });
@@ -129,7 +129,7 @@ it('exclusive total in custom mode no official boundaries shown', function () {
 
     $this->get(route('calculator'))->assertOk()
         ->assertSee('Racik Aktivitas Sendiri', false)
-        ->assertDontSee('Boundary Gedog', false)
+        ->assertDontSee('Ruang Lingkup Gedog', false)
         ->assertSee('Total sementara', false);
 });
 

@@ -30,7 +30,7 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th scope="col">Boundary</th>
+                            <th scope="col">Ruang Lingkup</th>
                             <th scope="col">Deskripsi</th>
                             <th scope="col" class="w-16 text-right">Urutan</th>
                             <th scope="col" class="w-24"><span class="sr-only">Aksi</span></th>

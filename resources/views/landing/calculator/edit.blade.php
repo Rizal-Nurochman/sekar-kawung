@@ -49,7 +49,7 @@
             <p class="text-[13px] font-medium text-ink-muted">{{ $boundary->scheme?->description }}</p>
             <div class="mt-1 flex flex-wrap items-baseline justify-between gap-2">
                 <h2 id="wizard-progress" class="text-lg font-bold leading-7 tracking-tight text-pine-900">
-                    Boundary {{ $position }} dari {{ $totalSteps }} : {{ $boundary->description }}
+                    Ruang Lingkup {{ $position }} dari {{ $totalSteps }} : {{ $boundary->description }}
                 </h2>
                 <p class="text-[13px] tabular-nums text-ink-muted">{{ $percent }}%</p>
             </div>
@@ -75,8 +75,8 @@
 
                         @if ($boundary->processes->isEmpty())
                             <div class="rounded-panel border border-line bg-white px-5 py-4">
-                                <p class="text-[13px] font-semibold text-pine-900">Boundary ini belum punya tahap</p>
-                                <p class="mt-0.5 text-[13px] leading-5 text-ink-muted">Boundary ini belum punya proses atau aktivitas. Lanjut ke boundary berikutnya untuk tetap menyimpan posisi.</p>
+                                <p class="text-[13px] font-semibold text-pine-900">Ruang lingkup ini belum punya tahap</p>
+                                <p class="mt-0.5 text-[13px] leading-5 text-ink-muted">Ruang lingkup ini belum punya proses atau aktivitas. Lanjut ke ruang lingkup berikutnya untuk tetap menyimpan posisi.</p>
                             </div>
                         @else
                             @foreach ($boundary->processes as $process)
@@ -190,7 +190,7 @@
                                 @if ($position >= $totalSteps)
                                     Lihat ulasan
                                 @else
-                                    Lanjut ke Boundary {{ $position + 1 }}
+                                    Lanjut ke Ruang Lingkup {{ $position + 1 }}
                                 @endif
                             </button>
                         </nav>
@@ -277,17 +277,17 @@
                         @endphp
                         <section aria-labelledby="review-proses-{{ $boundary['id'] }}" class="mt-2">
                             <h2 id="review-proses-{{ $boundary['id'] }}" class="text-lg font-bold leading-7 tracking-tight text-pine-900">
-                                Boundary {{ $position }} dari {{ $boundaryCount }}
+                                Ruang Lingkup {{ $position }} dari {{ $boundaryCount }}
                             </h2>
                             <p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-panel bg-pine-900 px-4 py-3">
-                                <span class="text-[13px] font-semibold text-white">Subtotal boundary</span>
+                                <span class="text-[13px] font-semibold text-white">Subtotal ruang lingkup</span>
                                 <span class="text-xl font-bold tabular-nums tracking-tight text-white">{{ \App\Support\Number::emissionId($boundary['total']) }} <span class="text-[12px] font-medium text-sage-pale">kg CO2e</span></span>
                             </p>
 
                             @if ($boundary['items']->isEmpty())
                                 <div class="rounded-panel border border-line bg-white px-5 py-4">
                                     <p class="text-[13px] font-semibold text-pine-900">Belum ada isian pada proses ini</p>
-                                    <p class="mt-0.5 text-[13px] leading-5 text-ink-muted">Boundary ini belum punya kuantitas tersimpan.</p>
+                                    <p class="mt-0.5 text-[13px] leading-5 text-ink-muted">Ruang lingkup ini belum punya kuantitas tersimpan.</p>
                                 </div>
                             @else
                                 <div class="rounded-panel border border-line bg-white px-5 py-4">
@@ -386,7 +386,7 @@
                         <form method="POST" action="{{ route('calculator.backFromReview') }}">
                             @csrf
                             <button id="wizard-back-review" type="submit" class="btn btn-secondary">
-                                Kembali ke {{ $lastBoundary?->description ? 'Boundary '.$totalSteps : 'boundary' }}
+                                Kembali ke {{ $lastBoundary?->description ? 'Ruang Lingkup '.$totalSteps : 'ruang lingkup' }}
                             </button>
                         </form>
                         <div class="flex items-center gap-3">

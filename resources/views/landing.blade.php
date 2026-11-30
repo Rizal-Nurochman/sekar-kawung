@@ -91,7 +91,7 @@
             </div>
 
             <div class="pt-16 sm:pt-24 text-center">
-                <h3 class="text-2xl font-bold leading-8 tracking-tight text-white">Boundary Produksi</h3>
+                <h3 class="text-2xl font-bold leading-8 tracking-tight text-white">Ruang Lingkup Produksi</h3>
                 <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
                     @foreach ($boundaryCards as $card)
                         <x-landing.boundary-card :title="$card['title']" :body="$card['body']" />

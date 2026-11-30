@@ -79,7 +79,7 @@ it('walks the full wizard from start to active report', function () {
         ->assertNoJavaScriptErrors();
 
     $page->click('#start-calculator')
-        ->assertSee('Boundary 1 dari 2')
+        ->assertSee('Ruang Lingkup 1 dari 2')
         ->assertSee('Gedog Tuban')
         ->assertSee('Total sementara')
         ->assertMissing('Simpan & aktifkan')
@@ -90,13 +90,13 @@ it('walks the full wizard from start to active report', function () {
         ->keys('input[data-quantity-input]', '4')
         ->assertSeeIn('#total-sementara-'.$scheme->id, '10')
         ->click('#wizard-next')
-        ->assertSee('Boundary 2 dari 2')
+        ->assertSee('Ruang Lingkup 2 dari 2')
         ->assertSee('Membatik Tulis')
         ->assertNoJavaScriptErrors();
 
     // Refresh resumes the same step (session persistence).
     $page = visit('/admin/kalkulator');
-    $page->assertSee('Boundary 2 dari 2')
+    $page->assertSee('Ruang Lingkup 2 dari 2')
         ->assertNoJavaScriptErrors();
 
     // Second step has an option dropdown; pick it and fill quantity.
@@ -106,8 +106,8 @@ it('walks the full wizard from start to active report', function () {
         ->assertSeeIn('#total-sementara-'.$scheme->id, '16')
         ->click('#wizard-next')
         ->assertSee('Periksa kembali sebelum menerbitkan')
-        ->assertSee('Boundary 1 dari 2')
-        ->assertSee('Boundary 2 dari 2')
+        ->assertSee('Ruang Lingkup 1 dari 2')
+        ->assertSee('Ruang Lingkup 2 dari 2')
         ->assertSee('Rincian per tahap')
         ->assertSee('Rincian aktivitas')
         ->assertVisible('#wizard-save')
@@ -131,7 +131,7 @@ it('keeps the temporary total visible without a save action on steps', function 
 
     $page = visit('/admin/kalkulator')
         ->click('#start-calculator')
-        ->assertSee('Boundary 1 dari 2')
+        ->assertSee('Ruang Lingkup 1 dari 2')
         ->assertVisible('#total-sementara-'.$scheme->id)
         ->assertMissing('Simpan & aktifkan')
         ->click('input[data-quantity-input]')
