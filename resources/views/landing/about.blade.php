@@ -71,7 +71,7 @@
                 </div>
             </div>
             <img
-                src="{{ asset('images/landing/about-image-page.webp') }}"
+                src="{{ asset('images/landing/about-page.png') }}"
                 alt="Ilustrasi bumi dengan bangunan, pohon, dan energi terbarukan"
                 width="1254"
                 height="1254"
