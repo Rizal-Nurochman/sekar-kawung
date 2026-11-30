@@ -1,37 +1,55 @@
 <x-landing.layouts.app>
     <x-slot:hero>
-        <section class="mx-auto grid w-full max-w-[1152px] items-center gap-8 px-4 pb-20 pt-10 sm:px-6 lg:min-h-[734px] lg:grid-cols-[253px_minmax(0,1fr)] lg:items-start lg:gap-[32px] lg:pb-0 lg:pt-[150px] xl:grid-cols-[253px_867px] xl:px-0">
-            <img
-                src="{{ asset('images/landing/hero-mark.png') }}"
-                alt="Motif Sekar Kawung"
-                width="640"
-                height="836"
-                class="mx-auto h-auto w-44 object-contain sm:w-52 lg:mx-0 lg:h-[278px] lg:w-[253px]"
-                fetchpriority="high"
-            >
-            <div class="min-w-0 lg:pt-[3px]">
-                <img
-                    src="{{ asset('images/landing/hero-wordmark.png') }}"
-                    alt="Sekar Kawung"
-                    width="1024"
-                    height="177"
-                    class="h-auto w-72 object-contain object-left sm:w-[450px] lg:-translate-y-[14px]"
-                    fetchpriority="high"
-                >
-                <h1 class="-mt-2 font-serif text-3xl font-normal leading-tight text-black sm:text-4xl lg:-mt-[17px] lg:text-[36px] lg:leading-[64px] xl:w-max xl:origin-left xl:scale-x-[1.22] xl:text-[42px] xl:whitespace-nowrap">
+        {{-- Hero — vertical lockup left: mark+wordmark stacked, content right --}}
+        <section class="mx-auto grid w-full max-w-[1152px] items-center gap-8 px-4 py-20 sm:px-6 sm:py-24 lg:min-h-[734px] lg:grid-cols-[340px_minmax(0,1fr)] lg:items-center lg:gap-12 lg:py-24 xl:grid-cols-[380px_minmax(0,1fr)] xl:gap-16 xl:px-0">
+            {{-- Content — RIGHT side on desktop --}}
+            <div class="order-2 min-w-0 lg:order-2">
+                <h1 class="max-w-[20ch] text-balance font-sans text-[28px] font-bold leading-[1.08] tracking-[-0.02em] text-[#2a2a2a] sm:max-w-[22ch] sm:text-[34px] lg:max-w-none lg:whitespace-nowrap lg:text-[36px] xl:text-[42px]">
                     Kalkulator Emisi Karbon Produk Tekstil
                 </h1>
-                <p class="mt-4 text-xl font-light leading-8 tracking-wide text-black sm:text-2xl lg:text-[28px] lg:tracking-[2px]">
+
+                <p class="mt-4 max-w-[60ch] text-pretty text-[17px] font-normal leading-7 tracking-normal text-ink-soft sm:max-w-[64ch] sm:text-[18px] sm:leading-8 lg:max-w-[65ch]">
                     Menghitung emisi gas rumah kaca dan jejak karbon produk tekstil tradisional Indonesia untuk mendukung produksi yang lebih berkelanjutan.
                 </p>
-                <div class="mt-6">
+
+                <div class="mt-8 flex flex-wrap items-center gap-3">
                     <a
                         href="{{ route('calculator') }}"
-                        class="inline-flex items-center justify-center rounded-xl bg-pine-900 px-6 py-3 text-base font-bold leading-5 tracking-normal text-white transition-colors hover:bg-pine-950 lg:text-xl lg:leading-4"
+                        class="inline-flex h-12 items-center justify-center rounded-full bg-pine-900 px-7 text-[15px] font-semibold leading-none tracking-normal text-white transition-colors hover:bg-pine-950"
                     >
                         Mulai Kalkulator Karbon
                     </a>
+                    <a
+                        href="{{ route('methodology') }}"
+                        class="inline-flex h-12 items-center justify-center rounded-full border border-line-strong bg-white px-7 text-[15px] font-semibold leading-none tracking-normal text-pine-900 transition-colors hover:border-pine-900/20 hover:bg-mist-100"
+                    >
+                        Lihat Metodologi
+                    </a>
                 </div>
+            </div>
+
+            {{-- Brand lockup — LEFT side on desktop, centered --}}
+            <div class="order-1 flex w-full flex-col items-center justify-center gap-5 lg:order-1">
+                <img
+                    src="{{ asset('images/landing/hero-mark-tight.webp') }}"
+                    alt=""
+                    aria-hidden="true"
+                    width="640"
+                    height="671"
+                    class="h-auto w-52 object-contain object-center sm:w-64 lg:w-[280px] xl:w-[320px]"
+                    fetchpriority="high"
+                >
+                <picture class="flex w-full justify-center">
+                    <source srcset="{{ asset('images/landing/hero-wordmark-tight.webp') }}" type="image/webp">
+                    <img
+                        src="{{ asset('images/landing/hero-wordmark-tight.png') }}"
+                        alt="Sekar Kawung"
+                        width="1020"
+                        height="148"
+                        class="mx-auto h-auto w-[260px] object-contain object-center sm:w-[300px] lg:w-[280px] xl:w-[320px]"
+                        fetchpriority="high"
+                    >
+                </picture>
             </div>
         </section>
     </x-slot:hero>
