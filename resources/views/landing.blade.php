@@ -58,7 +58,7 @@
     <section class="bg-pine-900 py-16 sm:py-24" aria-labelledby="emissions-heading">
         <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0">
             <div class="grid items-start gap-10 lg:grid-cols-[536px_1fr] lg:gap-16">
-                <div>
+                <div class="text-justify">
                     <h2 id="emissions-heading" class="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl sm:leading-[1.15]">
                         Memahami Emisi Gas Rumah Kaca dan Jejak Karbon Produk Tekstil
                     </h2>
@@ -89,7 +89,7 @@
 />
             </div>
 
-            <div class="pt-16 sm:pt-24">
+            <div class="pt-16 sm:pt-24 text-center">
                 <h3 class="text-2xl font-bold leading-8 tracking-tight text-white">Boundary Produksi</h3>
                 <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
                     @foreach ($boundaryCards as $card)
@@ -117,13 +117,13 @@
             >
             <div>
                 <h2 id="methodology-heading" class="text-3xl font-bold leading-tight tracking-tight text-pine-900 sm:text-4xl sm:leading-[1.15]">Metodologi</h2>
-                <p class="mt-6 max-w-[65ch] text-lg leading-8 text-ink-soft">
+                <p class="mt-6 max-w-[65ch] text-lg leading-8 text-ink-soft text-justify">
                     Kami memakai inventaris daur hidup yang sama untuk batas dari biji hingga kain dan dari biji hingga batik, dengan faktor emisi terpublikasi dan data lapangan dari Tuban. Total dinyatakan dalam ekuivalen karbon dioksida (CO₂e) agar hotspot dapat dibandingkan antar tahap.
                 </p>
                 <div class="mt-4 rounded-xl border border-pine-900 bg-mist-100 px-4 py-4 text-pine-900">
                     <p class="text-center text-xl font-bold leading-8">PCF = Σ (ADᵢ × EFᵢ)</p>
                     <p class="mt-2 text-center text-base font-bold leading-7">Jejak Karbon Produk = Data Aktivitas × Faktor Emisi</p>
-                    <p class="mt-3 text-sm leading-6">Satuan aktivitas harus sama dengan satuan yang dipakai faktor emisi. Total emisi dihitung dengan menjumlahkan kontribusi yang disertakan tanpa penghitungan ganda.</p>
+                    <p class="mt-3 text-sm leading-6 text-justify">Satuan aktivitas harus sama dengan satuan yang dipakai faktor emisi. Total emisi dihitung dengan menjumlahkan kontribusi yang disertakan tanpa penghitungan ganda.</p>
                 </div>
                 <p class="mt-6 text-right">
                     <a href="{{ route('methodology') }}" class="inline-flex items-center gap-1 text-[15px] font-semibold leading-5 text-sage-600 transition-colors hover:text-pine-900">Selengkapnya <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-4 translate-y-px" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3" /></svg></a>
