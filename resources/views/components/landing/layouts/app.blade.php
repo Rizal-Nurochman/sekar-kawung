@@ -82,7 +82,7 @@
     </main>
 
     <footer class="bg-pine-900 text-white">
-        <div class="mx-auto w-full max-w-[1200px] px-4 pb-12 pt-16 sm:px-6 lg:px-0">
+        <div class="mx-auto w-full max-w-300 px-4 pb-12 pt-16 sm:px-6 lg:px-0">
             <div class="flex flex-col gap-12 lg:flex-row lg:gap-12">
                 <div class="flex-1">
                     <img src="{{ asset('images/landing/footer-logo.png') }}" alt="Logo Sekar Kawung" width="1882" height="836" class="h-10 w-auto object-contain">
@@ -95,9 +95,9 @@
                     <h2 class="text-sm font-semibold tracking-normal text-sage-pale">Navigasi</h2>
                     <ul class="mt-4 space-y-3 text-[15px] leading-6 tracking-normal text-footer-link">
                         <li><a href="{{ route('home') }}" class="transition-colors hover:text-white">Beranda</a></li>
-                        <li><a href="{{ route('calculator') }}" class="transition-colors hover:text-white">Kalkulator Publik</a></li>
-                        <li><a href="{{ route('methodology') }}" class="transition-colors hover:text-white">Metodologi</a></li>
                         <li><a href="{{ route('about') }}" class="transition-colors hover:text-white">Tentang</a></li>
+                        <li><a href="{{ route('methodology') }}" class="transition-colors hover:text-white">Metodologi</a></li>
+                        <li><a href="{{ route('calculator') }}" class="transition-colors hover:text-white">Kalkulator Publik</a></li>
                     </ul>
                 </div>
 
@@ -106,15 +106,15 @@
                     <ul class="mt-4 space-y-4 text-[15px] leading-6 tracking-normal text-footer-link">
                         <li class="flex items-center gap-3">
                             <x-fas-envelope class="h-5 w-5 shrink-0" />
-                            <span>sekarkawung@gmail.com</span>
+                            <span>info@sekarkawung.com</span>
                         </li>
                         <li class="flex items-center gap-3">
                             <x-fas-phone class="h-5 w-5 shrink-0" />
-                            <span>0812345678910</span>
+                            <span></span>
                         </li>
-                        <li class="flex items-center gap-3">
+                        <li class="flex gap-3">
                             <x-fas-location-dot class="h-5 w-5 shrink-0" />
-                            <span>Desa Kerek, Tuban</span>
+                            <span class="text-[14px] text-justify">Gg. Narada No. 9A, Santren, Caturtunggal, Depok, Sleman Regency, Special Region of Yogyakarta 55281</span>
                         </li>
                     </ul>
                 </div>
@@ -122,17 +122,23 @@
                 <div class="w-full sm:w-55">
                     <h2 class="text-sm font-semibold tracking-normal text-sage-pale">Ikuti Kami</h2>
                     <ul class="mt-4 space-y-4 text-[15px] leading-6 tracking-normal text-footer-link">
-                        <li class="flex items-center gap-3">
-                            <x-fab-instagram class="h-5 w-5 shrink-0" />
-                            <span>sekarkawung_id</span>
+                        <li>
+                            <a href="https://www.instagram.com/sekarkawung_id/" class="flex items-center gap-3">
+                                <x-fab-instagram class="h-5 w-5 shrink-0" />
+                                <span>@sekarkawung_id</span>
+                            </a>
                         </li>
-                        <li class="flex items-center gap-3">
-                            <x-fab-linkedin-in class="h-5 w-5 shrink-0" />
-                            <span>sekarkawung_id</span>
+                        <li>
+                            <a href="https://id.linkedin.com/company/yayasan-sekar-kawung" class="flex items-center gap-3">
+                                <x-fab-linkedin-in class="h-5 w-5 shrink-0" />
+                                <span>Sekar Kawung Foundation</span>
+                            </a>
                         </li>
-                        <li class="flex items-center gap-3">
-                            <x-fab-x-twitter class="h-5 w-5 shrink-0" />
-                            <span>sekarkawung_id</span>
+                        <li>
+                            <a href="https://www.facebook.com/Sekarkawung.id/" class="flex items-center gap-3">
+                                <x-fab-facebook-f class="h-5 w-5 shrink-0" />
+                                <span>Sekar Kawung</span>
+                            </a>
                         </li>
                     </ul>
                 </div>
