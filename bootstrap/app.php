@@ -12,8 +12,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // TLS diterminasi di edge Vercel; tanpa ini URL aset dan redirect jadi http://
-        $middleware->trustProxies(at: '*');
+        // Di Vercel TLS diterminasi di edge, jadi default tetap '*'.
+        // Di VPS set TRUSTED_PROXIES (mis. 127.0.0.1,::1 atau IP Cloudflare).
+        $proxies = env('TRUSTED_PROXIES');
+
+        if (is_string($proxies) && $proxies !== '') {
+            $middleware->trustProxies(at: array_map('trim', explode(',', $proxies)));
+        } elseif ($proxies === null) {
+            $middleware->trustProxies(at: '*');
+        }
+
         $middleware->redirectGuestsTo('/admin/login');
         $middleware->redirectUsersTo('/admin');
     })

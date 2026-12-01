@@ -1,0 +1,37 @@
+{
+	email {$ACME_EMAIL:admin@example.com}
+	admin off
+}
+
+# SERVER_NAME bisa berisi beberapa domain, mis. "domain.com, www.domain.com".
+{$SERVER_NAME:localhost} {
+	root * /app/public
+	encode zstd gzip
+
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		Strict-Transport-Security "max-age=31536000"
+	}
+
+	@assets path /build/*
+	header @assets Cache-Control "public, max-age=31536000, s-maxage=31536000, immutable"
+
+	@images path /images/*
+	header @images Cache-Control "public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400"
+
+	@uploads path /storage/*
+	header @uploads Cache-Control "public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400"
+
+	@html {
+		method GET HEAD
+		path /
+	}
+	header @html -Set-Cookie
+
+	try_files {path} {path}/ /index.php?{query}
+	php_server
+}
