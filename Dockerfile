@@ -3,7 +3,7 @@
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions intl zip opcache pdo_mysql \
+    && install-php-extensions intl zip opcache pdo_mysql gd \
     && printf 'expose_php=Off\nopcache.validate_timestamps=0\nopcache.memory_consumption=128\nopcache.max_accelerated_files=20000\nupload_max_filesize=12M\npost_max_size=16M\nmax_file_uploads=20\nmemory_limit=256M\nmax_execution_time=60\n' \
         > "$PHP_INI_DIR/conf.d/zz-production.ini"
 
@@ -37,6 +37,7 @@ COPY --from=assets /app/public/build ./public/build
 # Precompile di build: filesystem runtime read-only, jadi tidak ada yang ditulis saat request
 RUN mkdir -p \
         storage/app/public \
+        storage/fonts \
         storage/framework/cache \
         storage/framework/sessions \
         storage/framework/views \
