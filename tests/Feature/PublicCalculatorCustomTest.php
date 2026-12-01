@@ -66,7 +66,7 @@ it('saves custom entries with quantities and shows them in review', function () 
         ->assertSee('Custom', false)
         ->assertSee('Aktivitas Kustom Uji', false)
         ->assertSee('kg CO2e', false)
-        ->assertSee('id="calculator-print"', false)
+        ->assertSee('id="calculator-pdf"', false)
         ->assertSee('Kontribusi terbesar', false);
 
     expect(SustainabilityReport::query()->count())->toBe(0)
