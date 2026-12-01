@@ -7,7 +7,7 @@
 
             <div class="relative order-2 min-w-0 lg:order-2">
                 <h1 class="font-sans text-[28px] font-bold tracking-normal text-[#3c3c3c] sm:text-[34px] lg:text-[28px] xl:text-[40px]">
-                    Kalkulator Emisi Karbon Produk Tekstil
+                    Kalkulator Jejak Karbon Produk Tekstil
                 </h1>
 
                 <p class="mt-4 max-w-[60ch] text-pretty text-[18px] font-normal leading-7 tracking-normal text-ink-soft sm:max-w-[64ch] sm:text-[18px] sm:leading-8 lg:max-w-[65ch]">
