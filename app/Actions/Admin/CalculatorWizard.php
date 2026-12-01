@@ -3,7 +3,7 @@
 namespace App\Actions\Admin;
 
 use App\Models\Activity;
-use App\Models\Process;
+use App\Models\Boundary;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -14,40 +14,40 @@ class CalculatorWizard
     public function __construct(protected CalculateEmissions $calculator) {}
 
     /**
-     * All processes in wizard order: scheme sort, then process sort.
+     * All boundaries in wizard order: scheme sort, then boundary sort.
      *
-     * @return Collection<int, Process>
+     * @return Collection<int, Boundary>
      */
-    public function orderedProcesses(): Collection
+    public function orderedBoundaries(): Collection
     {
-        return Process::query()
+        return Boundary::query()
             ->with('scheme')
-            ->join('schemes', 'schemes.id', '=', 'processes.scheme_id')
+            ->join('schemes', 'schemes.id', '=', 'boundaries.scheme_id')
             ->orderBy('schemes.sort_order')
             ->orderBy('schemes.id')
-            ->orderBy('processes.sort_order')
-            ->orderBy('processes.id')
-            ->select('processes.*')
+            ->orderBy('boundaries.sort_order')
+            ->orderBy('boundaries.id')
+            ->select('boundaries.*')
             ->get();
     }
 
     /**
-     * Load one process with its full inventory, ordered.
+     * Load one boundary with its full inventory, ordered.
      */
-    public function processWithInventory(Process $process): Process
+    public function boundaryWithInventory(Boundary $boundary): Boundary
     {
-        return Process::query()
+        return Boundary::query()
             ->with([
                 'scheme',
-                'subprocesses' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
-                'subprocesses.activities' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
-                'subprocesses.activities.activityUnit',
-                'subprocesses.activities.emissionFactor.source',
-                'subprocesses.activities.options' => fn ($query) => $query->orderBy('options.id'),
-                'subprocesses.activities.options.activityUnit',
-                'subprocesses.activities.options.emissionFactor.source',
+                'processes' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
+                'processes.activities' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
+                'processes.activities.activityUnit',
+                'processes.activities.emissionFactor.source',
+                'processes.activities.options' => fn ($query) => $query->orderBy('options.id'),
+                'processes.activities.options.activityUnit',
+                'processes.activities.options.emissionFactor.source',
             ])
-            ->findOrFail($process->getKey());
+            ->findOrFail($boundary->getKey());
     }
 
     /**
@@ -83,7 +83,7 @@ class CalculatorWizard
     /**
      * @param  array<int, array{activity_id: int|string, option_id?: int|string|null, quantity?: float|int|string|null}>  $items
      */
-    public function saveStep(Process $process, array $items): void
+    public function saveStep(Boundary $boundary, array $items): void
     {
         $state = $this->state() ?? ['current' => 0, 'entries' => []];
         $entries = $state['entries'];
@@ -119,92 +119,106 @@ class CalculatorWizard
     }
 
     /**
-     * Totals for saved entries outside the given process.
+     * Per-scheme totals for saved entries outside the given boundary.
      *
      * @param  array<string, array{option_id: ?int, quantity: float}>  $entries
-     * @return array{total: float, filled: int}
+     * @return array<int, array{id: int, name: string, total: float}>
      */
-    public function baseTotals(Process $currentProcess, array $entries): array
+    public function baseTotals(Boundary $currentBoundary, array $entries): array
     {
-        $currentActivityIds = $currentProcess->subprocesses
-            ->flatMap(fn ($subprocess) => $subprocess->activities->pluck('id'))
+        $currentActivityIds = $currentBoundary->processes
+            ->flatMap(fn ($process) => $process->activities->pluck('id'))
             ->map(fn ($id): string => (string) (int) $id)
             ->all();
 
         $currentSet = array_flip($currentActivityIds);
 
         $otherItems = [];
-        $filled = 0;
 
         foreach ($entries as $activityId => $entry) {
             if (isset($currentSet[(string) $activityId])) {
                 continue;
             }
 
-            $quantity = (float) ($entry['quantity'] ?? 0);
-
-            if ($quantity > 0) {
-                $filled++;
-            }
-
             $otherItems[] = [
                 'activity_id' => (int) $activityId,
                 'option_id' => $entry['option_id'] ?? null,
-                'quantity' => $quantity,
+                'quantity' => (float) ($entry['quantity'] ?? 0),
             ];
         }
 
         $calculation = $this->calculator->handle(['items' => $otherItems]);
 
-        return [
-            'total' => (float) ($calculation['total'] ?? 0),
-            'filled' => $filled,
-        ];
-    }
+        $schemeByActivity = Activity::query()
+            ->with('process.boundary.scheme')
+            ->whereIn('id', collect($otherItems)->pluck('activity_id')->all())
+            ->get()
+            ->mapWithKeys(function (Activity $activity): array {
+                $scheme = $activity->process?->boundary?->scheme;
 
-    public function totalActivityCount(): int
-    {
-        return (int) Activity::query()
-            ->whereHas('subprocess.process')
-            ->count();
+                return [(int) $activity->getKey() => $scheme === null ? null : [
+                    'id' => (int) $scheme->getKey(),
+                    'name' => (string) $scheme->description,
+                ]];
+            });
+
+        $schemes = [];
+
+        foreach ($calculation['items'] ?? [] as $item) {
+            $scheme = $schemeByActivity->get((int) $item['activity_id']);
+
+            if ($scheme === null) {
+                continue;
+            }
+
+            $schemes[$scheme['id']] ??= [
+                'id' => $scheme['id'],
+                'name' => $scheme['name'],
+                'total' => 0.0,
+            ];
+
+            $schemes[$scheme['id']]['total'] += (float) $item['emission_result'];
+        }
+
+        return array_values($schemes);
     }
 
     /**
-     * Enriched review data across all processes.
+     * Enriched review data across all boundaries.
      *
      * @param  array<string, array{option_id: ?int, quantity: float}>  $entries
      * @return array{
-     *     processes: Collection,
+     *     summaries: Collection,
      *     boundaries: Collection,
      *     stages: Collection,
      *     items: Collection,
-     *     total: float,
+     *     scheme_totals: Collection,
+     *     hotspot_by_scheme: array,
      *     filled: int,
      *     totalActivities: int,
-     *     hotspot: ?array,
      *     sources: Collection,
      * }
      */
     public function reviewData(): array
     {
-        $ordered = $this->orderedProcesses();
+        $ordered = $this->orderedBoundaries();
         $state = $this->state();
         $entries = $state['entries'] ?? [];
 
-        $processIds = $ordered->pluck('id')->all();
+        $boundaryIds = $ordered->pluck('id')->all();
 
-        $inventory = Process::query()
+        $inventory = Boundary::query()
             ->with([
                 'scheme',
-                'subprocesses' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
-                'subprocesses.activities' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
-                'subprocesses.activities.activityUnit',
-                'subprocesses.activities.emissionFactor.source',
-                'subprocesses.activities.options' => fn ($query) => $query->orderBy('options.id'),
-                'subprocesses.activities.options.activityUnit',
-                'subprocesses.activities.options.emissionFactor.source',
+                'processes' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
+                'processes.activities' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
+                'processes.activities.activityUnit',
+                'processes.activities.emissionFactor.source',
+                'processes.activities.options' => fn ($query) => $query->orderBy('options.id'),
+                'processes.activities.options.activityUnit',
+                'processes.activities.options.emissionFactor.source',
             ])
-            ->whereIn('id', $processIds)
+            ->whereIn('id', $boundaryIds)
             ->get()
             ->sortBy([
                 fn ($a, $b): int => [$a->scheme->sort_order, $a->scheme->id, $a->sort_order, $a->id] <=> [$b->scheme->sort_order, $b->scheme->id, $b->sort_order, $b->id],
@@ -212,9 +226,9 @@ class CalculatorWizard
             ->values();
 
         $allItems = [];
-        foreach ($inventory as $process) {
-            foreach ($process->subprocesses as $subprocess) {
-                foreach ($subprocess->activities as $activity) {
+        foreach ($inventory as $boundary) {
+            foreach ($boundary->processes as $process) {
+                foreach ($process->activities as $activity) {
                     $key = (string) $activity->getKey();
                     $saved = $entries[$key] ?? ['option_id' => null, 'quantity' => 0.0];
                     $optionId = $saved['option_id'] ?? null;
@@ -251,16 +265,16 @@ class CalculatorWizard
         $enriched = collect();
         $stages = collect();
 
-        foreach ($inventory as $process) {
-            $processTotal = 0.0;
-            $processFilled = 0;
-            $processCount = 0;
+        foreach ($inventory as $boundary) {
+            $boundaryTotal = 0.0;
+            $boundaryFilled = 0;
+            $boundaryCount = 0;
 
-            foreach ($process->subprocesses as $subprocess) {
+            foreach ($boundary->processes as $process) {
                 $stageTotal = 0.0;
                 $stageCount = 0;
 
-                foreach ($subprocess->activities as $activity) {
+                foreach ($process->activities as $activity) {
                     $calc = $calculatedById->get($activity->getKey());
                     $quantity = (float) ($calc['quantity'] ?? 0);
                     $emission = (float) ($calc['emission_result'] ?? 0);
@@ -283,15 +297,20 @@ class CalculatorWizard
                     }
 
                     $isHeritage = $activity->emissionFactor === null && $activity->options->isEmpty();
+                    $inputType = (string) ($activity->input_type ?? 'quantity');
+                    $isBoolean = $inputType === 'boolean';
 
                     $enriched->push([
                         'activity_id' => $activity->getKey(),
                         'activity' => $activity->description,
-                        'subprocess' => $subprocess->description,
                         'process' => $process->description,
-                        'scheme' => $process->scheme?->description,
+                        'boundary' => $boundary->description,
+                        'scheme' => $boundary->scheme?->description,
                         'option' => $optionName,
                         'quantity' => $quantity,
+                        'quantity_display' => $isBoolean ? ((float) $quantity > 0 ? 'Ya' : 'Tidak') : null,
+                        'input_type' => $inputType,
+                        'is_boolean' => $isBoolean,
                         'unit' => $unit,
                         'factor' => $factor,
                         'source' => $source?->title,
@@ -302,18 +321,18 @@ class CalculatorWizard
 
                     $stageTotal += $emission;
                     $stageCount++;
-                    $processTotal += $emission;
-                    $processCount++;
+                    $boundaryTotal += $emission;
+                    $boundaryCount++;
 
                     if ($quantity > 0) {
-                        $processFilled++;
+                        $boundaryFilled++;
                     }
                 }
 
                 $stages->push([
-                    'process' => $process->description,
-                    'scheme' => $process->scheme?->description,
-                    'name' => $subprocess->description,
+                    'boundary' => $boundary->description,
+                    'scheme' => $boundary->scheme?->description,
+                    'name' => $process->description,
                     'total' => $stageTotal,
                     'count' => $stageCount,
                 ]);
@@ -323,15 +342,15 @@ class CalculatorWizard
         $total = (float) ($calculation['total'] ?? 0);
         $filled = $enriched->where(fn ($row): bool => (float) $row['quantity'] > 0)->count();
 
-        $processSummaries = $inventory->map(function (Process $process) use ($enriched): array {
-            $rows = $enriched->where(fn ($row): bool => $row['process'] === $process->description);
-            $processTotal = (float) $rows->sum('emission');
+        $boundarySummaries = $inventory->map(function (Boundary $boundary) use ($enriched): array {
+            $rows = $enriched->where(fn ($row): bool => $row['boundary'] === $boundary->description);
+            $boundaryTotal = (float) $rows->sum('emission');
 
             return [
-                'id' => $process->getKey(),
-                'scheme' => $process->scheme?->description,
-                'description' => $process->description,
-                'total' => $processTotal,
+                'id' => $boundary->getKey(),
+                'scheme' => $boundary->scheme?->description,
+                'description' => $boundary->description,
+                'total' => $boundaryTotal,
                 'count' => $rows->count(),
                 'filled' => $rows->where(fn ($row): bool => (float) $row['quantity'] > 0)->count(),
             ];
@@ -340,30 +359,44 @@ class CalculatorWizard
         // Per-boundary cumulative scheme subtotals: within one scheme,
         // boundary 2 includes boundary 1 (PRD progressive Cradle-to-Gate).
         $cumulativeByScheme = [];
-        $boundarySections = $inventory->map(function (Process $process) use ($enriched, $stages, $total, &$cumulativeByScheme): array {
-            $rows = $enriched->where(fn ($row): bool => $row['process'] === $process->description);
-            $processTotal = (float) $rows->sum('emission');
-            $schemeKey = $process->scheme?->description ?? 'Tanpa skema';
-            $cumulativeByScheme[$schemeKey] = ($cumulativeByScheme[$schemeKey] ?? 0.0) + $processTotal;
+        $boundarySections = $inventory->map(function (Boundary $boundary) use ($enriched, $stages, $total, &$cumulativeByScheme): array {
+            $rows = $enriched->where(fn ($row): bool => $row['boundary'] === $boundary->description);
+            $boundaryTotal = (float) $rows->sum('emission');
+            $schemeKey = $boundary->scheme?->description ?? 'Tanpa skema';
+            $cumulativeByScheme[$schemeKey] = ($cumulativeByScheme[$schemeKey] ?? 0.0) + $boundaryTotal;
 
             return [
-                'id' => $process->getKey(),
-                'scheme' => $process->scheme?->description,
-                'description' => $process->description,
-                'total' => $processTotal,
+                'id' => $boundary->getKey(),
+                'scheme' => $boundary->scheme?->description,
+                'description' => $boundary->description,
+                'total' => $boundaryTotal,
                 'cumulative' => (float) $cumulativeByScheme[$schemeKey],
-                'share' => $total > 0 ? $processTotal / $total * 100 : 0.0,
+                'share' => $total > 0 ? $boundaryTotal / $total * 100 : 0.0,
                 'count' => $rows->count(),
                 'filled' => $rows->where(fn ($row): bool => (float) $row['quantity'] > 0)->count(),
-                'stages' => $stages->where(fn ($stage): bool => $stage['process'] === $process->description)->values(),
+                'stages' => $stages->where(fn ($stage): bool => $stage['boundary'] === $boundary->description)->values(),
                 'items' => $rows->values(),
             ];
         })->values();
 
-        $hotspot = $enriched->sortByDesc('emission')->first();
+        // Per-scheme totals
+        $schemeTotals = $enriched->groupBy('scheme')->map(function ($rows, $schemeName) {
+            return [
+                'name' => $schemeName,
+                'total' => (float) $rows->sum('emission'),
+                'filled' => $rows->where(fn ($row): bool => (float) $row['quantity'] > 0)->count(),
+                'count' => $rows->count(),
+            ];
+        })->values();
+
+        // Per-scheme hotspots
+        $hotspotByScheme = $enriched->groupBy('scheme')->map(function ($rows): ?array {
+            return $rows->sortByDesc('emission')->first();
+        })->toArray();
+
         $sources = $inventory
-            ->flatMap(fn (Process $process) => $process->subprocesses)
-            ->flatMap(fn ($subprocess) => $subprocess->activities)
+            ->flatMap(fn (Boundary $boundary) => $boundary->processes)
+            ->flatMap(fn ($process) => $process->activities)
             ->flatMap(function ($activity) use ($entries): array {
                 $key = (string) $activity->getKey();
                 $optionId = $entries[$key]['option_id'] ?? null;
@@ -382,14 +415,14 @@ class CalculatorWizard
             ->values();
 
         return [
-            'processes' => $processSummaries,
+            'summaries' => $boundarySummaries,
             'boundaries' => $boundarySections,
             'stages' => $stages,
             'items' => $enriched,
-            'total' => $total,
+            'scheme_totals' => $schemeTotals,
+            'hotspot_by_scheme' => $hotspotByScheme,
             'filled' => $filled,
             'totalActivities' => $enriched->count(),
-            'hotspot' => $hotspot,
             'sources' => $sources,
         ];
     }
@@ -397,24 +430,24 @@ class CalculatorWizard
     /**
      * Build the payload for UpsertReport from the wizard session.
      *
-     * @return array{scheme_id: int, process_id: int, title: string, slug: null, summary: null, is_published: true, items: array}
+     * @return array{scheme_id: int, boundary_id: int, title: string, slug: null, summary: null, is_active: true, items: array}
      */
     public function buildStorePayload(): array
     {
-        $ordered = $this->orderedProcesses();
+        $ordered = $this->orderedBoundaries();
 
         if ($ordered->isEmpty()) {
-            abort(422, 'Belum ada proses untuk disimpan.');
+            abort(422, 'Belum ada boundary untuk disimpan.');
         }
 
         $state = $this->state() ?? ['current' => 0, 'entries' => []];
         $entries = $state['entries'] ?? [];
 
-        /** @var Process $last */
+        /** @var Boundary $last */
         $last = $ordered->last();
 
         $activityIds = Activity::query()
-            ->whereHas('subprocess', fn ($query) => $query->whereIn('process_id', $ordered->pluck('id')))
+            ->whereHas('process', fn ($query) => $query->whereIn('boundary_id', $ordered->pluck('id')))
             ->pluck('id');
 
         $items = [];
@@ -429,36 +462,29 @@ class CalculatorWizard
             ];
         }
 
-        $timestamp = now()->translatedFormat('j F Y, H:i');
-        $title = trim(($last->scheme?->description ?? 'Kalkulator').' — '.$last->description.' — '.$timestamp);
-
-        if (mb_strlen($title) > 255) {
-            $title = mb_substr($title, 0, 255);
-        }
-
         return [
             'scheme_id' => (int) $last->scheme_id,
-            'process_id' => (int) $last->getKey(),
-            'title' => $title,
+            'boundary_id' => (int) $last->getKey(),
+            'title' => 'Laporan',
             'slug' => null,
             'summary' => null,
-            'is_published' => true,
+            'is_active' => true,
             'items' => $items,
         ];
     }
 
-    public function activityIdsForProcess(Process $process): array
+    public function activityIdsForBoundary(Boundary $boundary): array
     {
         return Activity::query()
-            ->whereHas('subprocess', fn ($query) => $query->where('process_id', $process->getKey()))
+            ->whereHas('process', fn ($query) => $query->where('boundary_id', $boundary->getKey()))
             ->pluck('id')
             ->map(fn ($id): int => (int) $id)
             ->all();
     }
 
-    public function assertProcessInScope(int $processId): bool
+    public function assertBoundaryInScope(int $boundaryId): bool
     {
-        return $this->orderedProcesses()->contains('id', $processId);
+        return $this->orderedBoundaries()->contains('id', $boundaryId);
     }
 
     public function optionBelongsToActivity(int $activityId, int $optionId): bool

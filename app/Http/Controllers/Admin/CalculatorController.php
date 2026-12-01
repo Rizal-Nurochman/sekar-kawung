@@ -13,7 +13,7 @@ class CalculatorController extends Controller
 {
     public function edit(CalculatorWizard $wizard): View
     {
-        $ordered = $wizard->orderedProcesses();
+        $ordered = $wizard->orderedBoundaries();
         $totalSteps = $ordered->count();
 
         if ($totalSteps === 0) {
@@ -49,9 +49,9 @@ class CalculatorController extends Controller
             ]);
         }
 
-        $currentProcess = $ordered->values()->get($current);
+        $currentBoundary = $ordered->values()->get($current);
 
-        if ($currentProcess === null) {
+        if ($currentBoundary === null) {
             $wizard->reset();
 
             return view('admin.calculator.edit', [
@@ -60,33 +60,32 @@ class CalculatorController extends Controller
             ]);
         }
 
-        $process = $wizard->processWithInventory($currentProcess);
+        $boundary = $wizard->boundaryWithInventory($currentBoundary);
         $entries = $state['entries'] ?? [];
-        $base = $wizard->baseTotals($process, $entries);
+        $baseByScheme = collect($wizard->baseTotals($boundary, $entries))->keyBy('id');
 
-        $currentIds = $process->subprocesses
-            ->flatMap(fn ($subprocess) => $subprocess->activities->pluck('id'))
-            ->map(fn ($id): string => (string) (int) $id)
-            ->all();
-        $currentSet = array_flip($currentIds);
+        $schemeTotals = $ordered->pluck('scheme')
+            ->filter()
+            ->unique('id')
+            ->map(function ($scheme) use ($baseByScheme): array {
+                $base = $baseByScheme->get($scheme->getKey());
 
-        $currentFilled = 0;
-        foreach ($entries as $activityId => $entry) {
-            if (isset($currentSet[(string) $activityId]) && (float) ($entry['quantity'] ?? 0) > 0) {
-                $currentFilled++;
-            }
-        }
+                return [
+                    'id' => (int) $scheme->getKey(),
+                    'name' => (string) $scheme->description,
+                    'total' => (float) ($base['total'] ?? 0),
+                ];
+            })
+            ->values();
 
         return view('admin.calculator.edit', [
             'mode' => 'step',
             'totalSteps' => $totalSteps,
             'currentIndex' => $current,
-            'process' => $process,
+            'boundary' => $boundary,
             'entries' => $entries,
-            'baseTotal' => (float) $base['total'],
-            'baseFilled' => (int) $base['filled'],
-            'currentFilled' => $currentFilled,
-            'totalActivities' => $wizard->totalActivityCount(),
+            'schemeTotals' => $schemeTotals,
+            'currentSchemeId' => (int) $boundary->scheme_id,
             'ordered' => $ordered,
         ]);
     }
@@ -101,7 +100,7 @@ class CalculatorController extends Controller
     public function step(CalculatorStepRequest $request, CalculatorWizard $wizard): RedirectResponse
     {
         $validated = $request->validated();
-        $ordered = $wizard->orderedProcesses();
+        $ordered = $wizard->orderedBoundaries();
         $totalSteps = $ordered->count();
 
         $state = $wizard->state();
@@ -111,22 +110,22 @@ class CalculatorController extends Controller
         }
 
         $current = (int) $state['current'];
-        $currentProcess = $ordered->values()->get($current);
+        $currentBoundary = $ordered->values()->get($current);
 
-        if ($currentProcess === null) {
+        if ($currentBoundary === null) {
             $wizard->reset();
 
             return redirect()->route('admin.calculator.edit');
         }
 
-        if ((int) $validated['process_id'] !== (int) $currentProcess->getKey()) {
+        if ((int) $validated['boundary_id'] !== (int) $currentBoundary->getKey()) {
             return redirect()->route('admin.calculator.edit')->withErrors([
                 'general' => 'Langkah tidak sesuai urutan. Lanjutkan dari posisi tersimpan.',
             ]);
         }
 
-        $fullProcess = $wizard->processWithInventory($currentProcess);
-        $wizard->saveStep($fullProcess, $validated['items'] ?? []);
+        $fullBoundary = $wizard->boundaryWithInventory($currentBoundary);
+        $wizard->saveStep($fullBoundary, $validated['items'] ?? []);
 
         $direction = $validated['direction'] === 'back' ? -1 : 1;
         $wizard->moveTo($current + $direction, $totalSteps);
@@ -136,7 +135,7 @@ class CalculatorController extends Controller
 
     public function backFromReview(CalculatorWizard $wizard): RedirectResponse
     {
-        $ordered = $wizard->orderedProcesses();
+        $ordered = $wizard->orderedBoundaries();
         $state = $wizard->state();
 
         if ($state === null || $ordered->isEmpty()) {
@@ -157,7 +156,7 @@ class CalculatorController extends Controller
 
     public function store(CalculatorWizard $wizard, UpsertReport $upsert): RedirectResponse
     {
-        $ordered = $wizard->orderedProcesses();
+        $ordered = $wizard->orderedBoundaries();
         $state = $wizard->state();
 
         if ($ordered->isEmpty() || $state === null || (int) $state['current'] < $ordered->count()) {

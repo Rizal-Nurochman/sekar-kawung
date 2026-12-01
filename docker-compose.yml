@@ -1,0 +1,59 @@
+# Produksi VPS: FrankenPHP + Caddy (image sama dengan Vercel).
+# Jalankan: docker compose up -d --build
+#
+# Hardening minimal: non-root (dari Dockerfile), log rotation,
+# resource limit, graceful shutdown. read_only/cap_drop tidak dipakai
+# agar operasional tetap sederhana; bisa dinaikkan nanti setelah stabil.
+x-app: &app
+  build: .
+  image: sekar-kawung:latest
+  restart: unless-stopped
+  init: true
+  env_file: .env
+  stop_grace_period: 30s
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+  volumes:
+    - storage:/app/storage
+    - bootstrap-cache:/app/bootstrap/cache
+
+services:
+  app:
+    <<: *app
+    mem_limit: 512m
+    cpus: 1.0
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - storage:/app/storage
+      - bootstrap-cache:/app/bootstrap/cache
+      - caddy-data:/data
+      - caddy-config:/config
+      - ./Caddyfile.vps:/etc/frankenphp/Caddyfile:ro
+
+  worker:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    mem_limit: 192m
+    cpus: 0.5
+    depends_on:
+      - app
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    mem_limit: 96m
+    cpus: 0.25
+    depends_on:
+      - app
+
+volumes:
+  storage:
+  bootstrap-cache:
+  caddy-data:
+  caddy-config:

@@ -1,17 +1,20 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Models\Boundary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-it('renders the new landing view with schemes and process cards', function () {
+it('renders the new landing view with schemes and boundary cards', function () {
     $this->seed();
 
     $this->get('/')->assertOk()
         ->assertViewIs('landing')
         ->assertViewHas('schemes')
-        ->assertViewHas('processCards');
+        ->assertViewHas('boundaryCards');
 });
 
 it('shows the hero copy, navigation, and calculator call to action', function () {
@@ -34,42 +37,80 @@ it('does not leak old design components into the landing', function () {
         ->assertDontSee('x-data="productModal"', false);
 });
 
-it('renders four process cards from the database', function () {
+it('renders four boundary cards from the database', function () {
     $this->seed();
 
     $response = $this->get('/')->assertOk();
 
-    $cards = $response->viewData('processCards');
+    $cards = $response->viewData('boundaryCards');
 
     expect($cards)->toHaveCount(4);
 
     $this->get('/')->assertOk()
-        ->assertSee('From Seed to Tuban Gedog Fabric')
-        ->assertSee('From Seed to Tuban Gedog Batik Fabric')
-        ->assertSee('From Seed to Pisano Handwoven Fabric')
-        ->assertSee('From Seed to Pisano Handwoven Batik Fabric')
-        ->assertSee('Proses Produksi dari Biji Sampai Jadi Kain Gedog Tuban');
+        ->assertSee('Ruang Lingkup Produksi')
+        ->assertSee('Dari Biji Kapas hingga Kain Gedog Tuban')
+        ->assertSee('Dari Kain Gedog Tuban hingga Kain Batik Gedog Tuban')
+        ->assertSee('Dari Biji Kapas hingga Kain Tenun Pisano')
+        ->assertSee('Dari Kain Tenun Pisano hingga Kain Batik Tenun Pisano')
+        ->assertSee('Proses Produksi dari Biji Kapas Sampai Jadi Kain Gedog Tuban')
+        ->assertDontSee('From Seed to Tuban Gedog Batik Fabric')
+        ->assertDontSee('From Seed to Pisano Handwoven Batik Fabric');
 });
 
 it('falls back to static cards when the database is empty', function () {
     $this->get('/')->assertOk()
-        ->assertSee('From Seed to Tuban Gedog Fabric')
+        ->assertSee('Dari Biji Kapas hingga Kain Gedog Tuban')
         ->assertSee('Data proses belum tersedia.');
 });
 
 it('exposes the fallback card definition', function () {
-    expect(HomeController::processCards())->toHaveCount(4);
+    expect(HomeController::boundaryCards())->toHaveCount(4);
 });
 
 it('serves the methodology page with calculation examples', function () {
     $this->get('/methodology')->assertOk()
-        ->assertSee('Understanding Carbon Emissions and Product Footprints')
-        ->assertSee('Electricity Use')
-        ->assertSee('Research and References')
+        ->assertSee('Memahami Emisi Karbon dan Jejak Produk')
+        ->assertSee('Penggunaan Listrik')
+        ->assertSee('Riset dan Referensi')
         ->assertDontSee('Segera Hadir');
 });
 
+it('shows each production boundary with its own scope on the about page', function () {
+    $this->get('/about')->assertOk()
+        ->assertSee('Empat Ruang Lingkup Produksi')
+        ->assertSee('Dari Biji Kapas hingga Kain')
+        ->assertSee('Dari Kain hingga Kain Batik')
+        ->assertDontSee('From Seed to Finished Fabric');
+});
+
+it('renders the about page without a broken image when no boundary image exists', function () {
+    $this->seed();
+
+    $this->get('/about')->assertOk()
+        ->assertSee('Empat Ruang Lingkup Produksi')
+        ->assertSee('Gambar belum tersedia untuk')
+        ->assertDontSee('storage/boundaries/');
+});
+
+it('renders a boundary image on the about page when it is set', function () {
+    Storage::fake('public');
+    $this->seed();
+
+    $file = UploadedFile::fake()->image('gedog-tuban.jpg');
+    $storedPath = $file->storePublicly('boundaries', 'public');
+
+    $boundary = Boundary::query()->orderBy('id')->firstOrFail();
+    $boundary->image_path = $storedPath;
+    $boundary->save();
+
+    $this->get('/about')->assertOk()
+        ->assertSee('Empat Ruang Lingkup Produksi')
+        ->assertSee('Kain Gedog Tuban')
+        ->assertSee('/storage/boundaries/', false)
+        ->assertSee('alt="Kain Gedog Tuban"', false);
+});
+
 it('serves the remaining separate routes', function () {
-    $this->get('/calculator')->assertOk()->assertSee('Public Calculator');
-    $this->get('/about')->assertOk()->assertSee('About');
+    $this->get('/calculator')->assertOk()->assertSee('Kalkulator Publik');
+    $this->get('/about')->assertOk()->assertSee('Tentang');
 });

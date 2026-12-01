@@ -10,34 +10,34 @@ class HomeController extends Controller
     /**
      * @return array<int, array{title: string, body: string}>
      */
-    public static function processCards(): array
+    public static function boundaryCards(): array
     {
         return [
-            ['title' => 'From Seed to Tuban Gedog Fabric', 'body' => 'Data proses belum tersedia.'],
-            ['title' => 'From Seed to Tuban Gedog Batik Fabric', 'body' => 'Data proses belum tersedia.'],
-            ['title' => 'From Seed to Pisano Handwoven Fabric', 'body' => 'Data proses belum tersedia.'],
-            ['title' => 'From Seed to Pisano Handwoven Batik Fabric', 'body' => 'Data proses belum tersedia.'],
+            ['title' => '1. Dari Biji Kapas hingga Kain Gedog Tuban', 'body' => 'Data proses belum tersedia.'],
+            ['title' => '2. Dari Kain Gedog Tuban hingga Kain Batik Gedog Tuban', 'body' => 'Data proses belum tersedia.'],
+            ['title' => '3. Dari Biji Kapas hingga Kain Tenun Pisano', 'body' => 'Data proses belum tersedia.'],
+            ['title' => '4. Dari Kain Tenun Pisano hingga Kain Batik Tenun Pisano', 'body' => 'Data proses belum tersedia.'],
         ];
     }
 
     public function __invoke(): Response
     {
-        $schemes = Scheme::with(['processes' => fn ($query) => $query->orderBy('sort_order')])
+        $schemes = Scheme::with(['boundaries' => fn ($query) => $query->orderBy('sort_order')])
             ->orderBy('sort_order')
             ->get();
 
         $titles = [
-            1 => 'From Seed to Tuban Gedog Fabric',
-            2 => 'From Seed to Tuban Gedog Batik Fabric',
-            3 => 'From Seed to Pisano Handwoven Fabric',
-            4 => 'From Seed to Pisano Handwoven Batik Fabric',
+            1 => 'Dari Biji Kapas hingga Kain Gedog Tuban',
+            2 => 'Dari Kain Gedog Tuban hingga Kain Batik Gedog Tuban',
+            3 => 'Dari Biji Kapas hingga Kain Tenun Pisano',
+            4 => 'Dari Kain Tenun Pisano hingga Kain Batik Tenun Pisano',
         ];
 
         $cards = $schemes
-            ->flatMap(fn (Scheme $scheme) => $scheme->processes)
-            ->map(fn ($process) => [
-                'title' => $titles[$process->id] ?? $process->description,
-                'body' => $process->description,
+            ->flatMap(fn (Scheme $scheme) => $scheme->boundaries)
+            ->map(fn ($boundary, int $index) => [
+                'title' => ($index + 1).'. '.($titles[$boundary->id] ?? $boundary->description),
+                'body' => $boundary->description,
             ])
             ->values()
             ->all();
@@ -45,7 +45,7 @@ class HomeController extends Controller
         return response()
             ->view('landing', [
                 'schemes' => $schemes,
-                'processCards' => $cards !== [] ? $cards : self::processCards(),
+                'boundaryCards' => $cards !== [] ? $cards : self::boundaryCards(),
             ])
             ->header('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=300');
     }

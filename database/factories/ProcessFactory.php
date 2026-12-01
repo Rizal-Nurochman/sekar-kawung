@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\Boundary;
 use App\Models\Process;
-use App\Models\Scheme;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -19,7 +19,7 @@ class ProcessFactory extends Factory
     public function definition(): array
     {
         return [
-            'scheme_id' => Scheme::factory(),
+            'boundary_id' => Boundary::factory(),
             'description' => fake()->words(3, true),
             'sort_order' => 0,
         ];

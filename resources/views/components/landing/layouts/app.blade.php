@@ -1,7 +1,6 @@
 @props([
-    'title' => 'Sekar Kawung - Sustainable Materials',
+    'title' => 'Sekar Kawung - Material Berkelanjutan',
     'description' => 'Merawat biodiversitas melalui budaya untuk mencapai ekonomi lestari.',
-    'heroBackground' => 'bg-mist-100',
 ])
 
 <!DOCTYPE html>
@@ -24,6 +23,7 @@
     <meta name="twitter:title" content="{{ $title }}">
     <meta name="twitter:description" content="{{ $description }}">
     <meta name="twitter:image" content="{{ asset('images/landing/emissions-factory.png') }}">
+    <meta name="google-site-verification" content="1mkecxWLieAmtoz67w2J5Kteg6piTZb8tMPzLQTS3HE" />
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
@@ -48,10 +48,10 @@
                 </a>
 
                 <div class="hidden items-center gap-10 text-base leading-6 text-pine-900 md:flex">
-                    <a href="{{ route('home') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('home') ? 'font-bold' : 'font-normal' }}">Home</a>
-                    <a href="{{ route('about') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('about') ? 'font-bold' : 'font-normal' }}">About</a>
-                    <a href="{{ route('methodology') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('methodology') ? 'font-bold' : 'font-normal' }}">Methodology</a>
-                    <a href="{{ route('calculator') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('calculator') ? 'font-bold' : 'font-normal' }}">Public Calculator</a>
+                    <a href="{{ route('home') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('home') ? 'font-bold' : 'font-normal' }}">Beranda</a>
+                    <a href="{{ route('about') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('about') ? 'font-bold' : 'font-normal' }}">Tentang</a>
+                    <a href="{{ route('methodology') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('methodology') ? 'font-bold' : 'font-normal' }}">Metodologi</a>
+                    <a href="{{ route('calculator') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('calculator') ? 'font-bold' : 'font-normal' }}">Kalkulator Publik</a>
                 </div>
 
                 <div class="flex items-center md:hidden">
@@ -64,17 +64,13 @@
 
             <div id="landing-mobile-menu" x-bind:class="{ hidden: !navOpen }" class="absolute inset-x-0 top-full mt-2 hidden md:hidden">
                 <nav class="mt-2 space-y-1 rounded-3xl border border-white/65 bg-white/95 px-4 py-4 shadow-lg backdrop-blur-[14px]" aria-label="Navigasi seluler" x-on:click="closeNav()">
-                    <a href="{{ route('home') }}" class="block rounded-xl px-3 py-2 text-base font-medium text-pine-900 hover:bg-mist-100">Home</a>
-                    <a href="{{ route('about') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">About</a>
-                    <a href="{{ route('methodology') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Methodology</a>
-                    <a href="{{ route('calculator') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Public Calculator</a>
+                    <a href="{{ route('home') }}" class="block rounded-xl px-3 py-2 text-base font-medium text-pine-900 hover:bg-mist-100">Beranda</a>
+                    <a href="{{ route('about') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Tentang</a>
+                    <a href="{{ route('methodology') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Metodologi</a>
+                    <a href="{{ route('calculator') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Kalkulator Publik</a>
                 </nav>
             </div>
         </header>
-    </div>
-
-    <div class="{{ $heroBackground }} -mt-[84px] pt-[84px] sm:-mt-[92px] sm:pt-[92px]">
-        {{ $hero ?? '' }}
     </div>
 
     <main id="main" class="flex-1">
@@ -82,7 +78,7 @@
     </main>
 
     <footer class="bg-pine-900 text-white">
-        <div class="mx-auto w-full max-w-[1200px] px-4 pb-12 pt-16 sm:px-6 lg:px-0">
+        <div class="mx-auto w-full max-w-300 px-4 pb-12 pt-16 sm:px-6 lg:px-0">
             <div class="flex flex-col gap-12 lg:flex-row lg:gap-12">
                 <div class="flex-1">
                     <img src="{{ asset('images/landing/footer-logo.png') }}" alt="Logo Sekar Kawung" width="1882" height="836" class="h-10 w-auto object-contain">
@@ -92,57 +88,65 @@
                 </div>
 
                 <div class="w-full sm:w-40">
-                    <h2 class="text-sm font-semibold tracking-normal text-sage-pale">Navigation</h2>
+                    <h2 class="text-sm font-semibold tracking-normal text-sage-pale">Navigasi</h2>
                     <ul class="mt-4 space-y-3 text-[15px] leading-6 tracking-normal text-footer-link">
-                        <li><a href="{{ route('home') }}" class="transition-colors hover:text-white">Home</a></li>
-                        <li><a href="{{ route('calculator') }}" class="transition-colors hover:text-white">Public Calculator</a></li>
-                        <li><a href="{{ route('methodology') }}" class="transition-colors hover:text-white">Methodology</a></li>
-                        <li><a href="{{ route('about') }}" class="transition-colors hover:text-white">About</a></li>
+                        <li><a href="{{ route('home') }}" class="transition-colors hover:text-white">Beranda</a></li>
+                        <li><a href="{{ route('about') }}" class="transition-colors hover:text-white">Tentang</a></li>
+                        <li><a href="{{ route('methodology') }}" class="transition-colors hover:text-white">Metodologi</a></li>
+                        <li><a href="{{ route('calculator') }}" class="transition-colors hover:text-white">Kalkulator Publik</a></li>
                     </ul>
                 </div>
 
                 <div class="w-full sm:w-70">
-                    <h2 class="text-sm font-semibold tracking-normal text-sage-pale">Contact</h2>
+                    <h2 class="text-sm font-semibold tracking-normal text-sage-pale">Kontak</h2>
                     <ul class="mt-4 space-y-4 text-[15px] leading-6 tracking-normal text-footer-link">
                         <li class="flex items-center gap-3">
                             <x-fas-envelope class="h-5 w-5 shrink-0" />
-                            <span>sekarkawung@gmail.com</span>
+                            <span>info@sekarkawung.com</span>
                         </li>
                         <li class="flex items-center gap-3">
                             <x-fas-phone class="h-5 w-5 shrink-0" />
-                            <span>0812345678910</span>
+                            <span></span>
                         </li>
-                        <li class="flex items-center gap-3">
+                        <li class="flex gap-3">
                             <x-fas-location-dot class="h-5 w-5 shrink-0" />
-                            <span>Desa Kerek, Tuban</span>
+                            <span class="text-[14px]">Gg. Narada No. 9A, Santren, Caturtunggal, Depok, Sleman Regency, Special Region of Yogyakarta 55281</span>
                         </li>
                     </ul>
                 </div>
 
                 <div class="w-full sm:w-55">
-                    <h2 class="text-sm font-semibold tracking-normal text-sage-pale">Follow Us</h2>
+                    <h2 class="text-sm font-semibold tracking-normal text-sage-pale">Ikuti Kami</h2>
                     <ul class="mt-4 space-y-4 text-[15px] leading-6 tracking-normal text-footer-link">
-                        <li class="flex items-center gap-3">
-                            <x-fab-instagram class="h-5 w-5 shrink-0" />
-                            <span>sekarkawung_id</span>
+                        <li>
+                            <a href="https://www.instagram.com/sekarkawung_id/" class="flex items-center gap-3">
+                                <x-fab-instagram class="h-5 w-5 shrink-0" />
+                                <span>@sekarkawung_id</span>
+                            </a>
                         </li>
-                        <li class="flex items-center gap-3">
-                            <x-fab-linkedin-in class="h-5 w-5 shrink-0" />
-                            <span>sekarkawung_id</span>
+                        <li>
+                            <a href="https://id.linkedin.com/company/yayasan-sekar-kawung" class="flex items-center gap-3">
+                                <x-fab-linkedin-in class="h-5 w-5 shrink-0" />
+                                <span>Sekar Kawung Foundation</span>
+                            </a>
                         </li>
-                        <li class="flex items-center gap-3">
-                            <x-fab-x-twitter class="h-5 w-5 shrink-0" />
-                            <span>sekarkawung_id</span>
+                        <li>
+                            <a href="https://www.facebook.com/Sekarkawung.id/" class="flex items-center gap-3">
+                                <x-fab-facebook-f class="h-5 w-5 shrink-0" />
+                                <span>Sekar Kawung</span>
+                            </a>
                         </li>
                     </ul>
                 </div>
             </div>
 
             <div class="mt-12 border-t border-white/25 pt-6 text-center text-xs font-medium leading-5 tracking-normal text-sage-muted">
-                <p>&copy; {{ date('Y') }} Sekar Kawung - Sustainable Materials. Hak Cipta Dilindungi Undang-Undang. Prototipe Web Industri Tekstil.</p>
+                <p>&copy; {{ date('Y') }} Sekar Kawung - Material Berkelanjutan. Hak Cipta Dilindungi Undang-Undang.</p>
             </div>
         </div>
     </footer>
+
+    <x-confirm-dialog />
 
     {{ $scripts ?? '' }}
 </body>

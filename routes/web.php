@@ -1,23 +1,27 @@
 <?php
 
+use App\Http\Controllers\Admin\ActiveReportController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BoundaryImageController;
 use App\Http\Controllers\Admin\CalculatorController as AdminCalculatorController;
 use App\Http\Controllers\Admin\Config\ActivityController;
 use App\Http\Controllers\Admin\Config\ActivityOptionController;
 use App\Http\Controllers\Admin\Config\ActivityUnitController;
+use App\Http\Controllers\Admin\Config\BoundaryController;
 use App\Http\Controllers\Admin\Config\ConfigController;
 use App\Http\Controllers\Admin\Config\EmissionFactorController;
 use App\Http\Controllers\Admin\Config\OptionController;
 use App\Http\Controllers\Admin\Config\ProcessController;
 use App\Http\Controllers\Admin\Config\SchemeController;
 use App\Http\Controllers\Admin\Config\SourceController;
-use App\Http\Controllers\Admin\Config\SubprocessController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\PublishedReportController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReportPdfController as AdminReportPdfController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OldHomeController;
+use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\CalculatorController as PublicCalculatorController;
+use App\Http\Controllers\Public\ReportPdfController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -29,8 +33,12 @@ Route::post('/calculator/mulai', [PublicCalculatorController::class, 'start'])->
 Route::post('/calculator/langkah', [PublicCalculatorController::class, 'step'])->name('calculator.step');
 Route::post('/calculator/ulasan/kembali', [PublicCalculatorController::class, 'backFromReview'])->name('calculator.backFromReview');
 Route::post('/calculator/ulang', [PublicCalculatorController::class, 'reset'])->name('calculator.reset');
+Route::post('/calculator/kustom/simpan', [PublicCalculatorController::class, 'customSave'])->name('calculator.custom.save');
+Route::post('/calculator/kustom/ulasan', [PublicCalculatorController::class, 'customReview'])->name('calculator.custom.review');
+Route::post('/calculator/kustom/ulasan/kembali', [PublicCalculatorController::class, 'backFromCustomReview'])->name('calculator.custom.backFromReview');
+Route::get('/calculator/pdf', [ReportPdfController::class, '__invoke'])->name('calculator.pdf');
 Route::view('/methodology', 'landing.methodology')->name('methodology');
-Route::view('/about', 'landing.about')->name('about');
+Route::get('/about', AboutController::class)->name('about');
 
 Route::get('/health', function () {
     return response()->json([
@@ -47,6 +55,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
     Route::middleware('auth')->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
+        Route::resource('boundary-images', BoundaryImageController::class)->only(['index', 'update', 'destroy'])->parameters(['boundary-images' => 'boundary']);
         Route::get('/kalkulator', [AdminCalculatorController::class, 'edit'])->name('calculator.edit');
         Route::post('/kalkulator/mulai', [AdminCalculatorController::class, 'start'])->name('calculator.start');
         Route::post('/kalkulator/langkah', [AdminCalculatorController::class, 'step'])->name('calculator.step');
@@ -54,13 +63,14 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('/kalkulator/ulang', [AdminCalculatorController::class, 'reset'])->name('calculator.reset');
         Route::post('/kalkulator', [AdminCalculatorController::class, 'store'])->name('calculator.store');
         Route::resource('reports', ReportController::class)->except(['create', 'store']);
-        Route::post('reports/{report}/publish', [PublishedReportController::class, 'store'])->name('reports.publish');
-        Route::delete('reports/{report}/publish', [PublishedReportController::class, 'destroy'])->name('reports.unpublish');
+        Route::get('reports/{report}/pdf', [AdminReportPdfController::class, '__invoke'])->name('reports.pdf');
+        Route::post('reports/{report}/activate', [ActiveReportController::class, 'store'])->name('reports.activate');
+        Route::delete('reports/{report}/activate', [ActiveReportController::class, 'destroy'])->name('reports.deactivate');
         Route::prefix('config')->name('config.')->group(function (): void {
             Route::get('/', [ConfigController::class, 'index'])->name('index');
             Route::resource('schemes', SchemeController::class)->except(['show']);
+            Route::resource('boundaries', BoundaryController::class)->except(['show']);
             Route::resource('processes', ProcessController::class)->except(['show']);
-            Route::resource('subprocesses', SubprocessController::class)->except(['show']);
             Route::resource('activities', ActivityController::class)->except(['show']);
             Route::resource('activity-units', ActivityUnitController::class)->except(['show'])->parameters(['activity-units' => 'activityUnit']);
             Route::resource('sources', SourceController::class)->except(['show']);

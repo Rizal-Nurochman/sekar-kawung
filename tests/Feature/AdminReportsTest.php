@@ -1,13 +1,13 @@
 <?php
 
-use App\Actions\Admin\TogglePublish;
+use App\Actions\Admin\ToggleActive;
 use App\Actions\Admin\UpsertReport;
-use App\Http\Controllers\Admin\PublishedReportController;
+use App\Http\Controllers\Admin\ActiveReportController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Models\Activity;
+use App\Models\Boundary;
 use App\Models\Process;
 use App\Models\Scheme;
-use App\Models\Subprocess;
 use App\Models\SustainabilityReport;
 use App\Models\SustainabilityReportItem;
 use App\Models\User;
@@ -25,8 +25,8 @@ beforeEach(function (): void {
     if (! Route::has('admin.reports.index')) {
         Route::middleware(['web', 'auth'])->prefix('admin')->name('admin.')->group(function (): void {
             Route::resource('reports', ReportController::class)->except(['create', 'store']);
-            Route::post('reports/{report}/publish', [PublishedReportController::class, 'store'])->name('reports.publish');
-            Route::delete('reports/{report}/publish', [PublishedReportController::class, 'destroy'])->name('reports.unpublish');
+            Route::post('reports/{report}/activate', [ActiveReportController::class, 'store'])->name('reports.activate');
+            Route::delete('reports/{report}/activate', [ActiveReportController::class, 'destroy'])->name('reports.deactivate');
         });
 
         // Routes added at runtime miss the name-lookup refresh that
@@ -39,35 +39,35 @@ beforeEach(function (): void {
     $this->user = User::factory()->create();
 });
 
-function reportSchemeWithProcess(): array
+function reportSchemeWithBoundary(): array
 {
     $scheme = Scheme::factory()->create();
-    $process = Process::factory()->create(['scheme_id' => $scheme->id]);
+    $boundary = Boundary::factory()->create(['scheme_id' => $scheme->id]);
 
-    return [$scheme, $process];
+    return [$scheme, $boundary];
 }
 
-function validReportPayload(Scheme $scheme, Process $process, array $overrides = []): array
+function validReportPayload(Scheme $scheme, Boundary $boundary, array $overrides = []): array
 {
     return array_merge([
         'title' => 'Jejak Karbon Batik Tulis',
         'slug' => 'jejak-karbon-batik-tulis',
         'scheme_id' => $scheme->id,
-        'process_id' => $process->id,
+        'boundary_id' => $boundary->id,
         'summary' => 'Ringkasan hasil perhitungan.',
-        'is_published' => false,
+        'is_active' => false,
     ], $overrides);
 }
 
 it('redirects guests away from report pages', function (): void {
-    [$scheme, $process] = reportSchemeWithProcess();
+    [$scheme, $boundary] = reportSchemeWithBoundary();
     $report = SustainabilityReport::query()->create([
         'scheme_id' => $scheme->id,
-        'process_id' => $process->id,
+        'boundary_id' => $boundary->id,
         'title' => 'Laporan tamu',
         'slug' => 'laporan-tamu',
         'total_emission' => 0,
-        'is_published' => false,
+        'is_active' => false,
     ]);
 
     $this->get(route('admin.reports.index'))->assertRedirect('/admin/login');
@@ -92,24 +92,24 @@ it('does not expose a direct report creation route', function (): void {
 
 it('rejects invalid and duplicate report updates', function (): void {
     $this->actingAs($this->user);
-    [$scheme, $process] = reportSchemeWithProcess();
+    [$scheme, $boundary] = reportSchemeWithBoundary();
 
     SustainabilityReport::query()->create([
         'scheme_id' => $scheme->id,
-        'process_id' => $process->id,
+        'boundary_id' => $boundary->id,
         'title' => 'Laporan lama',
         'slug' => 'laporan-sama',
         'total_emission' => 0,
-        'is_published' => false,
+        'is_active' => false,
     ]);
 
     $report = SustainabilityReport::query()->create([
         'scheme_id' => $scheme->id,
-        'process_id' => $process->id,
+        'boundary_id' => $boundary->id,
         'title' => 'Laporan saya',
         'slug' => 'laporan-saya',
         'total_emission' => 0,
-        'is_published' => false,
+        'is_active' => false,
     ]);
 
     // Missing title is rejected. A supplied slug is ignored: the slug
@@ -121,7 +121,7 @@ it('rejects invalid and duplicate report updates', function (): void {
     ])->assertSessionHasErrors(['title']);
 
     $this->put(route('admin.reports.update', $report), array_merge(
-        validReportPayload($scheme, $process),
+        validReportPayload($scheme, $boundary),
         ['slug' => 'slug-diabaikan']
     ))->assertRedirect(route('admin.reports.show', $report));
 
@@ -133,16 +133,16 @@ it('rejects invalid and duplicate report updates', function (): void {
 
 it('keeps the calculation scope fixed when a report is updated', function (): void {
     $this->actingAs($this->user);
-    [$scheme, $process] = reportSchemeWithProcess();
-    [$otherScheme, $otherProcess] = reportSchemeWithProcess();
+    [$scheme, $boundary] = reportSchemeWithBoundary();
+    [$otherScheme, $otherBoundary] = reportSchemeWithBoundary();
 
     $report = SustainabilityReport::query()->create([
         'scheme_id' => $scheme->id,
-        'process_id' => $process->id,
+        'boundary_id' => $boundary->id,
         'title' => 'Laporan terkunci',
         'slug' => 'laporan-terkunci',
         'total_emission' => 4,
-        'is_published' => false,
+        'is_active' => false,
     ]);
 
     $this->put(route('admin.reports.update', $report), [
@@ -150,27 +150,27 @@ it('keeps the calculation scope fixed when a report is updated', function (): vo
         'slug' => 'laporan-terkunci',
         'summary' => 'Ringkasan baru.',
         'scheme_id' => $otherScheme->id,
-        'process_id' => $otherProcess->id,
+        'boundary_id' => $otherBoundary->id,
     ])->assertRedirect(route('admin.reports.show', $report));
 
     $report->refresh();
 
     expect($report->title)->toBe('Laporan terkunci diperbarui')
         ->and($report->scheme_id)->toBe($scheme->id)
-        ->and($report->process_id)->toBe($process->id);
+        ->and($report->boundary_id)->toBe($boundary->id);
 });
 
 it('regenerates the slug from the title on every update', function (): void {
     $this->actingAs($this->user);
-    [$scheme, $process] = reportSchemeWithProcess();
+    [$scheme, $boundary] = reportSchemeWithBoundary();
 
     $report = SustainabilityReport::query()->create([
         'scheme_id' => $scheme->id,
-        'process_id' => $process->id,
+        'boundary_id' => $boundary->id,
         'title' => 'Laporan lama',
         'slug' => 'laporan-lama',
         'total_emission' => 0,
-        'is_published' => true,
+        'is_active' => true,
     ]);
 
     $this->put(route('admin.reports.update', $report), [
@@ -183,11 +183,11 @@ it('regenerates the slug from the title on every update', function (): void {
     // A clashing title gets a unique suffix, excluding the report itself.
     SustainabilityReport::query()->create([
         'scheme_id' => $scheme->id,
-        'process_id' => $process->id,
+        'boundary_id' => $boundary->id,
         'title' => 'Judul bentrok',
         'slug' => 'judul-bentrok',
         'total_emission' => 0,
-        'is_published' => false,
+        'is_active' => false,
     ]);
 
     $this->put(route('admin.reports.update', $report), [
@@ -199,18 +199,18 @@ it('regenerates the slug from the title on every update', function (): void {
 
 it('preserves items and totals when editorial fields are updated', function (): void {
     $this->actingAs($this->user);
-    [$scheme, $process] = reportSchemeWithProcess();
-    $subprocess = Subprocess::factory()->create(['process_id' => $process->id]);
-    $activity = Activity::factory()->create(['subprocess_id' => $subprocess->id]);
+    [$scheme, $boundary] = reportSchemeWithBoundary();
+    $process = Process::factory()->create(['boundary_id' => $boundary->id]);
+    $activity = Activity::factory()->create(['process_id' => $process->id]);
 
     $report = SustainabilityReport::query()->create([
         'scheme_id' => $scheme->id,
-        'process_id' => $process->id,
+        'boundary_id' => $boundary->id,
         'title' => 'Laporan awal',
         'slug' => 'laporan-awal',
         'summary' => 'Ringkasan awal.',
         'total_emission' => 12.5,
-        'is_published' => false,
+        'is_active' => false,
     ]);
 
     SustainabilityReportItem::query()->create([
@@ -243,25 +243,69 @@ it('preserves items and totals when editorial fields are updated', function (): 
         ->and((float) $report->items()->sum('emission_result'))->toBe(12.5);
 });
 
+it('lists the report id and every represented scheme in the overview', function (): void {
+    $this->actingAs($this->user);
+    $gedog = Scheme::factory()->create(['description' => 'Biji Sampai Kain Batik Gedog Tuban', 'sort_order' => 1]);
+    $tenun = Scheme::factory()->create(['description' => 'Biji Sampai Kain Batik Tenun ATBM Pisano', 'sort_order' => 2]);
+    $gedogBoundary = Boundary::factory()->create(['scheme_id' => $gedog->id]);
+    $tenunBoundary = Boundary::factory()->create(['scheme_id' => $tenun->id]);
+    $gedogProcess = Process::factory()->create(['boundary_id' => $gedogBoundary->id]);
+    $tenunProcess = Process::factory()->create(['boundary_id' => $tenunBoundary->id]);
+    $gedogActivity = Activity::factory()->create(['process_id' => $gedogProcess->id]);
+    $tenunActivity = Activity::factory()->create(['process_id' => $tenunProcess->id]);
+
+    $report = SustainabilityReport::query()->create([
+        'scheme_id' => $gedog->id,
+        'boundary_id' => $gedogBoundary->id,
+        'title' => 'Judul panjang dari kalkulator',
+        'slug' => 'judul-panjang-dari-kalkulator',
+        'total_emission' => 10,
+        'is_active' => true,
+    ]);
+
+    SustainabilityReportItem::query()->create([
+        'sustainability_report_id' => $report->id,
+        'activity_id' => $gedogActivity->id,
+        'option_id' => null,
+        'quantity' => 1,
+        'emission_result' => 4,
+    ]);
+    SustainabilityReportItem::query()->create([
+        'sustainability_report_id' => $report->id,
+        'activity_id' => $tenunActivity->id,
+        'option_id' => null,
+        'quantity' => 1,
+        'emission_result' => 6,
+    ]);
+
+    $this->get(route('admin.reports.index'))->assertOk()
+        ->assertSee('Laporan '.$report->id)
+        ->assertSeeInOrder([
+            'Biji Sampai Kain Batik Gedog Tuban',
+            'Biji Sampai Kain Batik Tenun ATBM Pisano',
+        ])
+        ->assertDontSee('Judul panjang dari kalkulator');
+});
+
 it('renders one card per scheme with its process details', function (): void {
     $this->actingAs($this->user);
     $scheme = Scheme::factory()->create(['description' => 'Skema Uji', 'sort_order' => 1]);
     $otherScheme = Scheme::factory()->create(['description' => 'Skema Lain', 'sort_order' => 2]);
-    $first = Process::factory()->create(['scheme_id' => $scheme->id, 'sort_order' => 1, 'description' => 'Proses Pertama']);
-    $second = Process::factory()->create(['scheme_id' => $scheme->id, 'sort_order' => 2, 'description' => 'Proses Kedua']);
-    $third = Process::factory()->create(['scheme_id' => $otherScheme->id, 'sort_order' => 1, 'description' => 'Proses Ketiga']);
-    $firstSub = Subprocess::factory()->create(['process_id' => $first->id]);
-    $secondSub = Subprocess::factory()->create(['process_id' => $second->id]);
-    $activityA = Activity::factory()->create(['subprocess_id' => $firstSub->id]);
-    $activityB = Activity::factory()->create(['subprocess_id' => $secondSub->id]);
+    $first = Boundary::factory()->create(['scheme_id' => $scheme->id, 'sort_order' => 1, 'description' => 'Proses Pertama']);
+    $second = Boundary::factory()->create(['scheme_id' => $scheme->id, 'sort_order' => 2, 'description' => 'Proses Kedua']);
+    $third = Boundary::factory()->create(['scheme_id' => $otherScheme->id, 'sort_order' => 1, 'description' => 'Proses Ketiga']);
+    $firstProc = Process::factory()->create(['boundary_id' => $first->id]);
+    $secondProc = Process::factory()->create(['boundary_id' => $second->id]);
+    $activityA = Activity::factory()->create(['process_id' => $firstProc->id]);
+    $activityB = Activity::factory()->create(['process_id' => $secondProc->id]);
 
     $report = SustainabilityReport::query()->create([
         'scheme_id' => $second->scheme_id,
-        'process_id' => $second->id,
+        'boundary_id' => $second->id,
         'title' => 'Laporan batas',
         'slug' => 'laporan-batas',
         'total_emission' => 30,
-        'is_published' => false,
+        'is_active' => false,
     ]);
 
     SustainabilityReportItem::query()->create([
@@ -282,23 +326,72 @@ it('renders one card per scheme with its process details', function (): void {
     $this->get(route('admin.reports.show', $report))->assertOk()
         ->assertSee('Skema Uji', false)
         ->assertSee('Skema Lain', false)
-        ->assertSee('Proses 1 dari 3', false)
-        ->assertSee('Proses 2 dari 3', false)
-        ->assertSee('Proses 3 dari 3', false)
+        ->assertSee('Ruang Lingkup 1 :', false)
+        ->assertSee('Ruang Lingkup 2 :', false)
+        ->assertSee('Ruang Lingkup 3 :', false)
         ->assertSee('Proses Pertama', false)
-        ->assertSee('Subtotal proses', false)
+        ->assertSee('Subtotal ruang lingkup', false)
         ->assertDontSee('Subtotal skema', false)
         ->assertSee('Belum ada isian pada proses ini', false)
         ->assertDontSee('Slug', false);
 });
 
+it('renders report stages in configured order regardless of emissions', function (): void {
+    $this->actingAs($this->user);
+    $scheme = Scheme::factory()->create(['sort_order' => 1]);
+    $boundary = Boundary::factory()->create(['scheme_id' => $scheme->id, 'sort_order' => 1]);
+    $firstStage = Process::factory()->create([
+        'boundary_id' => $boundary->id,
+        'description' => 'Tahap Urutan Pertama',
+        'sort_order' => 1,
+    ]);
+    $secondStage = Process::factory()->create([
+        'boundary_id' => $boundary->id,
+        'description' => 'Tahap Urutan Kedua',
+        'sort_order' => 2,
+    ]);
+    $firstActivity = Activity::factory()->create(['process_id' => $firstStage->id]);
+    $secondActivity = Activity::factory()->create(['process_id' => $secondStage->id]);
+
+    $report = SustainabilityReport::query()->create([
+        'scheme_id' => $scheme->id,
+        'boundary_id' => $boundary->id,
+        'title' => 'Laporan urutan tahap',
+        'slug' => 'laporan-urutan-tahap',
+        'total_emission' => 110,
+        'is_active' => false,
+    ]);
+
+    SustainabilityReportItem::query()->create([
+        'sustainability_report_id' => $report->id,
+        'activity_id' => $firstActivity->id,
+        'option_id' => null,
+        'quantity' => 1,
+        'emission_result' => 10,
+    ]);
+    SustainabilityReportItem::query()->create([
+        'sustainability_report_id' => $report->id,
+        'activity_id' => $secondActivity->id,
+        'option_id' => null,
+        'quantity' => 1,
+        'emission_result' => 100,
+    ]);
+
+    $this->get(route('admin.reports.show', $report))
+        ->assertOk()
+        ->assertViewHas('boundaries', fn ($boundaries): bool => $boundaries->first()['stages']->pluck('name')->all() === [
+            'Tahap Urutan Pertama',
+            'Tahap Urutan Kedua',
+        ]);
+});
+
 it('creates a report through the calculator action and persists items with total', function (): void {
     $this->actingAs($this->user);
-    [$scheme, $process] = reportSchemeWithProcess();
-    $subprocess = Subprocess::factory()->create(['process_id' => $process->id]);
-    $activity = Activity::factory()->create(['subprocess_id' => $subprocess->id]);
+    [$scheme, $boundary] = reportSchemeWithBoundary();
+    $process = Process::factory()->create(['boundary_id' => $boundary->id]);
+    $activity = Activity::factory()->create(['process_id' => $process->id]);
 
-    $payload = validReportPayload($scheme, $process);
+    $payload = validReportPayload($scheme, $boundary);
 
     if (method_exists(UpsertReport::class, 'handle')) {
         $report = app(UpsertReport::class)->handle($payload);
@@ -309,7 +402,7 @@ it('creates a report through the calculator action and persists items with total
         // The calculator wizard is the only entry point that saves a report.
         $this->post(route('admin.calculator.start'))->assertRedirect();
         $this->post(route('admin.calculator.step'), [
-            'process_id' => $process->id,
+            'boundary_id' => $boundary->id,
             'direction' => 'next',
             'items' => [
                 ['activity_id' => $activity->id, 'option_id' => null, 'quantity' => 1],
@@ -328,8 +421,8 @@ it('creates a report through the calculator action and persists items with total
 
     $this->assertDatabaseHas('sustainability_reports', [
         'id' => $report->id,
-        'title' => 'Jejak Karbon Batik Tulis',
-        'slug' => 'jejak-karbon-batik-tulis',
+        'title' => 'Laporan '.$report->id,
+        'slug' => 'laporan-'.$report->id,
     ]);
 
     SustainabilityReportItem::query()->create([
@@ -354,54 +447,119 @@ it('creates a report through the calculator action and persists items with total
     expect((float) $report->refresh()->total_emission)->toBe(12.5);
 
     // The stored report renders on its detail page.
-    $this->get(route('admin.reports.show', $report))->assertOk()->assertSee('Jejak Karbon Batik Tulis', false);
+    $this->get(route('admin.reports.show', $report))->assertOk()->assertSee('Laporan '.$report->id, false);
 });
 
-it('toggles publish status without recalculating the total', function (): void {
+it('makes the newest calculated report the only active report', function (): void {
     $this->actingAs($this->user);
-    [$scheme, $process] = reportSchemeWithProcess();
+    [$scheme, $boundary] = reportSchemeWithBoundary();
+    $process = Process::factory()->create(['boundary_id' => $boundary->id]);
+    $activity = Activity::factory()->create(['process_id' => $process->id]);
+
+    $previous = SustainabilityReport::query()->create([
+        'scheme_id' => $scheme->id,
+        'boundary_id' => $boundary->id,
+        'title' => 'Laporan sebelumnya',
+        'slug' => 'laporan-sebelumnya',
+        'total_emission' => 1,
+        'is_active' => true,
+    ]);
+
+    $this->post(route('admin.calculator.start'))->assertRedirect();
+
+    $this->post(route('admin.calculator.step'), [
+        'boundary_id' => $boundary->id,
+        'direction' => 'next',
+        'items' => [
+            ['activity_id' => $activity->id, 'option_id' => null, 'quantity' => 1],
+        ],
+    ])->assertRedirect();
+
+    $this->post(route('admin.calculator.store'))->assertRedirect();
+
+    $newest = SustainabilityReport::query()->latest('id')->firstOrFail();
+
+    expect($previous->refresh()->is_active)->toBeFalse()
+        ->and($newest->is_active)->toBeTrue()
+        ->and(SustainabilityReport::query()->where('is_active', true)->count())->toBe(1);
+});
+
+it('keeps only one report active when manually activated', function (): void {
+    $this->actingAs($this->user);
+    [$scheme, $boundary] = reportSchemeWithBoundary();
+
+    $first = SustainabilityReport::query()->create([
+        'scheme_id' => $scheme->id,
+        'boundary_id' => $boundary->id,
+        'title' => 'Laporan pertama',
+        'slug' => 'laporan-pertama',
+        'total_emission' => 1,
+        'is_active' => true,
+    ]);
+
+    $second = SustainabilityReport::query()->create([
+        'scheme_id' => $scheme->id,
+        'boundary_id' => $boundary->id,
+        'title' => 'Laporan kedua',
+        'slug' => 'laporan-kedua',
+        'total_emission' => 2,
+        'is_active' => false,
+    ]);
+
+    $this->post(route('admin.reports.activate', $second))
+        ->assertRedirect()
+        ->assertSessionHas('status');
+
+    expect($first->refresh()->is_active)->toBeFalse()
+        ->and($second->refresh()->is_active)->toBeTrue()
+        ->and(SustainabilityReport::query()->where('is_active', true)->count())->toBe(1);
+});
+
+it('toggles active status without recalculating the total', function (): void {
+    $this->actingAs($this->user);
+    [$scheme, $boundary] = reportSchemeWithBoundary();
 
     $report = SustainabilityReport::query()->create([
         'scheme_id' => $scheme->id,
-        'process_id' => $process->id,
-        'title' => 'Laporan draf',
-        'slug' => 'laporan-draf',
+        'boundary_id' => $boundary->id,
+        'title' => 'Laporan nonaktif',
+        'slug' => 'laporan-nonaktif',
         'total_emission' => 9.5,
-        'is_published' => false,
+        'is_active' => false,
     ]);
 
-    $this->post(route('admin.reports.publish', $report))
+    $this->post(route('admin.reports.activate', $report))
         ->assertRedirect()
         ->assertSessionHas('status');
 
-    expect($report->refresh()->is_published)->toBeTrue();
+    expect($report->refresh()->is_active)->toBeTrue();
     expect((float) $report->refresh()->total_emission)->toBe(9.5);
 
     // Direct action usage keeps the total untouched as well.
-    app(TogglePublish::class)->handle($report->refresh(), false);
+    app(ToggleActive::class)->handle($report->refresh(), false);
 
-    expect($report->refresh()->is_published)->toBeFalse();
+    expect($report->refresh()->is_active)->toBeFalse();
     expect((float) $report->refresh()->total_emission)->toBe(9.5);
 
-    $this->delete(route('admin.reports.unpublish', $report))
+    $this->delete(route('admin.reports.deactivate', $report))
         ->assertRedirect()
         ->assertSessionHas('status');
 
-    expect($report->refresh()->is_published)->toBeFalse();
+    expect($report->refresh()->is_active)->toBeFalse();
 });
 
 it('deletes a report together with its items', function (): void {
     $this->actingAs($this->user);
-    [$scheme, $process] = reportSchemeWithProcess();
+    [$scheme, $boundary] = reportSchemeWithBoundary();
     $activity = Activity::factory()->create();
 
     $report = SustainabilityReport::query()->create([
         'scheme_id' => $scheme->id,
-        'process_id' => $process->id,
+        'boundary_id' => $boundary->id,
         'title' => 'Laporan dihapus',
         'slug' => 'laporan-dihapus',
         'total_emission' => 3,
-        'is_published' => false,
+        'is_active' => false,
     ]);
 
     $item = SustainabilityReportItem::query()->create([

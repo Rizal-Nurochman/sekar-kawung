@@ -2,8 +2,8 @@
     $totalItems = $report->items->count();
     $reportSubheading = $report->scheme?->description;
 
-    if ($report->process) {
-        $reportSubheading = trim(($reportSubheading ? $reportSubheading.' · ' : '').$report->process->description);
+    if ($report->boundary) {
+        $reportSubheading = trim(($reportSubheading ? $reportSubheading.' · ' : '').$report->boundary->description);
     }
 @endphp
 
@@ -16,81 +16,51 @@
     </x-slot:breadcrumbs>
 
     <x-slot:actions>
+        <x-admin.ui.button :href="route('admin.reports.pdf', $report)" size="sm">
+            <x-lucide-download />
+            Unduh PDF
+        </x-admin.ui.button>
         <x-admin.ui.button :href="route('admin.reports.edit', $report)" size="sm">
             <x-lucide-pencil />
             Ubah
         </x-admin.ui.button>
-        @if ($report->is_published)
-            <form method="POST" action="{{ route('admin.reports.unpublish', $report) }}">
+        @if ($report->is_active)
+            <form method="POST" action="{{ route('admin.reports.deactivate', $report) }}">
                 @csrf
                 @method('DELETE')
                 <x-admin.ui.button type="submit" size="sm">
                     <x-lucide-eye-off />
-                    Jadikan draf
+                    Nonaktifkan
                 </x-admin.ui.button>
             </form>
         @else
-            <form method="POST" action="{{ route('admin.reports.publish', $report) }}">
+            <form method="POST" action="{{ route('admin.reports.activate', $report) }}">
                 @csrf
                 <x-admin.ui.button type="submit" variant="primary" size="sm">
                     <x-lucide-send />
-                    Terbitkan
+                    Aktifkan
                 </x-admin.ui.button>
             </form>
         @endif
     </x-slot:actions>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <x-admin.ui.panel class="lg:col-span-2">
-            <div class="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <p class="text-[13px] font-medium text-ink-muted">Total emisi</p>
-                    <p class="mt-1 flex flex-wrap items-baseline gap-x-2">
-                        <span class="text-[34px] font-bold leading-10 tracking-tight tabular-nums text-pine-900">{{ \App\Support\Number::emissionId($report->total_emission) }}</span>
-                        <span class="text-sm font-medium text-ink-muted">kg CO2e</span>
-                    </p>
-                </div>
-                <div class="flex flex-col items-end gap-2">
-                    @if ($report->is_published)
-                        <x-admin.ui.badge tone="published">Terbit</x-admin.ui.badge>
-                    @else
-                        <x-admin.ui.badge tone="draft">Draf</x-admin.ui.badge>
-                    @endif
-                    <p class="text-xs tabular-nums text-ink-muted">{{ $totalItems }} item</p>
-                </div>
-            </div>
-
-            @if ($report->summary)
-                <p class="mt-4 max-w-[70ch] border-t border-line pt-4 text-[13.5px] leading-6 text-ink-soft">{{ $report->summary }}</p>
-            @endif
-
-            <dl class="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-line pt-4 text-[13px] sm:grid-cols-2">
-                <div class="flex items-baseline justify-between gap-3 sm:block">
-                    <dt class="text-ink-muted">Diperbarui</dt>
-                    <dd class="text-ink-soft sm:mt-1">{{ $report->updated_at?->translatedFormat('j F Y, H:i') }}</dd>
-                </div>
-            </dl>
-        </x-admin.ui.panel>
-
-        <x-admin.ui.panel title="Hotspot emisi">
-            @if (! $hotspot)
-                <p class="text-[13px] leading-6 text-ink-muted">Belum ada item untuk diringkas.</p>
-            @else
-                <p class="text-[13.5px] font-semibold text-pine-900">{{ $hotspot->activity?->description ?? 'Aktivitas #'.$hotspot->activity_id }}</p>
-                <p class="mt-0.5 text-xs text-ink-muted">
-                    {{ $hotspot->option?->description ?? 'Nilai dasar aktivitas' }}
-                    <span aria-hidden="true">·</span> kuantitas {{ \App\Support\Number::quantity($hotspot->quantity) }}
-                </p>
-                <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
-                    <span class="text-2xl font-bold tabular-nums tracking-tight text-pine-900">{{ \App\Support\Number::emissionId($hotspot->emission_result) }}</span>
-                    <span class="text-[13px] font-medium text-ink-muted">kg CO2e</span>
-                </p>
-                @if ($totalItems > 1)
-                    <p class="mt-1 text-xs text-ink-muted">Item terbesar dari {{ $totalItems }} item.</p>
+    <x-admin.ui.panel>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                @if ($report->is_active)
+                    <x-admin.ui.badge tone="published">Aktif</x-admin.ui.badge>
+                @else
+                    <x-admin.ui.badge tone="draft">Nonaktif</x-admin.ui.badge>
                 @endif
-            @endif
-        </x-admin.ui.panel>
-    </div>
+                <p class="text-xs tabular-nums text-ink-muted">{{ $totalItems }} item</p>
+            </div>
+            <p class="text-[13px] text-ink-muted">Diperbarui <span class="text-ink-soft">{{ $report->updated_at?->translatedFormat('j F Y, H:i') }}</span></p>
+        </div>
+
+        @if ($report->summary)
+            <p class="mt-4 max-w-[70ch] border-t border-line pt-4 text-[13.5px] leading-6 text-ink-soft">{{ $report->summary }}</p>
+        @endif
+    </x-admin.ui.panel>
 
     <div x-data="{ activeScheme: {{ $schemes->first()['id'] ?? 'null' }} }">
     <div
@@ -112,7 +82,7 @@
                     <span class="block border-t-2 border-pine-900 pt-3">
                         <span id="skema-{{ $scheme['id'] }}-heading" class="block text-base font-bold leading-6 tracking-tight text-pine-900">{{ $scheme['name'] }}</span>
                         <span class="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-                            <span class="text-[13px] leading-5 text-ink-muted">{{ $scheme['processes']->count() }} proses · {{ $scheme['filled'] }} dari {{ $scheme['count'] }} aktivitas terisi</span>
+                            <span class="text-[13px] leading-5 text-ink-muted">{{ $scheme["boundaries"]->count() }} ruang lingkup</span>
                             <span class="text-xl font-bold tabular-nums tracking-tight text-pine-900">{{ \App\Support\Number::emissionId($scheme['total']) }} <span class="text-[12px] font-medium text-ink-muted">kg CO2e</span></span>
                         </span>
                     </span>
@@ -128,17 +98,17 @@
             </h2>
 
             <div class="mt-4 space-y-8">
-                @foreach ($scheme['processes'] as $boundary)
+                @foreach ($scheme["boundaries"] as $boundary)
                     @php
                         $position = $boundaries->search(fn ($item) => (int) $item['id'] === (int) $boundary['id']) + 1;
                         $boundaryTotal = $boundaries->count();
                     @endphp
                     <section aria-labelledby="proses-{{ $boundary['id'] }}">
                         <h3 id="proses-{{ $boundary['id'] }}" class="text-lg font-bold leading-7 tracking-tight text-pine-900">
-                            Proses {{ $position }} dari {{ $boundaryTotal }} : {{ $boundary['description'] }}
+                            Ruang Lingkup {{ $position }} : {{ $boundary['description'] }}
                         </h3>
                         <p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-panel bg-pine-900 px-4 py-3">
-                            <span class="text-[13px] font-semibold text-white">Subtotal proses</span>
+                            <span class="text-[13px] font-semibold text-white">Subtotal ruang lingkup</span>
                             <span class="text-xl font-bold tabular-nums tracking-tight text-white">{{ \App\Support\Number::emissionId($boundary['total']) }} <span class="text-[12px] font-medium text-sage-pale">kg CO2e</span></span>
                         </p>
 
@@ -146,7 +116,7 @@
                                 <x-admin.ui.panel class="mt-4" flush>
                                     <x-admin.ui.empty-state
                                         title="Belum ada isian pada proses ini"
-                                        description="Proses ini belum punya kuantitas tersimpan pada laporan ini."
+                                        description="Ruang lingkup ini belum punya kuantitas tersimpan pada laporan ini."
                                     >
                                         <x-slot:icon>
                                             <x-lucide-list-tree />
@@ -197,7 +167,7 @@
                                                     <tr>
                                                         <td>
                                                             <p class="text-[13.5px] font-medium text-pine-900">{{ $item->activity?->description ?? 'Aktivitas #'.$item->activity_id }}</p>
-                                                            <p class="mt-0.5 text-xs leading-4 text-ink-muted">{{ $item->activity?->subprocess?->description }}</p>
+                                                            <p class="mt-0.5 text-xs leading-4 text-ink-muted">{{ $item->activity?->process?->description }}</p>
                                                             @if ($item->option)
                                                                 <p class="mt-0.5 text-xs leading-4 text-ink-muted">Opsi: {{ $item->option->description }}</p>
                                                             @elseif ($isHeritage)
@@ -256,7 +226,18 @@
     <x-admin.ui.panel class="mt-6" title="Zona berbahaya">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="max-w-[60ch] text-[13px] leading-6 text-ink-muted">Menghapus laporan juga menghapus seluruh item perhitungan di dalamnya. Tindakan ini tidak dapat dibatalkan.</p>
-            <form method="POST" action="{{ route('admin.reports.destroy', $report) }}" onsubmit="return confirm('Hapus laporan ini beserta seluruh itemnya?')">
+            <form
+                x-data="{}"
+                method="POST"
+                action="{{ route('admin.reports.destroy', $report) }}"
+                x-on:submit.prevent="$store.confirm.submit($event, {
+                    title: 'Hapus laporan ini?',
+                    description: 'Laporan ini beserta seluruh item perhitungan di dalamnya akan dihapus permanen.',
+                    confirmLabel: 'Hapus laporan',
+                    icon: 'trash',
+                    tone: 'danger',
+                })"
+            >
                 @csrf
                 @method('DELETE')
                 <x-admin.ui.button type="submit" variant="danger" size="sm">
