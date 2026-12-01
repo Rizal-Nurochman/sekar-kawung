@@ -16,6 +16,10 @@
     </x-slot:breadcrumbs>
 
     <x-slot:actions>
+        <x-admin.ui.button :href="route('admin.reports.pdf', $report)" size="sm">
+            <x-lucide-download />
+            Unduh PDF
+        </x-admin.ui.button>
         <x-admin.ui.button :href="route('admin.reports.edit', $report)" size="sm">
             <x-lucide-pencil />
             Ubah

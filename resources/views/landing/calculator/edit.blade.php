@@ -407,9 +407,12 @@
                                     Ulangi
                                 </button>
                             </form>
-                            <button id="calculator-print" type="button" class="btn btn-primary" onclick="window.print()">
-                                Cetak / Unduh PDF
+                            <button id="calculator-print" type="button" class="btn btn-secondary" onclick="window.print()">
+                                Cetak
                             </button>
+                            <a id="calculator-pdf" href="{{ route('calculator.pdf') }}" class="btn btn-primary">
+                                Unduh PDF
+                            </a>
                         </div>
                     </nav>
                 </div>
