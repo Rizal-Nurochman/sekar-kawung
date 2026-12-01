@@ -23,6 +23,7 @@
     <meta name="twitter:title" content="{{ $title }}">
     <meta name="twitter:description" content="{{ $description }}">
     <meta name="twitter:image" content="{{ asset('images/landing/emissions-factory.png') }}">
+    <meta name="google-site-verification" content="1mkecxWLieAmtoz67w2J5Kteg6piTZb8tMPzLQTS3HE" />
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
