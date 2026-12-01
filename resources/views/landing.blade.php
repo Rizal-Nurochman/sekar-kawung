@@ -19,7 +19,7 @@
                     fetchpriority="high"
                 >
                 <h1 class="-mt-2 font-serif text-3xl font-normal leading-tight text-black sm:text-4xl lg:-mt-[17px] lg:text-[36px] lg:leading-[64px] xl:w-max xl:origin-left xl:scale-x-[1.22] xl:text-[42px] xl:whitespace-nowrap">
-                    Carbon Footprint Emissions Calculator
+                    Kalkulator Jejak Karbon Produk Tekstil
                 </h1>
                 <p class="mt-4 text-xl font-light leading-8 tracking-wide text-black sm:text-2xl lg:text-[28px] lg:tracking-[2px]">
                     Nurturing biodiversity through culture to achieve a sustainable economy.

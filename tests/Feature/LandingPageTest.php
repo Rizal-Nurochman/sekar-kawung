@@ -18,7 +18,7 @@ it('shows the hero copy, navigation, and calculator call to action', function ()
     $this->seed();
 
     $this->get('/')->assertOk()
-        ->assertSee('Carbon Footprint Emissions Calculator')
+        ->assertSee('Kalkulator Jejak Karbon Produk Tekstil')
         ->assertSee('Nurturing biodiversity through culture to achieve a sustainable economy.')
         ->assertSee('Start Carbon Calculator')
         ->assertSee('Mulai Kenali Jejak Karbon Anda.')
