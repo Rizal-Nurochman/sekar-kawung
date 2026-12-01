@@ -16,10 +16,12 @@ use App\Http\Controllers\Admin\Config\SchemeController;
 use App\Http\Controllers\Admin\Config\SourceController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReportPdfController as AdminReportPdfController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OldHomeController;
 use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\CalculatorController as PublicCalculatorController;
+use App\Http\Controllers\Public\ReportPdfController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -34,6 +36,7 @@ Route::post('/calculator/ulang', [PublicCalculatorController::class, 'reset'])->
 Route::post('/calculator/kustom/simpan', [PublicCalculatorController::class, 'customSave'])->name('calculator.custom.save');
 Route::post('/calculator/kustom/ulasan', [PublicCalculatorController::class, 'customReview'])->name('calculator.custom.review');
 Route::post('/calculator/kustom/ulasan/kembali', [PublicCalculatorController::class, 'backFromCustomReview'])->name('calculator.custom.backFromReview');
+Route::get('/calculator/pdf', [ReportPdfController::class, '__invoke'])->name('calculator.pdf');
 Route::view('/methodology', 'landing.methodology')->name('methodology');
 Route::get('/about', AboutController::class)->name('about');
 
@@ -60,6 +63,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('/kalkulator/ulang', [AdminCalculatorController::class, 'reset'])->name('calculator.reset');
         Route::post('/kalkulator', [AdminCalculatorController::class, 'store'])->name('calculator.store');
         Route::resource('reports', ReportController::class)->except(['create', 'store']);
+        Route::get('reports/{report}/pdf', [AdminReportPdfController::class, '__invoke'])->name('reports.pdf');
         Route::post('reports/{report}/activate', [ActiveReportController::class, 'store'])->name('reports.activate');
         Route::delete('reports/{report}/activate', [ActiveReportController::class, 'destroy'])->name('reports.deactivate');
         Route::prefix('config')->name('config.')->group(function (): void {
