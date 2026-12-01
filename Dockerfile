@@ -36,10 +36,12 @@ COPY --from=assets /app/public/build ./public/build
 
 # Precompile di build: filesystem runtime read-only, jadi tidak ada yang ditulis saat request
 RUN mkdir -p \
+        storage/app/public \
         storage/framework/cache \
         storage/framework/sessions \
         storage/framework/views \
         bootstrap/cache \
+    && ln -sfn ../storage/app/public public/storage \
     && composer dump-autoload --no-dev --classmap-authoritative \
     && php artisan view:cache \
     && php artisan route:cache \

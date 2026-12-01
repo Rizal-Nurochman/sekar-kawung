@@ -34,3 +34,6 @@ AGENTS.md
 opencode.json
 boost.json
 .vercel
+
+/gh_deploy_key
+/gh_deploy_key.pub
