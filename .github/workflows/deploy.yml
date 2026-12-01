@@ -5,11 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Least privilege: workflow hanya perlu membaca repo.
 permissions:
   contents: read
 
-# Cegah dua deploy berjalan bersamaan.
 concurrency:
   group: production-deploy
   cancel-in-progress: false
