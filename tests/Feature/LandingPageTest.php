@@ -21,8 +21,8 @@ it('shows the hero copy, navigation, and calculator call to action', function ()
     $this->seed();
 
     $this->get('/')->assertOk()
-        ->assertSee('Kalkulator Emisi Karbon Produk Tekstil')
-        ->assertSee('Merawat biodiversitas melalui budaya untuk mencapai ekonomi lestari.')
+        ->assertSee('Kalkulator Jejak Karbon Produk Tekstil')
+        ->assertSee('Menghitung emisi gas rumah kaca dan jejak karbon produk tekstil tradisional Indonesia untuk mendukung produksi yang lebih berkelanjutan.')
         ->assertSee('Mulai Kalkulator Karbon')
         ->assertSee('Mulai Kenali Jejak Karbon Anda.')
         ->assertSee('Mulai Menghitung');
