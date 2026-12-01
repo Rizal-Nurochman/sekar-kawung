@@ -398,6 +398,9 @@ class CalculatorWizard
             }
 
             $isHeritage = $activity->emissionFactor === null && $activity->options->isEmpty();
+            $inputType = (string) ($activity->input_type ?? 'quantity');
+            $isBoolean = $inputType === 'boolean';
+            $qty = (float) ($calcRow['quantity'] ?? $row['quantity']);
 
             if ($source !== null) {
                 $sources->push($source);
@@ -410,7 +413,10 @@ class CalculatorWizard
                 'process' => $activity->process?->description,
                 'option_id' => $optionId,
                 'option' => $optionName,
-                'quantity' => (float) ($calcRow['quantity'] ?? $row['quantity']),
+                'quantity' => $qty,
+                'quantity_display' => $isBoolean ? ($qty > 0 ? 'Ya' : 'Tidak') : null,
+                'input_type' => $inputType,
+                'is_boolean' => $isBoolean,
                 'unit' => $unit,
                 'factor' => $factor,
                 'source' => $source?->title,
@@ -618,6 +624,8 @@ class CalculatorWizard
                     }
 
                     $isHeritage = $activity->emissionFactor === null && $activity->options->isEmpty();
+                    $inputType = (string) ($activity->input_type ?? 'quantity');
+                    $isBoolean = $inputType === 'boolean';
 
                     $enriched->push([
                         'activity_id' => $activity->getKey(),
@@ -627,6 +635,9 @@ class CalculatorWizard
                         'scheme' => $boundary->scheme?->description,
                         'option' => $optionName,
                         'quantity' => $quantity,
+                        'quantity_display' => $isBoolean ? ((float) $quantity > 0 ? 'Ya' : 'Tidak') : null,
+                        'input_type' => $inputType,
+                        'is_boolean' => $isBoolean,
                         'unit' => $unit,
                         'factor' => $factor,
                         'source' => $source?->title,

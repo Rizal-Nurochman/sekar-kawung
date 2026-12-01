@@ -43,6 +43,7 @@ export const customSchemeBuilder = (params = {}) => ({
         let ef = lib?.ef ?? 0;
         let hasOptions = Boolean(lib?.hasOptions);
         let optionsList = lib?.options ?? [];
+        const isBoolean = Boolean(lib?.is_boolean) || lib?.input_type === 'boolean';
 
         if (hasOptions && optionIdNum != null) {
             const opt = optionsList.find((o) => Number(o.id) === optionIdNum);
@@ -52,12 +53,17 @@ export const customSchemeBuilder = (params = {}) => ({
             }
         }
 
+        let qty = quantity != null && quantity !== '' ? Number(quantity) : 0;
+        if (isBoolean) {
+            qty = qty > 0 ? 1 : 0;
+        }
+
         return {
             uid: String(uid),
             activity_id: lib ? Number(lib.id) : (rawActivityId != null ? Number(rawActivityId) : null),
             raw_activity_id: rawActivityId != null ? Number(rawActivityId) : null,
             option_id: optionIdNum,
-            quantity: quantity != null && quantity !== '' ? Number(quantity) : 0,
+            quantity: qty,
             unit,
             ef,
             processName: lib?.process ?? lib?.processRaw ?? '',
@@ -65,6 +71,8 @@ export const customSchemeBuilder = (params = {}) => ({
             hasOptions,
             optionsList,
             isHeritage: Boolean(lib?.isHeritage),
+            is_boolean: isBoolean,
+            input_type: lib?.input_type ?? (isBoolean ? 'boolean' : 'quantity'),
             sort: typeof sort === 'number' ? sort : 0,
             libDescription: lib?.description ?? '',
         };
@@ -185,10 +193,16 @@ export const customSchemeBuilder = (params = {}) => ({
         row.processName = libItem.process ?? libItem.processRaw ?? '';
         row.processKey = libItem.processKey ?? '';
         row.isHeritage = Boolean(libItem.isHeritage);
+        row.is_boolean = Boolean(libItem.is_boolean) || libItem.input_type === 'boolean';
+        row.input_type = libItem.input_type ?? (row.is_boolean ? 'boolean' : 'quantity');
         row.libDescription = libItem.description ?? '';
         row.option_id = null;
         row.unit = libItem.unit ?? '';
         row.ef = libItem.ef ?? 0;
+        // Default boolean to 0 (Tidak) when switching to boolean activity
+        if (row.is_boolean) {
+            row.quantity = 0;
+        }
 
         const state = this.searchStates[uid];
         if (state) {

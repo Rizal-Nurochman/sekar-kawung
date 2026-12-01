@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['process_id', 'activity_unit_id', 'emission_factor_id', 'sort_order', 'description'])]
+#[Fillable(['process_id', 'activity_unit_id', 'emission_factor_id', 'sort_order', 'description', 'input_type'])]
 class Activity extends Model
 {
     use HasFactory;
@@ -20,6 +20,7 @@ class Activity extends Model
             'activity_unit_id' => 'integer',
             'emission_factor_id' => 'integer',
             'sort_order' => 'integer',
+            'input_type' => 'string',
         ];
     }
 

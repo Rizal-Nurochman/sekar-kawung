@@ -297,6 +297,8 @@ class CalculatorWizard
                     }
 
                     $isHeritage = $activity->emissionFactor === null && $activity->options->isEmpty();
+                    $inputType = (string) ($activity->input_type ?? 'quantity');
+                    $isBoolean = $inputType === 'boolean';
 
                     $enriched->push([
                         'activity_id' => $activity->getKey(),
@@ -306,6 +308,9 @@ class CalculatorWizard
                         'scheme' => $boundary->scheme?->description,
                         'option' => $optionName,
                         'quantity' => $quantity,
+                        'quantity_display' => $isBoolean ? ((float) $quantity > 0 ? 'Ya' : 'Tidak') : null,
+                        'input_type' => $inputType,
+                        'is_boolean' => $isBoolean,
                         'unit' => $unit,
                         'factor' => $factor,
                         'source' => $source?->title,

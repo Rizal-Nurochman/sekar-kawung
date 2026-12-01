@@ -26,6 +26,7 @@ class ActivityFactory extends Factory
             'emission_factor_id' => EmissionFactor::factory(),
             'sort_order' => 0,
             'description' => fake()->words(3, true),
+            'input_type' => 'quantity',
         ];
     }
 
@@ -39,6 +40,15 @@ class ActivityFactory extends Factory
     public function withoutEmissionFactor(): static
     {
         return $this->state(fn (array $attributes) => [
+            'emission_factor_id' => null,
+        ]);
+    }
+
+    public function boolean(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'input_type' => 'boolean',
+            'activity_unit_id' => null,
             'emission_factor_id' => null,
         ]);
     }

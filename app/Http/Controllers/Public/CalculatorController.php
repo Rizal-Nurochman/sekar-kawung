@@ -306,6 +306,7 @@ class CalculatorController extends Controller
         $flat = $activities->map(function (Activity $activity): array {
             $hasOptions = $activity->options->isNotEmpty();
             $isHeritage = $activity->emission_factor_id === null && ! $hasOptions;
+            $inputType = (string) ($activity->input_type ?? 'quantity');
 
             return [
                 'id' => (int) $activity->getKey(),
@@ -317,6 +318,8 @@ class CalculatorController extends Controller
                 'ef' => (float) ($activity->emissionFactor?->ef_value ?? 0),
                 'hasOptions' => $hasOptions,
                 'isHeritage' => $isHeritage,
+                'input_type' => $inputType,
+                'is_boolean' => $inputType === 'boolean',
                 'options' => $activity->options->map(fn ($opt) => [
                     'id' => (int) $opt->getKey(),
                     'description' => (string) $opt->description,

@@ -59,7 +59,13 @@
                                                 <p class="mt-0.5 text-xs leading-4 text-ink-muted">Tahap manual tanpa emisi</p>
                                             @endif
                                         </td>
-                                        <td class="whitespace-nowrap text-[13px] tabular-nums text-ink-soft">{{ \App\Support\Number::quantity($row['quantity']) }}{{ $row['unit'] !== '' ? ' '.$row['unit'] : '' }}</td>
+                                        <td class="whitespace-nowrap text-[13px] tabular-nums text-ink-soft">
+                                            @if(($row['is_boolean'] ?? false) || ($row['input_type'] ?? '') === 'boolean')
+                                                {{ $row['quantity_display'] ?? ((float) $row['quantity'] > 0 ? 'Ya' : 'Tidak') }}
+                                            @else
+                                                {{ \App\Support\Number::quantity($row['quantity']) }}{{ $row['unit'] !== '' ? ' '.$row['unit'] : '' }}
+                                            @endif
+                                        </td>
                                         <td class="whitespace-nowrap text-[13px] tabular-nums text-ink-muted">
                                             {{ \App\Support\Number::emissionId($row['factor']) }}
                                             @if ($row['source'])

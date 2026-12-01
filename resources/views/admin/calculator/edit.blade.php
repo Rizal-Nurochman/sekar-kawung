@@ -120,7 +120,17 @@
                                             $saved = $entries[(string) $activity->id] ?? ['option_id' => null, 'quantity' => null];
                                             $oldRow = $oldByActivity->get((string) $activity->id) ?? $oldByActivity->get((int) $activity->id);
                                             $currentOptionId = $oldRow['option_id'] ?? $saved['option_id'] ?? null;
-                                            $currentQuantity = $oldRow['quantity'] ?? $saved['quantity'] ?? null;
+                                            $rawQty = $oldRow['quantity'] ?? $saved['quantity'] ?? null;
+                                            $currentQuantity = $rawQty;
+                                            $isBoolean = ($activity->input_type ?? 'quantity') === 'boolean';
+                                            // normalize boolean qty: default 0 (Tidak)
+                                            if ($isBoolean) {
+                                                if ($rawQty === null || $rawQty === '') {
+                                                    $currentQuantity = '0';
+                                                } else {
+                                                    $currentQuantity = ((float) $rawQty > 0) ? '1' : '0';
+                                                }
+                                            }
                                             if ($hasOptions && $currentOptionId !== null && $currentOptionId !== '') {
                                                 $matched = $activity->options->firstWhere('id', (int) $currentOptionId);
                                                 $defaultUnit = $matched?->activityUnit?->unit_name ?? $fallbackUnit;
@@ -129,12 +139,12 @@
                                                 $defaultUnit = $fallbackUnit;
                                             }
                                         @endphp
-                                        <div data-calculator-row class="min-w-0">
+                                        <div data-calculator-row class="min-w-0" @if($isBoolean) data-boolean-row @endif>
                                             <input type="hidden" name="items[{{ $rowIndex }}][activity_id]" value="{{ $activity->id }}">
 
                                             <label for="items-{{ $rowIndex }}-quantity" class="flex min-h-10 items-end text-[14px] font-medium leading-5 text-slate-900"><span>{{ $activity->description }}</span></label>
 
-                                            @if ($hasOptions)
+                                            @if ($hasOptions && !$isBoolean)
                                                 <div class="relative mt-2" x-data="{ open: false }" x-on:click.outside="open = false" data-option-combobox>
                                                     <button type="button"
                                                         class="flex h-12 w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-white px-3.5 text-left text-[14px] font-medium text-pine-900 hover:border-sage-600/50"
@@ -180,24 +190,57 @@
                                                 <input type="hidden" name="items[{{ $rowIndex }}][option_id]" value="">
                                             @endif
 
-                                            <div class="{{ $hasOptions ? 'mt-2' : 'mt-1.5' }} flex h-12 items-stretch overflow-hidden rounded-xl border border-mist-100 bg-white focus-within:border-sage-600 focus-within:ring-2 focus-within:ring-sage-600/15">
-                                                <input
-                                                    id="items-{{ $rowIndex }}-quantity"
-                                                    type="number"
-                                                    inputmode="decimal"
-                                                    min="0"
-                                                    step="any"
-                                                    name="items[{{ $rowIndex }}][quantity]"
-                                                    value="{{ $currentQuantity }}"
-                                                    placeholder="0"
-                                                    aria-label="{{ $activity->description }} — kuantitas"
-                                                    class="min-w-0 flex-1 bg-transparent px-3.5 text-[16px] tabular-nums text-slate-800 outline-none placeholder:text-slate-300"
-                                                    data-quantity-input
-                                                    data-base-ef="{{ (float) ($activity->emissionFactor?->ef_value ?? 0) }}"
-                                                    x-on:focus="selectOnFocus($event)"
-                                                >
-                                                <span data-unit-pill title="{{ $defaultUnit }}" class="flex w-28 shrink-0 items-center justify-center truncate bg-mist-100 px-3 text-center text-[14px] font-medium leading-5 text-pine-900">{{ $defaultUnit }}</span>
-                                            </div>
+                                            @if ($isBoolean)
+                                                {{-- Ya/Tidak dropdown konsisten dengan option combobox --}}
+                                                <div class="relative {{ $hasOptions ? 'mt-2' : 'mt-1.5' }}" x-data="{ open: false }" x-on:click.outside="open = false" data-boolean-combobox>
+                                                    <button type="button"
+                                                        class="flex h-12 w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-white px-3.5 text-left text-[14px] font-medium text-pine-900 hover:border-sage-600/50"
+                                                        x-on:click="open = !open"
+                                                        x-bind:id="'items-{{ $rowIndex }}-bool-trigger'"
+                                                    >
+                                                        <span data-boolean-label x-text="(() => { const sel = document.getElementById('items-{{ $rowIndex }}-quantity'); return sel?.value === '1' ? 'Ya' : 'Tidak'; })()">{{ (string) $currentQuantity === '1' ? 'Ya' : 'Tidak' }}</span>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4 shrink-0 text-ink-muted"><path fill-rule="evenodd" d="M5.22 8.78a.75.75 0 0 1 1.06 0L10 12.5l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.84a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+                                                    </button>
+                                                    <div x-show="open" x-cloak class="absolute left-0 top-full z-20 mt-1 w-full overflow-auto rounded-xl border border-line bg-white p-1 shadow-[0_12px_32px_-12px_rgba(0,53,36,0.28)]">
+                                                        <ul role="listbox" class="space-y-0.5">
+                                                            <li role="option" class="cursor-pointer rounded-lg px-3 py-2.5 text-[13px] font-medium text-pine-900 hover:bg-sage-50"
+                                                                x-on:click="(() => { const sel = document.getElementById('items-{{ $rowIndex }}-quantity'); sel.value = '1'; sel.dispatchEvent(new Event('change', {bubbles:true})); $el.closest('[data-boolean-combobox]').querySelector('[data-boolean-label]').textContent = 'Ya'; open = false; })()">Ya</li>
+                                                            <li role="option" class="cursor-pointer rounded-lg px-3 py-2.5 text-[13px] font-medium text-pine-900 hover:bg-sage-50"
+                                                                x-on:click="(() => { const sel = document.getElementById('items-{{ $rowIndex }}-quantity'); sel.value = '0'; sel.dispatchEvent(new Event('change', {bubbles:true})); $el.closest('[data-boolean-combobox]').querySelector('[data-boolean-label]').textContent = 'Tidak'; open = false; })()">Tidak</li>
+                                                        </ul>
+                                                    </div>
+                                                    <select
+                                                        id="items-{{ $rowIndex }}-quantity"
+                                                        name="items[{{ $rowIndex }}][quantity]"
+                                                        aria-label="{{ $activity->description }} — Ya atau Tidak"
+                                                        class="hidden"
+                                                        data-quantity-input
+                                                        data-base-ef="{{ (float) ($activity->emissionFactor?->ef_value ?? 0) }}"
+                                                    >
+                                                        <option value="1" @selected((string) $currentQuantity === '1')>Ya</option>
+                                                        <option value="0" @selected((string) $currentQuantity !== '1')>Tidak</option>
+                                                    </select>
+                                                </div>
+                                            @else
+                                                <div class="{{ $hasOptions ? 'mt-2' : 'mt-1.5' }} flex h-12 items-stretch overflow-hidden rounded-xl border border-mist-100 bg-white focus-within:border-sage-600 focus-within:ring-2 focus-within:ring-sage-600/15">
+                                                    <input
+                                                        id="items-{{ $rowIndex }}-quantity"
+                                                        type="number"
+                                                        inputmode="decimal"
+                                                        min="0"
+                                                        step="any"
+                                                        name="items[{{ $rowIndex }}][quantity]"
+                                                        value="{{ $currentQuantity }}"
+                                                        placeholder="0"
+                                                        aria-label="{{ $activity->description }} — kuantitas"
+                                                        class="min-w-0 flex-1 bg-transparent px-3.5 text-[16px] tabular-nums text-slate-800 outline-none placeholder:text-slate-300"
+                                                        data-quantity-input
+                                                        data-base-ef="{{ (float) ($activity->emissionFactor?->ef_value ?? 0) }}"
+                                                        x-on:focus="selectOnFocus($event)"
+                                                    >
+                                                    <span data-unit-pill title="{{ $defaultUnit }}" class="flex w-28 shrink-0 items-center justify-center truncate bg-mist-100 px-3 text-center text-[14px] font-medium leading-5 text-pine-900">{{ $defaultUnit }}</span>
+                                                </div>
+                                            @endif
 
                                         </div>
                                         @php $rowIndex++; @endphp
@@ -366,7 +409,13 @@
                                                             <p class="mt-0.5 text-xs leading-4 text-ink-muted">Tahap manual tanpa emisi</p>
                                                         @endif
                                                     </td>
-                                                    <td class="whitespace-nowrap text-[13px] tabular-nums text-ink-soft">{{ \App\Support\Number::quantity($row['quantity']) }}{{ $row['unit'] !== '' ? ' '.$row['unit'] : '' }}</td>
+                                                    <td class="whitespace-nowrap text-[13px] tabular-nums text-ink-soft">
+                                                        @if(($row['is_boolean'] ?? false) || ($row['input_type'] ?? '') === 'boolean')
+                                                            {{ $row['quantity_display'] ?? ((float) $row['quantity'] > 0 ? 'Ya' : 'Tidak') }}
+                                                        @else
+                                                            {{ \App\Support\Number::quantity($row['quantity']) }}{{ $row['unit'] !== '' ? ' '.$row['unit'] : '' }}
+                                                        @endif
+                                                    </td>
                                                     <td class="whitespace-nowrap text-[13px] tabular-nums text-ink-muted">
                                                         {{ \App\Support\Number::emissionId($row['factor']) }}
                                                         @if ($row['source'])

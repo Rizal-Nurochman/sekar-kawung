@@ -107,13 +107,36 @@
                                 </select>
                             </div>
 
-                            <div class="mt-3">
-                                <label class="mb-1 block text-[11px] font-medium uppercase tracking-wide text-ink-muted">Kuantitas</label>
-                                <div class="flex h-11 items-stretch overflow-hidden rounded-xl border border-mist-100 bg-white focus-within:border-sage-600 focus-within:ring-2 focus-within:ring-sage-600/15">
-                                    <input type="number" inputmode="decimal" min="0" step="any" x-model.number="row.quantity" x-on:input="syncHidden()" x-on:focus="selectOnFocus($event)" placeholder="0" class="min-w-0 flex-1 bg-transparent px-3.5 text-[15px] tabular-nums text-ink-soft outline-none placeholder:text-slate-300" data-quantity-input x-bind:id="'custom-qty-' + row.uid">
-                                    <span class="flex w-28 shrink-0 items-center justify-center truncate bg-mist-100 px-3 text-center text-[13px] font-medium leading-5 text-pine-900" x-text="row.unit || '-'" data-unit-pill>-</span>
+                            <template x-if="row.is_boolean">
+                                <div class="mt-3">
+                                    <label class="mb-1 block text-[11px] font-medium uppercase tracking-wide text-ink-muted">Ya / Tidak</label>
+                                    <div class="relative" x-data="{ open: false }" x-on:click.outside="open = false" data-boolean-combobox>
+                                        <button type="button"
+                                            class="flex h-11 w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-white px-3 text-left text-[13.5px] font-medium text-pine-900 hover:border-sage-600/50"
+                                            x-on:click="open = !open"
+                                            x-bind:id="'custom-bool-trigger-' + row.uid"
+                                        >
+                                            <span x-text="Number(row.quantity) === 1 ? 'Ya' : 'Tidak'"></span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4 shrink-0 text-ink-muted"><path fill-rule="evenodd" d="M5.22 8.78a.75.75 0 0 1 1.06 0L10 12.5l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.84a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+                                        </button>
+                                        <div x-show="open" x-cloak class="absolute left-0 top-full z-20 mt-1 w-full overflow-auto rounded-xl border border-line bg-white p-1 shadow-[0_12px_32px_-12px_rgba(0,53,36,0.28)]">
+                                            <ul role="listbox" class="space-y-0.5">
+                                                <li role="option" class="cursor-pointer rounded-lg px-3 py-2.5 text-[13px] font-medium text-pine-900 hover:bg-sage-50" x-bind:class="{ 'bg-sage-50 font-semibold': Number(row.quantity) === 1 }" x-on:click="row.quantity = 1; syncHidden(); open = false">Ya</li>
+                                                <li role="option" class="cursor-pointer rounded-lg px-3 py-2.5 text-[13px] font-medium text-pine-900 hover:bg-sage-50" x-bind:class="{ 'bg-sage-50 font-semibold': Number(row.quantity) !== 1 }" x-on:click="row.quantity = 0; syncHidden(); open = false">Tidak</li>
+                                            </ul>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+                            </template>
+                            <template x-if="!row.is_boolean">
+                                <div class="mt-3">
+                                    <label class="mb-1 block text-[11px] font-medium uppercase tracking-wide text-ink-muted">Kuantitas</label>
+                                    <div class="flex h-11 items-stretch overflow-hidden rounded-xl border border-mist-100 bg-white focus-within:border-sage-600 focus-within:ring-2 focus-within:ring-sage-600/15">
+                                        <input type="number" inputmode="decimal" min="0" step="any" x-model.number="row.quantity" x-on:input="syncHidden()" x-on:focus="selectOnFocus($event)" placeholder="0" class="min-w-0 flex-1 bg-transparent px-3.5 text-[15px] tabular-nums text-ink-soft outline-none placeholder:text-slate-300" data-quantity-input x-bind:id="'custom-qty-' + row.uid">
+                                        <span class="flex w-28 shrink-0 items-center justify-center truncate bg-mist-100 px-3 text-center text-[13px] font-medium leading-5 text-pine-900" x-text="row.unit || '-'" data-unit-pill>-</span>
+                                    </div>
+                                </div>
+                            </template>
 
                             <input type="hidden" x-bind:name="`items[${idx}][activity_id]`" x-bind:value="row.activity_id ?? ''">
                             <input type="hidden" x-bind:name="`items[${idx}][option_id]`" x-bind:value="row.option_id ?? ''">
