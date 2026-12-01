@@ -15,6 +15,9 @@ docker compose up -d --remove-orphans
 echo "==> Migrasi database"
 docker compose exec -T app php artisan migrate --force
 
+echo "==> Discover packages"
+docker compose exec -T app php artisan package:discover
+
 echo "==> Optimasi cache produksi"
 docker compose exec -T app php artisan optimize
 

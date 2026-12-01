@@ -108,14 +108,14 @@
     <section class="bg-white py-16 sm:py-24" aria-labelledby="methodology-heading">
         <div class="mx-auto grid w-full max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[600px_1fr] lg:gap-16 lg:px-0">
             <img
-                src="{{ asset('images/landing/methodology-factory.png') }}"
-                alt="Pabrik dengan latar ladang hijau"
+                src="https://res.cloudinary.com/ym6a6a9q/image/upload/f_auto/q_auto/v1796094948/b7b28198-7223-455f-a2ef-b3e962685123.png"
+                alt="Infografik ruang lingkup jejak karbon kain tenun Gedog Tuban"
                 width="1200"
                 height="660"
                 loading="lazy"
                 decoding="async"
-                class="h-auto w-full rounded-2xl object-cover"
-            >
+                class="h-auto w-full rounded-2xl object-contain"
+            />
             <div>
                 <h2 id="methodology-heading" class="text-3xl font-bold leading-tight tracking-tight text-pine-900 sm:text-4xl sm:leading-[1.15]">Metodologi</h2>
                 <p class="mt-6 max-w-[65ch] text-lg leading-8 text-ink-soft text-justify">
