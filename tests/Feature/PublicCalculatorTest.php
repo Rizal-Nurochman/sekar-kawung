@@ -174,7 +174,7 @@ it('shows the full report after the last step without saving', function () {
         ->assertSee('Rincian per tahap', false)
         ->assertSee('Rincian aktivitas', false)
         ->assertSee($activity->description, false)
-        ->assertSee('id="calculator-print"', false)
+        ->assertSee('id="calculator-pdf"', false)
         ->assertDontSee('Simpan', false);
 
     expect(SustainabilityReport::query()->count())->toBe(0)
