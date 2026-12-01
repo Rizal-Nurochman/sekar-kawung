@@ -24,5 +24,10 @@ docker compose exec -T app php artisan storage:link --force
 echo "==> Restart queue worker"
 docker compose exec -T app php artisan queue:restart
 
+echo "==> Membersihkan image dangling dan build cache lama"
+docker image prune -f
+docker builder prune -f --keep-storage 2GB
+
 echo "==> Status"
 docker compose ps
+docker system df
