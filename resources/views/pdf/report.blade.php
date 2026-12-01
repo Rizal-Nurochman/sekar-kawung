@@ -109,8 +109,8 @@
 <body>
 
 <script type="text/php">
-if (isset($pdf)) {
-    $font = $fontMetrics->get_font('Times New Roman, serif', 'normal');
+if (isset($pdf) && isset($fontMetrics)) {
+    $font = $fontMetrics->getFont('Times New Roman, serif', 'normal');
     $pdf->page_text($pdf->get_width() - 90, $pdf->get_height() - 18, "Halaman {PAGE_NUM} / {PAGE_COUNT}", $font, 8, [0,0,0]);
 }
 </script>
