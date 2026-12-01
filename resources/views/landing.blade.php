@@ -106,7 +106,7 @@
 
     {{-- Methodology --}}
     <section class="bg-white py-16 sm:py-24" aria-labelledby="methodology-heading">
-        <div class="mx-auto grid w-full max-w-[1200px] items-start gap-10 px-4 sm:px-6 lg:grid-cols-[600px_1fr] lg:gap-16 lg:px-0">
+        <div class="mx-auto grid w-full max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[600px_1fr] lg:gap-16 lg:px-0">
             <img
                 src="{{ asset('images/landing/methodology-factory.png') }}"
                 alt="Pabrik dengan latar ladang hijau"
@@ -119,7 +119,7 @@
             <div>
                 <h2 id="methodology-heading" class="text-3xl font-bold leading-tight tracking-tight text-pine-900 sm:text-4xl sm:leading-[1.15]">Metodologi</h2>
                 <p class="mt-6 max-w-[65ch] text-lg leading-8 text-ink-soft text-justify">
-                    Kami memakai inventaris daur hidup yang sama untuk batas dari biji hingga kain dan dari biji hingga batik, dengan faktor emisi terpublikasi dan data lapangan dari Tuban. Total dinyatakan dalam ekuivalen karbon dioksida (CO₂e) agar hotspot dapat dibandingkan antar tahap.
+                    Ruang lingkup kajian ditentukan berdasarkan alur produksi tekstil, mulai dari pengolahan bahan baku hingga menjadi produk akhir, dan dapat disesuaikan dengan tahapan produksi yang dipilih pengguna. Batas sistem ditetapkan sesuai karakteristik dan proses aktual produk. Perhitungan emisi dilakukan berdasarkan penggunaan bahan, peralatan, dan energi pada setiap tahapan produksi yang berpengaruh terhadap besarnya jejak karbon produk.
                 </p>
                 <div class="mt-4 rounded-xl border border-pine-900 bg-mist-100 px-4 py-4 text-pine-900">
                     <p class="text-center text-xl font-bold leading-8">PCF = Σ (ADᵢ × EFᵢ)</p>
