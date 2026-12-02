@@ -101,7 +101,7 @@ class ReportController extends Controller
         ]);
 
         $orderedBoundaries = Boundary::query()
-            ->with(['scheme', 'aboutCarbonPublication'])
+            ->with('scheme')
             ->join('schemes', 'schemes.id', '=', 'boundaries.scheme_id')
             ->orderBy('schemes.sort_order')
             ->orderBy('schemes.id')
@@ -140,7 +140,6 @@ class ReportController extends Controller
                 'filled' => $rows->where(fn ($item): bool => (float) $item->quantity > 0)->count(),
                 'stages' => $stages,
                 'items' => $rows,
-                'aboutPublication' => $boundary->aboutCarbonPublication,
             ];
         })->values();
 

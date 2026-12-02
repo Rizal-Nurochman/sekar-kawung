@@ -87,14 +87,11 @@
                                 </div>
                                 <dl class="min-w-0 rounded-xl border border-pine-900/20 px-4 py-3 sm:w-44 sm:shrink-0 lg:w-40 xl:w-44">
                                     <dt class="text-sm font-medium">Estimasi jejak karbon</dt>
-                                    @if (isset($boundary['emission']))
-                                        @php($amount = \App\Support\Number::emissionId($boundary['emission'], 10))
-                                        <dd class="mt-1 wrap-anywhere text-xl font-bold leading-snug tabular-nums">
-                                            {{ $amount }} <span class="whitespace-nowrap text-sm font-semibold">kg CO₂e</span>
-                                        </dd>
-                                        <dd class="mt-1 wrap-anywhere text-sm">Untuk {{ $boundary['basis'] }}</dd>
-                                    @else
-                                        <dd class="mt-1 text-sm font-semibold">Data belum tersedia</dd>
+                                    <dd class="mt-1 wrap-anywhere text-xl font-bold leading-snug tabular-nums">
+                                        {{ \App\Support\Number::emissionId($boundary['emission'] ?? 0, 10) }} <span class="whitespace-nowrap text-sm font-semibold">kg CO₂e</span>
+                                    </dd>
+                                    @if (! ($boundary['has_emission_data'] ?? false))
+                                        <dd class="mt-1 text-sm">Data belum tersedia</dd>
                                     @endif
                                 </dl>
                             </div>

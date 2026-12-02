@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\AboutCarbonPublicationController;
 use App\Http\Controllers\Admin\ActiveReportController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BoundaryImageController;
@@ -66,8 +65,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('/kalkulator/ulang', [AdminCalculatorController::class, 'reset'])->name('calculator.reset');
         Route::post('/kalkulator', [AdminCalculatorController::class, 'store'])->name('calculator.store');
         Route::resource('reports', ReportController::class)->except(['create', 'store']);
-        Route::put('reports/{report}/about/{boundary}', [AboutCarbonPublicationController::class, 'update'])->name('reports.about.update');
-        Route::delete('reports/{report}/about/{boundary}', [AboutCarbonPublicationController::class, 'destroy'])->name('reports.about.destroy');
         Route::get('reports/{report}/pdf', [AdminReportPdfController::class, '__invoke'])->name('reports.pdf');
         Route::post('reports/{report}/activate', [ActiveReportController::class, 'store'])->name('reports.activate');
         Route::delete('reports/{report}/activate', [ActiveReportController::class, 'destroy'])->name('reports.deactivate');

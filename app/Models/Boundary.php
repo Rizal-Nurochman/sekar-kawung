@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['scheme_id', 'description', 'sort_order', 'image_path', 'about_title', 'about_scope', 'about_summary'])]
@@ -48,11 +47,6 @@ class Boundary extends Model
     public function scheme(): BelongsTo
     {
         return $this->belongsTo(Scheme::class);
-    }
-
-    public function aboutCarbonPublication(): HasOne
-    {
-        return $this->hasOne(AboutCarbonPublication::class);
     }
 
     public function processes(): HasMany

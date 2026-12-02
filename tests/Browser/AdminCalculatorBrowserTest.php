@@ -175,3 +175,45 @@ it('updates only the active scheme in temporary totals', function () {
         ->assertSeeIn('#total-sementara-'.$atbm->id, '10')
         ->assertNoJavaScriptErrors();
 });
+
+it('lets admins select a Cangkul option that opens below its process panel', function () {
+    [, , , $activity] = seedWizardTwoSteps();
+    Activity::factory()->boolean()->create([
+        'process_id' => $activity->process_id,
+        'description' => 'Cangkul',
+    ]);
+    loginAsAdmin();
+
+    $page = visit('/admin/login');
+    $page->fill('email', 'admin@example.com')
+        ->fill('password', 'password')
+        ->click('button[type="submit"]:text-is("Masuk")')
+        ->assertPathIs('/admin');
+
+    $row = '[data-boolean-row]:has-text("Cangkul")';
+    $page = visit('/admin/kalkulator');
+    $page->resize(1440, 900)
+        ->click('#start-calculator')
+        ->click($row.' button')
+        ->assertScript(<<<'JS'
+            function () {
+                const row = [...document.querySelectorAll('[data-boolean-row]')]
+                    .find((element) => element.querySelector('label').textContent.trim() === 'Cangkul');
+                return [...row.querySelectorAll('[role="option"]')].every((option) => {
+                    const rect = option.getBoundingClientRect();
+                    return option.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+                });
+            }
+            JS)
+        ->click($row.' [role="option"]:text-is("Ya")')
+        ->assertValue($row.' [data-quantity-input]', '1')
+        ->click($row.' button')
+        ->click($row.' [role="option"]:text-is("Tidak")')
+        ->assertValue($row.' [data-quantity-input]', '0')
+        ->click($row.' button')
+        ->click($row.' [role="option"]:text-is("Ya")')
+        ->click('#wizard-next')
+        ->click('#wizard-back')
+        ->assertSeeIn($row.' button', 'Ya')
+        ->assertNoJavaScriptErrors();
+});

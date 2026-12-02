@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Boundary;
+use App\Models\SustainabilityReport;
 use Illuminate\View\View;
 
 class AboutController extends Controller
@@ -66,7 +67,7 @@ class AboutController extends Controller
     public function __invoke(): View
     {
         $storedBoundaries = Boundary::query()
-            ->with(['aboutCarbonPublication', 'processes'])
+            ->with('processes')
             ->join('schemes', 'schemes.id', '=', 'boundaries.scheme_id')
             ->orderBy('schemes.sort_order')
             ->orderBy('schemes.id')
@@ -75,9 +76,16 @@ class AboutController extends Controller
             ->select('boundaries.*')
             ->get();
 
-        $cards = $storedBoundaries->map(function (Boundary $boundary, int $index): array {
+        $latestReport = SustainabilityReport::query()->with('items.activity.process')->latest('id')->first();
+        $itemsByBoundary = $latestReport?->items->groupBy(fn ($item) => $item->reportBoundaryId()) ?? collect();
+
+        $cards = $storedBoundaries->map(function (Boundary $boundary, int $index) use ($itemsByBoundary): array {
             $defaults = self::BOUNDARIES[$boundary->about_profile] ?? [];
-            $publication = $boundary->aboutCarbonPublication;
+            $items = $itemsByBoundary->get($boundary->id, collect());
+            $emission = (float) $items->sum('emission_result');
+            $filled = $items->filter(fn ($item) => (float) $item->quantity > 0);
+            $hasEmissionData = $emission !== 0.0
+                || ($filled->isNotEmpty() && $filled->every(fn ($item) => $item->emission_quantified === true));
 
             return [
                 'number' => str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
@@ -86,8 +94,8 @@ class AboutController extends Controller
                 'summary' => $boundary->about_summary ?? $defaults['summary'] ?? null,
                 'activities' => $defaults['activities'] ?? $boundary->processes->pluck('description')->all(),
                 'image_url' => $boundary->imageUrl(),
-                'emission' => $publication?->emission,
-                'basis' => $publication?->basis,
+                'emission' => $emission,
+                'has_emission_data' => $hasEmissionData,
             ];
         })->all();
 

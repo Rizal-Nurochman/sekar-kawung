@@ -1,7 +1,5 @@
 @php
     $totalItems = $report->items->count();
-    $selectedAboutBoundary = request()->integer('about_boundary');
-    $initialScheme = $boundaries->firstWhere('id', $selectedAboutBoundary)['scheme_id'] ?? $schemes->first()['id'] ?? null;
     $reportSubheading = $report->scheme?->description;
 
     if ($report->boundary) {
@@ -64,7 +62,7 @@
         @endif
     </x-admin.ui.panel>
 
-    <div x-data="{ activeScheme: {{ $initialScheme ?? 'null' }} }">
+    <div x-data="{ activeScheme: {{ $schemes->first()['id'] ?? 'null' }} }">
     <div
         class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2"
         role="tablist"
@@ -113,8 +111,6 @@
                             <span class="text-[13px] font-semibold text-white">Subtotal ruang lingkup</span>
                             <span class="text-xl font-bold tabular-nums tracking-tight text-white">{{ \App\Support\Number::emissionId($boundary['total'], 10) }} <span class="text-[12px] font-medium text-sage-pale">kg CO2e</span></span>
                         </p>
-
-                        @include('admin.reports._about-publication')
 
                             @if ($boundary['items']->isEmpty())
                                 <x-admin.ui.panel class="mt-4" flush>
