@@ -22,6 +22,7 @@ use App\Http\Controllers\OldHomeController;
 use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\CalculatorController as PublicCalculatorController;
 use App\Http\Controllers\Public\ReportPdfController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -39,6 +40,7 @@ Route::post('/calculator/kustom/ulasan/kembali', [PublicCalculatorController::cl
 Route::get('/calculator/pdf', [ReportPdfController::class, '__invoke'])->name('calculator.pdf');
 Route::view('/methodology', 'landing.methodology')->name('methodology');
 Route::get('/about', AboutController::class)->name('about');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('/health', function () {
     return response()->json([
