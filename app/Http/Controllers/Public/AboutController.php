@@ -4,16 +4,15 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Boundary;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class AboutController extends Controller
 {
     /**
-     * @var array<int, array{number: string, title: string, scope: string, summary: string, activities: array<int, string>}>
+     * Default copy for the original production boundaries.
      */
     private const array BOUNDARIES = [
-        [
+        'gedog' => [
             'number' => '01',
             'title' => 'Kain Gedog Tuban',
             'scope' => 'Dari Biji Kapas hingga Kain',
@@ -26,7 +25,7 @@ class AboutController extends Controller
                 'Pemintalan dan pertenunan tangan',
             ],
         ],
-        [
+        'gedog-batik' => [
             'number' => '02',
             'title' => 'Kain Batik Gedog Tuban',
             'scope' => 'Dari Kain hingga Kain Batik',
@@ -38,7 +37,7 @@ class AboutController extends Controller
                 'Warna batik lainnya: transportasi ke DIY, bahan tanaman, kayu bakar, dan penjemuran',
             ],
         ],
-        [
+        'pisano' => [
             'number' => '03',
             'title' => 'Kain Tenun Pisano (ATBM)',
             'scope' => 'Dari Biji Kapas hingga Kain',
@@ -51,7 +50,7 @@ class AboutController extends Controller
                 'Produksi benang menjadi kain: transportasi sliver, pemintalan pabrik, pertenunan ATBM di Karangasem, Klaten, dan transportasi kembali ke Yogya',
             ],
         ],
-        [
+        'pisano-batik' => [
             'number' => '04',
             'title' => 'Kain Batik Tenun Pisano (ATBM)',
             'scope' => 'Dari Kain hingga Kain Batik',
@@ -67,25 +66,34 @@ class AboutController extends Controller
     public function __invoke(): View
     {
         $storedBoundaries = Boundary::query()
-            ->orderBy('scheme_id')
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->values();
+            ->with(['aboutCarbonPublication', 'processes'])
+            ->join('schemes', 'schemes.id', '=', 'boundaries.scheme_id')
+            ->orderBy('schemes.sort_order')
+            ->orderBy('schemes.id')
+            ->orderBy('boundaries.sort_order')
+            ->orderBy('boundaries.id')
+            ->select('boundaries.*')
+            ->get();
 
-        $imageUrls = $storedBoundaries->map(function (Boundary $boundary): ?string {
-            if (! $boundary->image_path) {
-                return null;
-            }
+        $cards = $storedBoundaries->map(function (Boundary $boundary, int $index): array {
+            $defaults = self::BOUNDARIES[$boundary->about_profile] ?? [];
+            $publication = $boundary->aboutCarbonPublication;
 
-            return Storage::disk('public')->url($boundary->image_path);
+            return [
+                'number' => str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
+                'title' => $boundary->about_title ?? $defaults['title'] ?? $boundary->description,
+                'scope' => $boundary->about_scope ?? $defaults['scope'] ?? null,
+                'summary' => $boundary->about_summary ?? $defaults['summary'] ?? null,
+                'activities' => $defaults['activities'] ?? $boundary->processes->pluck('description')->all(),
+                'image_url' => $boundary->imageUrl(),
+                'emission' => $publication?->emission,
+                'basis' => $publication?->basis,
+            ];
         })->all();
 
-        $cards = array_map(function (array $card, int $index) use ($imageUrls): array {
-            $card['image_url'] = $imageUrls[$index] ?? null;
-
-            return $card;
-        }, self::BOUNDARIES, array_keys(self::BOUNDARIES));
+        if ($cards === []) {
+            $cards = array_values(self::BOUNDARIES);
+        }
 
         return view('landing.about', [
             'boundaries' => $cards,

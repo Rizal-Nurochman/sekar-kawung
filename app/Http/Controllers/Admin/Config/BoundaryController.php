@@ -30,7 +30,7 @@ class BoundaryController extends Controller
 
     public function store(BoundaryRequest $request, UpsertMasterRecord $upsert): RedirectResponse
     {
-        $data = $request->safe()->only(['scheme_id', 'description', 'sort_order']);
+        $data = $request->validated();
 
         $upsert->handle(Boundary::class, $data);
 
@@ -46,7 +46,7 @@ class BoundaryController extends Controller
 
     public function update(BoundaryRequest $request, Boundary $boundary, UpsertMasterRecord $upsert): RedirectResponse
     {
-        $data = $request->safe()->only(['scheme_id', 'description', 'sort_order']);
+        $data = $request->validated();
 
         $upsert->handle(Boundary::class, $data, $boundary);
 

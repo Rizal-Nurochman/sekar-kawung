@@ -141,7 +141,7 @@ class BuildReportPdfData
         // Group items by boundary for filtering
         $boundarySections = $orderedBoundaries->map(function (Boundary $boundary) use ($report): array {
             $rows = $report->items
-                ->filter(fn ($item) => (int) ($item->activity?->process?->boundary_id) === (int) $boundary->getKey())
+                ->filter(fn ($item) => (int) $item->reportBoundaryId() === (int) $boundary->getKey())
                 ->values();
 
             // Skip boundaries with no items — but keep shape for consistency

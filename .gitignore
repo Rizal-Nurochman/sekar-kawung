@@ -11,6 +11,7 @@
 /.nova
 /.phpunit.cache
 /.playwright-mcp/
+/graphify-out/
 /tests/Browser/Screenshots
 /tests/Browser/Traces
 /.vscode

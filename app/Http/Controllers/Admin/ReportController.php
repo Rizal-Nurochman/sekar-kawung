@@ -101,7 +101,7 @@ class ReportController extends Controller
         ]);
 
         $orderedBoundaries = Boundary::query()
-            ->with('scheme')
+            ->with(['scheme', 'aboutCarbonPublication'])
             ->join('schemes', 'schemes.id', '=', 'boundaries.scheme_id')
             ->orderBy('schemes.sort_order')
             ->orderBy('schemes.id')
@@ -112,7 +112,7 @@ class ReportController extends Controller
 
         $boundaries = $orderedBoundaries->map(function (Boundary $boundary) use ($report): array {
             $rows = $report->items
-                ->filter(fn ($item) => (int) ($item->activity?->process?->boundary_id) === (int) $boundary->getKey())
+                ->filter(fn ($item) => (int) $item->reportBoundaryId() === (int) $boundary->getKey())
                 ->values();
 
             $boundaryTotal = (float) $rows->sum(fn ($item) => (float) $item->emission_result);
@@ -140,6 +140,7 @@ class ReportController extends Controller
                 'filled' => $rows->where(fn ($item): bool => (float) $item->quantity > 0)->count(),
                 'stages' => $stages,
                 'items' => $rows,
+                'aboutPublication' => $boundary->aboutCarbonPublication,
             ];
         })->values();
 
@@ -174,7 +175,6 @@ class ReportController extends Controller
      */
     public function destroy(SustainabilityReport $report): RedirectResponse
     {
-        $report->items()->delete();
         $report->delete();
 
         return redirect()->route('admin.reports.index')->with('status', 'Laporan berhasil dihapus.');

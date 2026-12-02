@@ -54,8 +54,8 @@
 
     <section class="bg-white pb-20 pt-8 text-pine-900" aria-labelledby="boundaries-heading">
         <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0">
-            <h2 id="boundaries-heading" class="text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-[40px] sm:leading-[48px]">Empat Ruang Lingkup Produksi</h2>
-            <p class="mt-5 text-lg leading-[30px]">Ruang lingkup produksi menentukan kegiatan mana yang disertakan dalam perhitungan jejak karbon serta di mana penilaian dimulai dan berakhir. Kalkulator mencakup empat jalur produksi, masing-masing dengan rangkaian kegiatannya sendiri.</p>
+            <h2 id="boundaries-heading" class="text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-[40px] sm:leading-[48px]">{{ count($boundaries) === 4 ? 'Empat Ruang Lingkup Produksi' : 'Ruang Lingkup Produksi' }}</h2>
+            <p class="mt-5 text-lg leading-[30px]">Ruang lingkup produksi menentukan kegiatan mana yang disertakan dalam perhitungan jejak karbon serta di mana penilaian dimulai dan berakhir. Setiap ruang lingkup memiliki rangkaian kegiatannya sendiri.</p>
 
             <div class="mt-8 grid gap-6 lg:grid-cols-2">
                 @foreach ($boundaries as $boundary)
@@ -77,16 +77,38 @@
                         @endif
 
                         <div class="flex flex-1 flex-col p-6 sm:p-8">
-                            <p class="text-base font-bold leading-6">{{ $boundary['number'] }}</p>
-                            <h3 class="mt-3 text-2xl font-bold leading-8">{{ $boundary['title'] }}</h3>
-                            <p class="mt-3 text-base leading-6">{{ $boundary['scope'] }}</p>
-                            <p class="mt-5 text-lg leading-[30px]">{{ $boundary['summary'] }}</p>
-                            <h4 class="mt-5 text-base font-bold leading-6">Kegiatan yang Disertakan</h4>
-                            <ul class="mt-3 space-y-2 text-lg leading-[30px]">
-                                @foreach ($boundary['activities'] as $activity)
-                                    <li class="flex gap-3"><span aria-hidden="true">•</span><span>{{ $activity }}</span></li>
-                                @endforeach
-                            </ul>
+                            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                <div class="min-w-0">
+                                    <p class="text-base font-bold leading-6">{{ $boundary['number'] }}</p>
+                                    <h3 class="mt-3 text-2xl font-bold leading-8">{{ $boundary['title'] }}</h3>
+                                    @if ($boundary['scope'])
+                                        <p class="mt-2 text-base leading-6">{{ $boundary['scope'] }}</p>
+                                    @endif
+                                </div>
+                                <dl class="min-w-0 rounded-xl border border-pine-900/20 px-4 py-3 sm:w-44 sm:shrink-0 lg:w-40 xl:w-44">
+                                    <dt class="text-sm font-medium">Estimasi jejak karbon</dt>
+                                    @if (isset($boundary['emission']))
+                                        @php($amount = \App\Support\Number::emissionId($boundary['emission'], 10))
+                                        <dd class="mt-1 wrap-anywhere text-xl font-bold leading-snug tabular-nums">
+                                            {{ $amount }} <span class="whitespace-nowrap text-sm font-semibold">kg CO₂e</span>
+                                        </dd>
+                                        <dd class="mt-1 wrap-anywhere text-sm">Untuk {{ $boundary['basis'] }}</dd>
+                                    @else
+                                        <dd class="mt-1 text-sm font-semibold">Data belum tersedia</dd>
+                                    @endif
+                                </dl>
+                            </div>
+                            @if ($boundary['summary'])
+                                <p class="mt-5 text-lg leading-[30px]">{{ $boundary['summary'] }}</p>
+                            @endif
+                            @if ($boundary['activities'] !== [])
+                                <h4 class="mt-5 text-base font-bold leading-6">Kegiatan yang Disertakan</h4>
+                                <ul class="mt-3 list-disc space-y-2 pl-6 text-lg leading-[30px]">
+                                    @foreach ($boundary['activities'] as $activity)
+                                        <li>{{ $activity }}</li>
+                                    @endforeach
+                                </ul>
+                            @endif
                         </div>
                     </article>
                 @endforeach
