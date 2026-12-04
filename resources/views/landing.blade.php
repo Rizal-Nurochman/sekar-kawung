@@ -139,4 +139,27 @@
             </div>
         </div>
     </section>
+
+    <section aria-labelledby="credits-title" class="bg-white px-4 py-12 text-center text-pine-900 sm:px-6 sm:py-16">
+        <h2 id="credits-title" class="text-2xl font-bold sm:text-3xl">Credits:</h2>
+
+        <ul class="mx-auto mt-4 grid max-w-lg grid-cols-[2.3fr_1fr_1.65fr_1fr] items-center gap-3 sm:gap-6">
+            <li class="min-w-0">
+                <img src="{{ asset('images/landing/credits/bestari-saintek.png') }}" alt="Bestari Saintek" width="199" height="72" class="h-auto max-h-12 w-full object-contain sm:max-h-16" decoding="async" loading="lazy">
+            </li>
+            <li class="min-w-0">
+                <img src="{{ asset('images/landing/credits/universitas-kristen-maranatha.png') }}" alt="Universitas Kristen Maranatha" width="86" height="86" class="h-auto max-h-12 w-full object-contain sm:max-h-16" decoding="async" loading="lazy">
+            </li>
+            <li class="min-w-0">
+                <img src="{{ asset('images/landing/credits/sith-itb.png') }}" alt="SITH ITB" width="142" height="86" class="h-auto max-h-12 w-full object-contain sm:max-h-16" decoding="async" loading="lazy">
+            </li>
+            <li class="min-w-0">
+                <img src="{{ asset('images/landing/credits/universitas-airlangga.png') }}" alt="Universitas Airlangga" width="86" height="86" class="h-auto max-h-12 w-full object-contain sm:max-h-16" decoding="async" loading="lazy">
+            </li>
+        </ul>
+
+        <p class="mx-auto mt-4 max-w-[68ch] text-sm leading-6 text-ink-soft">
+            Sistem perhitungan karbon ini dikembangkan melalui pendanaan Hibah Bestari Saintek – Kemendiktisaintek Tahun 2026, hasil kerja sama antara Universitas Kristen Maranatha, SITH ITB, dan Universitas Airlangga.
+        </p>
+    </section>
 </x-landing.layouts.app>

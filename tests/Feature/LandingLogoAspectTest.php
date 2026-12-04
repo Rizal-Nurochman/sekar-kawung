@@ -35,10 +35,10 @@ it('preserves header and footer logo aspect ratio on mobile and keeps required a
     expect($html)->toContain('max-w-full');
 });
 
-it('shows the partner logos and agreed attribution before the public footer', function () {
+it('shows partner credits before the footer only on the landing page', function () {
     $this->seed();
 
-    $this->get('/about')->assertOk()->assertSeeInOrder([
+    $this->get('/')->assertOk()->assertSeeInOrder([
         'Credits:',
         'alt="Bestari Saintek"',
         'alt="Universitas Kristen Maranatha"',
@@ -50,4 +50,8 @@ it('shows the partner logos and agreed attribution before the public footer', fu
         'footer-logo.png',
         'Hak Cipta Dilindungi Undang-Undang.',
     ], false);
+
+    foreach (['/about', '/methodology', '/calculator'] as $page) {
+        $this->get($page)->assertOk()->assertDontSee('id="credits-title"', false);
+    }
 });
