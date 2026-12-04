@@ -1,7 +1,99 @@
 @props([
-    'title' => 'Sekar Kawung - Material Berkelanjutan',
-    'description' => 'Merawat biodiversitas melalui budaya untuk mencapai ekonomi lestari.',
+    'title' => 'Kalkulator Jejak Karbon Produk Tekstil | Sekar Kawung',
+    'description' => 'Hitung estimasi jejak karbon produk tekstil tenun Gedog Tuban dan ATBM Pisano berdasarkan data aktivitas, faktor emisi, dan ruang lingkup produksi.',
+    'image' => null,
+    'imageAlt' => 'Kalkulator jejak karbon produk tekstil Sekar Kawung',
+    'type' => 'website',
+    'noindex' => false,
+    'breadcrumbs' => [],
+    'structuredData' => [],
 ])
+
+@php
+    $pageUrl = url()->current();
+    $siteUrl = url('/');
+    $ogImage = $image ?: asset('images/landing/emissions-factory.png');
+    $robots = $noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+    $logoUrl = asset('images/landing/nav-logo.png');
+    $organizationId = $siteUrl.'/#organization';
+    $websiteId = $siteUrl.'/#website';
+
+    $jsonLd = [
+        [
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            '@id' => $organizationId,
+            'name' => 'Sekar Kawung',
+            'url' => $siteUrl,
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => $logoUrl,
+                'width' => 500,
+                'height' => 222,
+            ],
+            'email' => 'sekarkawung@gmail.com',
+            'address' => [
+                '@type' => 'PostalAddress',
+                'addressLocality' => 'Desa Kerek, Tuban',
+                'addressRegion' => 'Jawa Timur',
+                'addressCountry' => 'ID',
+            ],
+            'sameAs' => [
+                'https://www.instagram.com/sekarkawung_id/',
+            ],
+        ],
+        [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            '@id' => $websiteId,
+            'url' => $siteUrl,
+            'name' => 'Sekar Kawung',
+            'inLanguage' => 'id-ID',
+            'publisher' => ['@id' => $organizationId],
+        ],
+        [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebPage',
+            '@id' => $pageUrl.'/#webpage',
+            'url' => $pageUrl,
+            'name' => $title,
+            'description' => $description,
+            'inLanguage' => 'id-ID',
+            'isPartOf' => ['@id' => $websiteId],
+            'about' => ['@id' => $organizationId],
+        ],
+    ];
+
+    if (! empty($breadcrumbs)) {
+        $items = [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Beranda',
+                'item' => $siteUrl,
+            ],
+        ];
+
+        foreach ($breadcrumbs as $index => $crumb) {
+            $items[] = [
+                '@type' => 'ListItem',
+                'position' => $index + 2,
+                'name' => $crumb['name'] ?? '',
+                'item' => $crumb['url'] ?? $pageUrl,
+            ];
+        }
+
+        $jsonLd[] = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => $items,
+        ];
+    }
+
+    foreach ($structuredData as $data) {
+        $jsonLd[] = $data;
+    }
+@endphp
 
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
@@ -12,18 +104,29 @@
 
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <meta name="robots" content="{{ $robots }}">
+    <meta name="theme-color" content="#003524">
+    <link rel="canonical" href="{{ $pageUrl }}">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ route('sitemap') }}">
 
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{{ $type }}">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="Sekar Kawung">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $description }}">
-    <meta property="og:image" content="{{ asset('images/landing/emissions-factory.png') }}">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:alt" content="{{ $imageAlt }}">
+    <meta property="og:url" content="{{ $pageUrl }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $title }}">
     <meta name="twitter:description" content="{{ $description }}">
-    <meta name="twitter:image" content="{{ asset('images/landing/emissions-factory.png') }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+    <meta name="twitter:image:alt" content="{{ $imageAlt }}">
     <meta name="google-site-verification" content="1mkecxWLieAmtoz67w2J5Kteg6piTZb8tMPzLQTS3HE" />
+
+    <script type="application/ld+json">
+        @json($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
+    </script>
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">

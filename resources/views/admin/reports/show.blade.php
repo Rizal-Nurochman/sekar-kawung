@@ -109,7 +109,7 @@
                         </h3>
                         <p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-panel bg-pine-900 px-4 py-3">
                             <span class="text-[13px] font-semibold text-white">Subtotal ruang lingkup</span>
-                            <span class="text-xl font-bold tabular-nums tracking-tight text-white">{{ \App\Support\Number::emissionId($boundary['total']) }} <span class="text-[12px] font-medium text-sage-pale">kg CO2e</span></span>
+                            <span class="text-xl font-bold tabular-nums tracking-tight text-white">{{ \App\Support\Number::emissionId($boundary['total'], 10) }} <span class="text-[12px] font-medium text-sage-pale">kg CO2e</span></span>
                         </p>
 
                             @if ($boundary['items']->isEmpty())

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['scheme_id', 'description', 'sort_order', 'image_path'])]
+#[Fillable(['scheme_id', 'description', 'sort_order', 'image_path', 'about_title', 'about_scope', 'about_summary'])]
 class Boundary extends Model
 {
     use HasFactory;

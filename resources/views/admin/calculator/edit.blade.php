@@ -107,8 +107,8 @@
                         </x-admin.ui.panel>
                     @else
                         @foreach ($boundary->processes as $process)
-                            <section aria-labelledby="process-{{ $process->id }}" class="overflow-hidden rounded-2xl border border-line bg-white">
-                                <div class="border-b border-line px-4 py-3 sm:px-5">
+                            <section aria-labelledby="process-{{ $process->id }}" class="rounded-2xl border border-line bg-white">
+                                <div class="rounded-t-2xl border-b border-line px-4 py-3 sm:px-5">
                                     <h3 id="process-{{ $process->id }}" class="text-[15px] font-semibold leading-6 text-pine-900">{{ $process->description }}</h3>
                                     <p class="mt-0.5 text-xs tabular-nums text-ink-muted">{{ $process->activities->count() }} aktivitas</p>
                                 </div>

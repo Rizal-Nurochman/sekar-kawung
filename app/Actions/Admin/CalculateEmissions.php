@@ -11,7 +11,7 @@ class CalculateEmissions
      * Calculate per-item emissions and the total.
      *
      * @param  array{items?: array<int, array{activity_id: int|string, option_id?: int|string|null, quantity?: float|int|string|null}>}  $validated
-     * @return array{items: array<int, array{activity_id: int, option_id: ?int, quantity: float, emission_result: float}>, total: float}
+     * @return array{items: array<int, array{activity_id: int, option_id: ?int, quantity: float, emission_result: float, boundary_id: ?int, emission_quantified: bool}>, total: float}
      */
     public function handle(array $validated): array
     {
@@ -36,7 +36,8 @@ class CalculateEmissions
             ->values();
 
         $activities = Activity::query()
-            ->with('emissionFactor')
+            ->with(['emissionFactor', 'process'])
+            ->withExists('options')
             ->whereIn('id', $activityIds)
             ->get()
             ->keyBy('id');
@@ -65,13 +66,11 @@ class CalculateEmissions
 
             $activity = $activities->get($activityId);
 
-            if ($optionId !== null) {
-                $factor = (float) ($options->get($optionId)?->emissionFactor?->ef_value ?? 0);
-            } else {
-                $factor = (float) ($activity?->emissionFactor?->ef_value ?? 0);
-            }
-
-            $emission = $quantity * $factor;
+            $factor = $optionId !== null
+                ? $options->get($optionId)?->emissionFactor
+                : $activity?->emissionFactor;
+            $isManual = $optionId === null && $activity?->input_type === 'boolean' && ! $activity->options_exists;
+            $emission = $quantity * (float) ($factor?->ef_value ?? 0);
             $total += $emission;
 
             $items[] = [
@@ -79,6 +78,8 @@ class CalculateEmissions
                 'option_id' => $optionId,
                 'quantity' => $quantity,
                 'emission_result' => $emission,
+                'boundary_id' => $activity?->process?->boundary_id,
+                'emission_quantified' => $factor !== null || $isManual,
             ];
         }
 

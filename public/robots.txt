@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /old
+Disallow: /health
+
+Sitemap: https://gekiori.or.id/sitemap.xml
