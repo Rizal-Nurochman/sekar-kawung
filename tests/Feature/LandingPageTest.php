@@ -20,12 +20,17 @@ it('renders the new landing view with schemes and boundary cards', function () {
 it('shows the hero copy, navigation, and calculator call to action', function () {
     $this->seed();
 
-    $this->get('/')->assertOk()
+    $response = $this->get('/')->assertOk()
         ->assertSee('Kalkulator Jejak Karbon Produk Tekstil')
         ->assertSee('Menghitung emisi gas rumah kaca dan jejak karbon produk tekstil tradisional Indonesia untuk mendukung produksi yang lebih berkelanjutan.')
-        ->assertSee('Mulai Kalkulator Karbon')
         ->assertSee('Mulai Kenali Jejak Karbon Anda.')
         ->assertSee('Mulai Menghitung');
+
+    preg_match('~<section[^>]+aria-labelledby="landing-hero-heading"[^>]*>(.*?)</section>~s', $response->getContent(), $hero);
+
+    expect($hero[1] ?? '')->toContain('Gekiori oleh Sekar Kawung', 'Kalkulator Jejak Karbon Produk Tekstil')
+        ->toContain('href="'.route('calculator').'"', '>Mulai Kalkulator</a>')
+        ->toContain('href="'.route('methodology').'"', '>Lihat Metodologi</a>');
 });
 
 it('does not leak old design components into the landing', function () {

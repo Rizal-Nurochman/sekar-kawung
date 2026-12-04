@@ -1,59 +1,42 @@
 <x-landing.layouts.app>
     {{-- Hero Section --}}
-    <div class="relative isolate -mt-[84px] overflow-hidden bg-mist-100 pt-[84px] sm:-mt-[92px] sm:pt-[92px]">
-        <img src="{{ asset('images/landing/hero-background.png') }}" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-8">
+    <section aria-labelledby="landing-hero-heading" class="relative isolate -mt-[58px] flex flex-col items-center justify-center overflow-hidden bg-mist-100 px-4 pb-14 pt-[58px] text-center sm:-mt-[66px] sm:px-6 sm:pb-20 sm:pt-[66px] lg:min-h-[800px] lg:pb-[66px]">
+        <img
+            src="{{ asset('images/landing/hero-background.png') }}"
+            alt=""
+            width="800"
+            height="536"
+            class="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-top"
+        >
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-mist-100/90"></div>
 
-        <section class="relative mx-auto grid w-full max-w-[1152px] items-center gap-6 px-4 py-12 pb-20 sm:px-6 sm:py-16 lg:min-h-[640px] lg:grid-cols-[340px_minmax(0,1fr)] lg:items-center lg:gap-6 lg:py-16 xl:grid-cols-[380px_minmax(0,1fr)] xl:gap-8 xl:px-0">
+        <div class="mx-auto w-full max-w-[1059px] pt-10 sm:pt-16 lg:pt-0">
+            <img
+                src="{{ asset('images/landing/hero-gekiori-lockup.png') }}"
+                alt="Gekiori oleh Sekar Kawung"
+                width="1059"
+                height="220"
+                class="mx-auto block h-auto w-full"
+                decoding="async"
+                fetchpriority="high"
+            >
 
-            <div class="relative order-2 min-w-0 lg:order-2">
-                <h1 class="font-sans text-[28px] font-bold tracking-normal text-[#3c3c3c] sm:text-[34px] lg:text-[28px] xl:text-[40px]">
+            <div class="mx-auto mt-4 max-w-[867px] lg:mt-2">
+                <h1 id="landing-hero-heading" class="text-balance text-2xl font-semibold leading-tight tracking-wide text-black sm:text-3xl lg:text-4xl lg:leading-[64px] lg:tracking-[0.1em]">
                     Kalkulator Jejak Karbon Produk Tekstil
                 </h1>
 
-                <p class="mt-4 max-w-[60ch] text-pretty text-[18px] font-normal leading-7 tracking-normal text-ink-soft sm:max-w-[64ch] sm:text-[18px] sm:leading-8 lg:max-w-[65ch]">
+                <p class="mt-2 text-pretty text-base leading-7 text-black sm:text-lg lg:text-xl lg:leading-8 lg:font-light lg:tracking-[0.1em]">
                     Menghitung emisi gas rumah kaca dan jejak karbon produk tekstil tradisional Indonesia untuk mendukung produksi yang lebih berkelanjutan.
                 </p>
 
-                <div class="mt-8 flex flex-wrap items-center gap-3">
-                    <a
-                        href="{{ route('calculator') }}"
-                        class="inline-flex h-12 items-center justify-center rounded-full bg-pine-900 px-7 text-[15px] font-semibold leading-none tracking-normal text-white transition-colors hover:bg-pine-950"
-                    >
-                        Mulai Kalkulator Karbon
-                    </a>
-                    <a
-                        href="{{ route('methodology') }}"
-                        class="inline-flex h-12 items-center justify-center rounded-full border border-line-strong bg-white px-7 text-[15px] font-semibold leading-none tracking-normal text-pine-900 transition-colors hover:border-pine-900/20 hover:bg-mist-100"
-                    >
-                        Lihat Metodologi
-                    </a>
+                <div class="mt-6 flex flex-wrap justify-center gap-3 sm:gap-6">
+                    <a href="{{ route('calculator') }}" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-pine-900 px-6 py-3 text-base font-semibold leading-none text-white transition-colors hover:bg-pine-950 lg:text-xl">Mulai Kalkulator</a>
+                    <a href="{{ route('methodology') }}" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-6 py-3 text-base font-semibold leading-none text-pine-900 transition-colors hover:bg-mist-100 lg:text-xl">Lihat Metodologi</a>
                 </div>
             </div>
-
-            <div class="relative order-1 flex w-full flex-col items-center justify-center gap-5 lg:order-1">
-                <img
-                    src="{{ asset('images/landing/hero-mark-tight.webp') }}"
-                    alt=""
-                    aria-hidden="true"
-                    width="640"
-                    height="671"
-                    class="h-auto w-52 object-contain object-center sm:w-64 lg:w-[280px] xl:w-[320px]"
-                    fetchpriority="high"
-                >
-                <picture class="flex w-full justify-center">
-                    <source srcset="{{ asset('images/landing/hero-wordmark-tight.webp') }}" type="image/webp">
-                    <img
-                        src="{{ asset('images/landing/hero-wordmark-tight.png') }}"
-                        alt="Sekar Kawung"
-                        width="1020"
-                        height="148"
-                        class="mx-auto h-auto w-[260px] object-contain object-center sm:w-[300px] lg:w-[280px] xl:w-[320px]"
-                        fetchpriority="high"
-                    >
-                </picture>
-            </div>
-        </section>
-    </div>
+        </div>
+    </section>
 
     {{-- About / Emissions --}}
     <section class="bg-pine-900 py-16 sm:py-24" aria-labelledby="emissions-heading">
