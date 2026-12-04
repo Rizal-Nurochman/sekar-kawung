@@ -1,0 +1,45 @@
+name: Improvement
+description: Suggest an improvement to existing behavior, UI, or performance.
+title: "[Improvement]: "
+labels: ["improvement"]
+body:
+  - type: input
+    id: area
+    attributes:
+      label: Area to improve
+      placeholder: Calculator result page
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behavior
+      placeholder: Currently the ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested change
+      placeholder: It would be better if ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Expected impact
+      description: Who benefits, and how?
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of Done
+      options:
+        - label: Improvement verified
+        - label: Tests added or updated
+        - label: No regressions

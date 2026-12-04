@@ -1,0 +1,51 @@
+name: Feature Request
+description: Suggest a new feature or capability.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: user-story
+    attributes:
+      label: User story
+      description: Who wants this, what they want, and why.
+      placeholder: As an admin, I want to duplicate a report so that I don't re-enter emission factors.
+    validations:
+      required: true
+
+  - type: textarea
+    id: user-scenario
+    attributes:
+      label: User scenario
+      description: The flow this feature enables, step by step.
+      placeholder: |
+        1. Admin opens a report.
+        2. Clicks "Duplicate".
+        3. A new inactive draft is created with the same factors.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      placeholder: Add a "Duplicate" button on the report detail page.
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of Done
+      options:
+        - label: User story fulfilled
+        - label: User scenario works end to end
+        - label: Tests added or updated
+        - label: Checked on mobile and desktop
+        - label: Docs updated if behavior changed
