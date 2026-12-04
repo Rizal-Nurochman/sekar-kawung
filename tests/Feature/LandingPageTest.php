@@ -114,3 +114,13 @@ it('serves the remaining separate routes', function () {
     $this->get('/calculator')->assertOk()->assertSee('Kalkulator Publik');
     $this->get('/about')->assertOk()->assertSee('Tentang');
 });
+
+it('links to the Sekar Kawung website after the calculator in both navigation menus', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    foreach (['Navigasi utama', 'Navigasi seluler'] as $label) {
+        preg_match('~<nav\b[^>]*aria-label="'.$label.'"[^>]*>(.*?)</nav>~s', $html, $navigation);
+
+        expect($navigation[1] ?? '')->toMatch('~>Kalkulator Publik</a>\s*<a href="https://sekarkawung\.com"[^>]*>Sekar Kawung</a>~');
+    }
+});
