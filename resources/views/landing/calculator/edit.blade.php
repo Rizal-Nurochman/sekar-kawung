@@ -195,13 +195,13 @@
                             @endforeach
                         @endif
 
-                        <nav class="flex items-center justify-between gap-3 pt-1" aria-label="Navigasi proses">
+                        <nav class="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between" aria-label="Navigasi proses">
                             @if ($currentIndex > 0)
-                                <button id="wizard-back" type="submit" name="direction" value="back" class="btn btn-secondary">Kembali</button>
+                                <button id="wizard-back" type="submit" name="direction" value="back" class="btn btn-secondary w-full sm:w-auto">Kembali</button>
                             @else
-                                <span></span>
+                                <span class="hidden sm:block"></span>
                             @endif
-                            <button id="wizard-next" type="submit" name="direction" value="next" class="btn btn-primary">
+                            <button id="wizard-next" type="submit" name="direction" value="next" class="btn btn-primary w-full sm:w-auto">
                                 @if ($position >= $totalSteps)
                                     Lihat ulasan
                                 @else
@@ -308,24 +308,26 @@
                                 <div class="rounded-panel border border-line bg-white px-5 py-4">
                                     <h3 class="text-sm font-semibold text-pine-900">Rincian per tahap</h3>
                                     <p class="mt-0.5 text-[13px] leading-5 text-ink-muted">Kontribusi emisi tiap proses pada proses ini.</p>
-                                    <table class="data-table mt-3">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">Tahap</th>
-                                                <th scope="col" class="text-right">Item</th>
-                                                <th scope="col" class="text-right">Emisi (kg CO2e)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($boundary['stages'] as $stage)
+                                    <div class="mt-3 overflow-x-auto">
+                                        <table class="data-table mt-3">
+                                            <thead>
                                                 <tr>
-                                                    <td class="font-medium text-pine-900">{{ $stage['name'] }}</td>
-                                                    <td class="cell-num font-normal text-ink-muted">{{ $stage['count'] }}</td>
-                                                    <td class="cell-num">{{ \App\Support\Number::emissionId($stage['total']) }}</td>
+                                                    <th scope="col">Tahap</th>
+                                                    <th scope="col" class="text-right">Item</th>
+                                                    <th scope="col" class="text-right">Emisi (kg CO2e)</th>
                                                 </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($boundary['stages'] as $stage)
+                                                    <tr>
+                                                        <td class="font-medium text-pine-900">{{ $stage['name'] }}</td>
+                                                        <td class="cell-num font-normal text-ink-muted">{{ $stage['count'] }}</td>
+                                                        <td class="cell-num">{{ \App\Support\Number::emissionId($stage['total']) }}</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
 
                                 <div class="mt-4 rounded-panel border border-line bg-white px-5 py-4">
@@ -403,14 +405,14 @@
                         </div>
                     @endif
 
-                    <nav class="flex items-center justify-between gap-3 pt-1" aria-label="Tindakan ulasan">
-                        <form method="POST" action="{{ route('calculator.backFromReview') }}">
+                    <nav class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between sm:flex-wrap" aria-label="Tindakan ulasan">
+                        <form method="POST" action="{{ route('calculator.backFromReview') }}" class="w-full sm:w-auto">
                             @csrf
-                            <button id="wizard-back-review" type="submit" class="btn btn-secondary">
+                            <button id="wizard-back-review" type="submit" class="btn btn-secondary w-full sm:w-auto">
                                 Kembali ke {{ $lastBoundary?->description ? 'Ruang Lingkup '.$totalSteps : 'ruang lingkup' }}
                             </button>
                         </form>
-                        <div class="flex items-center gap-3">
+                        <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
                             <form
                                 x-data="{}"
                                 method="POST"
@@ -422,13 +424,14 @@
                                     icon: 'rotate',
                                     tone: 'default',
                                 })"
+                                class="w-full sm:w-auto"
                             >
                                 @csrf
-                                <button id="wizard-reset" type="submit" class="btn btn-secondary">
+                                <button id="wizard-reset" type="submit" class="btn btn-secondary w-full sm:w-auto">
                                     Ulangi
                                 </button>
                             </form>
-                            <a id="calculator-pdf" href="{{ route('calculator.pdf') }}" class="btn btn-primary">
+                            <a id="calculator-pdf" href="{{ route('calculator.pdf') }}" class="btn btn-primary w-full text-center sm:w-auto">
                                 Unduh PDF
                             </a>
                         </div>

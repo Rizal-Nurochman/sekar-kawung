@@ -250,16 +250,16 @@
                         @endforeach
                     @endif
 
-                    <nav class="flex items-center justify-between gap-3 pt-1" aria-label="Navigasi proses">
+                    <nav class="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between" aria-label="Navigasi proses">
                         @if ($currentIndex > 0)
-                            <x-admin.ui.button id="wizard-back" type="submit" name="direction" value="back" size="md">
+                            <x-admin.ui.button id="wizard-back" type="submit" name="direction" value="back" size="md" class="w-full sm:w-auto">
                                 <x-lucide-arrow-left />
                                 Kembali
                             </x-admin.ui.button>
                         @else
-                            <span></span>
+                            <span class="hidden sm:block"></span>
                         @endif
-                        <x-admin.ui.button id="wizard-next" type="submit" name="direction" value="next" variant="primary" size="md">
+                        <x-admin.ui.button id="wizard-next" type="submit" name="direction" value="next" variant="primary" size="md" class="w-full sm:w-auto">
                             @if ($position >= $totalSteps)
                                 Lihat ulasan
                             @else
@@ -366,24 +366,26 @@
                             </x-admin.ui.panel>
                         @else
                             <x-admin.ui.panel class="mt-4" title="Rincian per tahap" :description="'Kontribusi emisi tiap proses pada '.$boundary['description'].'.'" flush>
-                                <table class="data-table">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Tahap</th>
-                                            <th scope="col" class="text-right">Item</th>
-                                            <th scope="col" class="text-right">Emisi (kg CO2e)</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($boundary['stages'] as $stage)
+                                <div class="overflow-x-auto">
+                                    <table class="data-table">
+                                        <thead>
                                             <tr>
-                                                <td class="font-medium text-pine-900">{{ $stage['name'] }}</td>
-                                                <td class="cell-num font-normal text-ink-muted">{{ $stage['count'] }}</td>
-                                                <td class="cell-num">{{ \App\Support\Number::emissionId($stage['total']) }}</td>
+                                                <th scope="col">Tahap</th>
+                                                <th scope="col" class="text-right">Item</th>
+                                                <th scope="col" class="text-right">Emisi (kg CO2e)</th>
                                             </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($boundary['stages'] as $stage)
+                                                <tr>
+                                                    <td class="font-medium text-pine-900">{{ $stage['name'] }}</td>
+                                                    <td class="cell-num font-normal text-ink-muted">{{ $stage['count'] }}</td>
+                                                    <td class="cell-num">{{ \App\Support\Number::emissionId($stage['total']) }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
                             </x-admin.ui.panel>
 
                             <x-admin.ui.panel class="mt-4" title="Rincian aktivitas" :description="$boundary['count'].' baris perhitungan.'" flush>
@@ -457,17 +459,17 @@
                     </x-admin.ui.panel>
                 @endif
 
-                <nav class="flex items-center justify-between gap-3 pt-1" aria-label="Tindakan ulasan">
-                    <form method="POST" action="{{ route('admin.calculator.backFromReview') }}">
+                <nav class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between sm:flex-wrap" aria-label="Tindakan ulasan">
+                    <form method="POST" action="{{ route('admin.calculator.backFromReview') }}" class="w-full sm:w-auto">
                         @csrf
-                        <x-admin.ui.button id="wizard-back-review" type="submit" size="md">
+                        <x-admin.ui.button id="wizard-back-review" type="submit" size="md" class="w-full sm:w-auto">
                             <x-lucide-arrow-left />
                             Kembali ke {{ $lastBoundary?->description ? 'Ruang Lingkup '.$totalSteps : 'ruang lingkup' }}
                         </x-admin.ui.button>
                     </form>
-                    <form method="POST" action="{{ route('admin.calculator.store') }}">
+                    <form method="POST" action="{{ route('admin.calculator.store') }}" class="w-full sm:w-auto">
                         @csrf
-                        <x-admin.ui.button id="wizard-save" type="submit" variant="primary" size="md">
+                        <x-admin.ui.button id="wizard-save" type="submit" variant="primary" size="md" class="w-full sm:w-auto">
                             <x-lucide-send />
                             Simpan &amp; aktifkan
                         </x-admin.ui.button>

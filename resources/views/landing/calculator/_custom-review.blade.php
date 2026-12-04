@@ -107,12 +107,12 @@
                 </div>
             @endif
 
-            <nav class="flex items-center justify-between gap-3 pt-1" aria-label="Tindakan ulasan custom">
-                <form method="POST" action="{{ route('calculator.custom.backFromReview') }}">
+            <nav class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between sm:flex-wrap" aria-label="Tindakan ulasan custom">
+                <form method="POST" action="{{ route('calculator.custom.backFromReview') }}" class="w-full sm:w-auto">
                     @csrf
-                    <button id="wizard-back-custom-review" type="submit" class="btn btn-secondary">Kembali ke aktivitas</button>
+                    <button id="wizard-back-custom-review" type="submit" class="btn btn-secondary w-full sm:w-auto">Kembali ke aktivitas</button>
                 </form>
-                <div class="flex items-center gap-3">
+                <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
                     <form
                         x-data="{}"
                         method="POST"
@@ -124,11 +124,12 @@
                             icon: 'rotate',
                             tone: 'default',
                         })"
+                        class="w-full sm:w-auto"
                     >
                         @csrf
-                        <button id="wizard-reset-custom" type="submit" class="btn btn-secondary">Ulangi</button>
+                        <button id="wizard-reset-custom" type="submit" class="btn btn-secondary w-full sm:w-auto">Ulangi</button>
                     </form>
-                    <a id="calculator-pdf" href="{{ route('calculator.pdf') }}" class="btn btn-primary">Unduh PDF</a>
+                    <a id="calculator-pdf" href="{{ route('calculator.pdf') }}" class="btn btn-primary w-full text-center sm:w-auto">Unduh PDF</a>
                 </div>
             </nav>
         </div>
