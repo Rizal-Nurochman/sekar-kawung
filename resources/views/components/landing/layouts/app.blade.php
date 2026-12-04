@@ -209,7 +209,7 @@
                         </li>
                         <li class="flex items-center gap-3">
                             <x-fas-phone class="h-5 w-5 shrink-0" />
-                            <span></span>
+                            <span>+62 859-5634-1505</span>
                         </li>
                         <li class="flex gap-3">
                             <x-fas-location-dot class="h-5 w-5 shrink-0" />
