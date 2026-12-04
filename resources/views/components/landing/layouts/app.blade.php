@@ -146,9 +146,8 @@
     <div class="sticky top-3 z-40 bg-transparent px-4 sm:top-4 sm:px-6">
         <header x-data="navigation" class="relative mx-auto w-full max-w-[1200px]">
             <nav class="flex items-center justify-between rounded-full border border-white/65 bg-white/70 px-4 py-2 shadow-[0_10px_28px_0_rgba(0,53,36,0.16)] backdrop-blur-[14px] sm:px-6" aria-label="Navigasi utama">
-                <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-1" aria-label="Gekiori dan Sekar Kawung — Beranda">
-                    <img src="{{ asset('images/landing/gekiori-mark.png') }}" alt="" width="512" height="512" class="block size-9 shrink-0 object-contain sm:size-11" decoding="async">
-                    <img src="{{ asset('images/landing/nav-logo.png') }}" alt="" width="500" height="222" class="block aspect-[500/222] h-10 w-auto max-w-full shrink-0 object-contain sm:h-12" decoding="async" fetchpriority="high">
+                <a href="{{ route('home') }}" class="flex h-10 shrink-0 items-center sm:h-12" aria-label="Gekiori oleh Sekar Kawung — Beranda">
+                    <img src="{{ asset('images/landing/navbar-gekiori-lockup.png') }}" alt="" width="1059" height="220" class="block aspect-[1059/220] h-7 w-auto max-w-full object-contain sm:h-8" decoding="async" fetchpriority="high">
                 </a>
 
                 <div class="hidden items-center gap-3 whitespace-nowrap text-base leading-6 text-pine-900 md:flex lg:gap-10">
