@@ -1,70 +1,21 @@
-<x-superadmin.layouts.app title="Opsi - Konfigurasi" heading="Opsi" subheading="Pilihan jawaban untuk aktivitas.">
-    <x-slot:breadcrumbs>
-        <x-admin.ui.breadcrumbs :items="[
-            ['label' => 'Dashboard', 'url' => route('superadmin.dashboard')],
-            ['label' => 'Opsi'],
-        ]" />
-    </x-slot:breadcrumbs>
-
-    <x-admin.ui.data-shell
-        title="Opsi"
-        :count="$options->total()"
-        count-label="opsi"
-        create-label="Tambah opsi"
-        :create-route="route('superadmin.options.create')"
-    >
-        @if ($options->isEmpty())
-            <x-admin.ui.empty-state
-                title="Belum ada opsi"
-                description="Opsi dipakai aktivitas yang jawabannya bervariasi, misalnya moda transportasi atau jenis bahan bakar."
-            >
-                <x-slot:icon>
-                    <x-lucide-circle-dot />
-                </x-slot:icon>
-                <x-slot:action>
-                    <x-admin.ui.button :href="route('superadmin.options.create')" variant="primary" size="sm">Tambah opsi</x-admin.ui.button>
-                </x-slot:action>
-            </x-admin.ui.empty-state>
+<x-superadmin.layouts.app title="Opsi" heading="Opsi">
+    <x-slot:breadcrumbs><x-admin.ui.breadcrumbs :items="[['label'=>'Dashboard','url'=>route('superadmin.dashboard')],['label'=>'Opsi']]" /></x-slot:breadcrumbs>
+    <x-slot:actions><x-admin.ui.button :href="route('superadmin.options.create')" variant="primary" size="sm"><x-lucide-plus class="size-3.5" /> Tambah</x-admin.ui.button></x-slot:actions>
+    <div class="space-y-3">
+        <div class="flex items-center gap-2.5">
+            <span class="text-[12px] text-ink-muted"><span class="font-semibold tabular-nums text-pine-900">{{ $options->total() }}</span> opsi</span>
+            <x-superadmin.ui.search placeholder="Cari opsi" />
+        </div>
+        @if($options->isEmpty())
+            <x-superadmin.ui.panel><x-superadmin.ui.empty title="Belum ada opsi"><x-slot:icon><x-lucide-circle-dot /></x-slot:icon><x-slot:action><x-admin.ui.button :href="route('superadmin.options.create')" variant="primary" size="sm">Tambah opsi</x-admin.ui.button></x-slot:action></x-superadmin.ui.empty></x-superadmin.ui.panel>
         @else
-            <div class="overflow-x-auto">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Deskripsi</th>
-                            <th scope="col">Satuan</th>
-                            <th scope="col">Faktor emisi</th>
-                            <th scope="col" class="w-24"><span class="sr-only">Aksi</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($options as $option)
-                            <tr>
-                                <td class="font-medium text-pine-900">{{ $option->description }}</td>
-                                <td class="text-[13px] text-ink-soft">{{ $option->activityUnit?->unit_name ?? '-' }}</td>
-                                <td class="text-[13px]">
-                                    @if ($option->emissionFactor)
-                                        <span class="tabular-nums text-ink-soft">{{ \App\Support\Number::emission($option->emissionFactor->ef_value) }}</span>
-                                        <span class="text-ink-muted">kg CO2e / {{ $option->activityUnit?->unit_name ?? 'satuan' }}</span>
-                                    @else
-                                        <span class="text-ink-muted">-</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <x-admin.ui.row-actions
-                                        :label="$option->description"
-                                        :edit-route="route('superadmin.options.edit', $option)"
-                                        :delete-route="route('superadmin.options.destroy', $option)"
-                                    />
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+            <x-superadmin.ui.panel :bleed="true">
+                <div class="divide-y divide-line">
+                    <div class="flex items-center gap-2 px-4 py-2 text-[12px] text-ink-muted"><span class="flex-1">Nama</span><span class="hidden w-24 sm:block">Satuan</span><span class="hidden w-24 text-right sm:block">Nilai</span><span class="w-16 text-right">Aksi</span></div>
+                    @foreach($options as $o)<div class="flex items-center gap-2 px-4 py-2.5 hover:bg-sage-50/40"><span class="flex-1 truncate text-[13px] font-medium text-pine-900">{{ $o->description }}</span><span class="hidden w-24 truncate text-[12px] text-ink-muted sm:block">{{ $o->activityUnit?->unit_name ?? '—' }}</span><span class="hidden w-24 text-right text-[12px] tabular-nums text-ink-muted sm:block">@if($o->emissionFactor){{ \App\Support\Number::emission($o->emissionFactor->ef_value) }}@else — @endif</span><div class="flex w-16 justify-end"><x-superadmin.ui.row-actions :label="$o->description" :edit-route="route('superadmin.options.edit',$o)" :delete-route="route('superadmin.options.destroy',$o)" /></div></div>@endforeach
+                </div>
+            </x-superadmin.ui.panel>
+            <div class="flex justify-end">{{ $options->links() }}</div>
         @endif
-
-        <x-slot:footer>
-            {{ $options->links() }}
-        </x-slot:footer>
-    </x-admin.ui.data-shell>
+    </div>
 </x-superadmin.layouts.app>

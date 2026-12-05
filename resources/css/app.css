@@ -187,4 +187,16 @@
     .btn-danger {
         @apply bg-red-700 text-white hover:bg-red-800;
     }
+
+    .is-drag-ghost {
+        @apply opacity-50;
+    }
+
+    .is-drag-chosen {
+        @apply ring-1 ring-pine-900/20;
+    }
+
+    .is-drag-drag {
+        @apply shadow-sm;
+    }
 }

@@ -1,70 +1,21 @@
-<x-superadmin.layouts.app title="Sumber - Konfigurasi" heading="Sumber" subheading="Referensi ilmiah di balik faktor emisi.">
-    <x-slot:breadcrumbs>
-        <x-admin.ui.breadcrumbs :items="[
-            ['label' => 'Dashboard', 'url' => route('superadmin.dashboard')],
-            ['label' => 'Sumber'],
-        ]" />
-    </x-slot:breadcrumbs>
-
-    <x-admin.ui.data-shell
-        title="Sumber"
-        :count="$sources->total()"
-        count-label="sumber"
-        create-label="Tambah sumber"
-        :create-route="route('superadmin.sources.create')"
-    >
-        @if ($sources->isEmpty())
-            <x-admin.ui.empty-state
-                title="Belum ada sumber"
-                description="Sumber tampil sebagai sitasi di halaman laporan publik. Tambahkan referensi sebelum mengisi faktor emisi."
-            >
-                <x-slot:icon>
-                    <x-lucide-book-open />
-                </x-slot:icon>
-                <x-slot:action>
-                    <x-admin.ui.button :href="route('superadmin.sources.create')" variant="primary" size="sm">Tambah sumber</x-admin.ui.button>
-                </x-slot:action>
-            </x-admin.ui.empty-state>
+<x-superadmin.layouts.app title="Sumber" heading="Sumber">
+    <x-slot:breadcrumbs><x-admin.ui.breadcrumbs :items="[['label'=>'Dashboard','url'=>route('superadmin.dashboard')],['label'=>'Sumber']]" /></x-slot:breadcrumbs>
+    <x-slot:actions><x-admin.ui.button :href="route('superadmin.sources.create')" variant="primary" size="sm"><x-lucide-plus class="size-3.5" /> Tambah</x-admin.ui.button></x-slot:actions>
+    <div class="space-y-3">
+        <div class="flex items-center gap-2.5">
+            <span class="text-[12px] text-ink-muted"><span class="font-semibold tabular-nums text-pine-900">{{ $sources->total() }}</span> sumber</span>
+            <x-superadmin.ui.search placeholder="Cari sumber" />
+        </div>
+        @if($sources->isEmpty())
+            <x-superadmin.ui.panel><x-superadmin.ui.empty title="Belum ada sumber"><x-slot:icon><x-lucide-book-open /></x-slot:icon><x-slot:action><x-admin.ui.button :href="route('superadmin.sources.create')" variant="primary" size="sm">Tambah sumber</x-admin.ui.button></x-slot:action></x-superadmin.ui.empty></x-superadmin.ui.panel>
         @else
-            <div class="overflow-x-auto">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Judul</th>
-                            <th scope="col">Tautan</th>
-                            <th scope="col" class="w-24"><span class="sr-only">Aksi</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($sources as $source)
-                            <tr>
-                                <td class="font-medium text-pine-900">{{ $source->title }}</td>
-                                <td class="max-w-[24rem] text-[13px] text-ink-soft">
-                                    @if ($source->link_reference)
-                                        <a href="{{ $source->link_reference }}" target="_blank" rel="noopener" class="inline-flex max-w-full items-center gap-1 truncate hover:underline">
-                                            <span class="truncate">{{ $source->link_reference }}</span>
-                                            <x-lucide-external-link class="size-3 shrink-0 text-ink-muted" />
-                                        </a>
-                                    @else
-                                        <span class="text-ink-muted">-</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <x-admin.ui.row-actions
-                                        :label="$source->title"
-                                        :edit-route="route('superadmin.sources.edit', $source)"
-                                        :delete-route="route('superadmin.sources.destroy', $source)"
-                                    />
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+            <x-superadmin.ui.panel :bleed="true">
+                <div class="divide-y divide-line">
+                    <div class="flex items-center gap-2 px-4 py-2 text-[12px] text-ink-muted"><span class="flex-1">Judul</span><span class="hidden w-48 sm:block">Domain</span><span class="w-16 text-right">Aksi</span></div>
+                    @foreach($sources as $s)<div class="flex items-center gap-2 px-4 py-2.5 hover:bg-sage-50/40"><span class="flex-1 truncate text-[13px] font-medium text-pine-900">{{ $s->title }}</span><span class="hidden w-48 truncate text-[12px] text-ink-muted sm:block">{{ $s->link_reference ? parse_url($s->link_reference,PHP_URL_HOST) : '—' }}</span><div class="flex w-16 justify-end"><x-superadmin.ui.row-actions :label="$s->title" :edit-route="route('superadmin.sources.edit',$s)" :delete-route="route('superadmin.sources.destroy',$s)" /></div></div>@endforeach
+                </div>
+            </x-superadmin.ui.panel>
+            <div class="flex justify-end">{{ $sources->links() }}</div>
         @endif
-
-        <x-slot:footer>
-            {{ $sources->links() }}
-        </x-slot:footer>
-    </x-admin.ui.data-shell>
+    </div>
 </x-superadmin.layouts.app>

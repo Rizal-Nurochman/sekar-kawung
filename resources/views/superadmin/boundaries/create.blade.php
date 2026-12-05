@@ -1,13 +1,4 @@
-<x-superadmin.layouts.app title="Tambah Ruang Lingkup - Konfigurasi" heading="Tambah ruang lingkup" subheading="Tentukan batas sistem di dalam sebuah skema.">
-    <x-slot:breadcrumbs>
-        <x-admin.ui.breadcrumbs :items="[
-            ['label' => 'Dashboard', 'url' => route('superadmin.dashboard')],
-            ['label' => 'Ruang Lingkup', 'url' => route('superadmin.boundaries.index')],
-            ['label' => 'Tambah ruang lingkup'],
-        ]" />
-    </x-slot:breadcrumbs>
-
-    <x-admin.ui.form :action="route('superadmin.boundaries.store')" :back-route="route('superadmin.boundaries.index')">
-        @include('superadmin.boundaries._form')
-    </x-admin.ui.form>
+<x-superadmin.layouts.app title="Tambah boundary" heading="Tambah boundary">
+    <x-slot:breadcrumbs><x-admin.ui.breadcrumbs :items="[['label'=>'Dashboard','url'=>route('superadmin.dashboard')],['label'=>'Skema','url'=>route('superadmin.schemes.index')],['label'=>$scheme->description,'url'=>route('superadmin.schemes.show',$scheme)],['label'=>'Tambah']]" /></x-slot:breadcrumbs>
+    <x-superadmin.ui.panel><x-superadmin.ui.form :action="route('superadmin.schemes.boundaries.store',$scheme)" :back-route="route('superadmin.schemes.show',$scheme)">@include('superadmin.boundaries._form')</x-admin.ui.form></x-superadmin.ui.panel>
 </x-superadmin.layouts.app>

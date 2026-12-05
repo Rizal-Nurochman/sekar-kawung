@@ -1,13 +1,4 @@
-<x-superadmin.layouts.app title="Ubah Ruang Lingkup - Konfigurasi" heading="Ubah ruang lingkup" subheading="{{ $boundary->description }}">
-    <x-slot:breadcrumbs>
-        <x-admin.ui.breadcrumbs :items="[
-            ['label' => 'Dashboard', 'url' => route('superadmin.dashboard')],
-            ['label' => 'Ruang Lingkup', 'url' => route('superadmin.boundaries.index')],
-            ['label' => 'Ubah ruang lingkup'],
-        ]" />
-    </x-slot:breadcrumbs>
-
-    <x-admin.ui.form :action="route('superadmin.boundaries.update', $boundary)" method="PUT" :back-route="route('superadmin.boundaries.index')" submit-label="Simpan perubahan">
-        @include('superadmin.boundaries._form')
-    </x-admin.ui.form>
+<x-superadmin.layouts.app title="Ubah boundary" heading="Ubah boundary">
+    <x-slot:breadcrumbs><x-admin.ui.breadcrumbs :items="[['label'=>'Dashboard','url'=>route('superadmin.dashboard')],['label'=>'Skema','url'=>route('superadmin.schemes.index')],['label'=>isset($scheme) ? $scheme->description : 'Skema','url'=>isset($scheme) ? route('superadmin.schemes.show',$scheme) : route('superadmin.schemes.index')],['label'=>$boundary->description,'url'=>route('superadmin.boundaries.show',$boundary)],['label'=>'Ubah']]" /></x-slot:breadcrumbs>
+    <x-superadmin.ui.panel><x-superadmin.ui.form :action="route('superadmin.boundaries.update',$boundary)" method="PUT" :back-route="route('superadmin.boundaries.show',$boundary)" submit-label="Simpan perubahan">@include('superadmin.boundaries._form')</x-admin.ui.form></x-superadmin.ui.panel>
 </x-superadmin.layouts.app>

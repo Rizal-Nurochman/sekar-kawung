@@ -22,10 +22,12 @@ class BoundaryRequest extends FormRequest
      */
     public function rules(): array
     {
+        $schemeRequired = $this->route('scheme') ? 'nullable' : 'required';
+
         return [
-            'scheme_id' => ['required', 'integer', 'exists:schemes,id'],
+            'scheme_id' => [$schemeRequired, 'integer', 'exists:schemes,id'],
             'description' => ['required', 'string', 'max:255'],
-            'sort_order' => ['required', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
             'about_title' => ['nullable', 'string', 'max:255'],
             'about_scope' => ['nullable', 'string', 'max:255'],
             'about_summary' => ['nullable', 'string', 'max:2000'],

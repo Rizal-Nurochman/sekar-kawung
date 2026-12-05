@@ -22,12 +22,16 @@ class ActivityRequest extends FormRequest
      */
     public function rules(): array
     {
+        $processRequired = $this->route('process') ? 'nullable' : 'required';
+
         return [
-            'process_id' => ['required', 'integer', 'exists:processes,id'],
+            'process_id' => [$processRequired, 'integer', 'exists:processes,id'],
             'activity_unit_id' => ['nullable', 'integer', 'exists:activity_units,id'],
             'emission_factor_id' => ['nullable', 'integer', 'exists:emission_factors,id'],
             'description' => ['required', 'string', 'max:255'],
-            'sort_order' => ['required', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'option_ids' => ['nullable', 'array'],
+            'option_ids.*' => ['integer', 'exists:options,id'],
         ];
     }
 }

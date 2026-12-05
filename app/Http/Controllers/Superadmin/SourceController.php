@@ -15,7 +15,12 @@ class SourceController extends Controller
 {
     public function index(): View
     {
-        $sources = Source::query()->orderBy('id')->paginate(20);
+        $q = trim((string) request('q', ''));
+        $sources = Source::query()->when($q !== '', function ($qq) use ($q): void {
+            $qq->where(function ($w) use ($q): void {
+                $w->whereLike('title', "%{$q}%")->orWhereLike('link_reference', "%{$q}%");
+            });
+        })->orderBy('id')->paginate(20)->withQueryString();
 
         return view('superadmin.sources.index', compact('sources'));
     }

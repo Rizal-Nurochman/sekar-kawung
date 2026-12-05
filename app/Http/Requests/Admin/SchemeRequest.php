@@ -24,7 +24,7 @@ class SchemeRequest extends FormRequest
     {
         return [
             'description' => ['required', 'string', 'max:255'],
-            'sort_order' => ['required', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
         ];
     }
 }

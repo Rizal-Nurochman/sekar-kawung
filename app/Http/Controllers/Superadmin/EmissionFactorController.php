@@ -16,7 +16,8 @@ class EmissionFactorController extends Controller
 {
     public function index(): View
     {
-        $factors = EmissionFactor::query()->with('source')->orderBy('id')->paginate(20);
+        $q = trim((string) request('q', ''));
+        $factors = EmissionFactor::query()->with('source')->when($q !== '', fn ($qq) => $qq->whereLike('unit_name', "%{$q}%"))->orderBy('id')->paginate(20)->withQueryString();
 
         return view('superadmin.emission-factors.index', compact('factors'));
     }

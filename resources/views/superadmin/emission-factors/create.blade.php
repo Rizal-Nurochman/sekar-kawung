@@ -1,15 +1,4 @@
-<x-superadmin.layouts.app title="Tambah Faktor Emisi - Konfigurasi" heading="Tambah faktor emisi" subheading="Nilai emisi per satuan untuk dipakai aktivitas atau opsi.">
-    <x-slot:breadcrumbs>
-        <x-admin.ui.breadcrumbs :items="[
-            ['label' => 'Dashboard', 'url' => route('superadmin.dashboard')],
-            ['label' => 'Faktor emisi', 'url' => route('superadmin.emission-factors.index')],
-            ['label' => 'Tambah'],
-        ]" />
-    </x-slot:breadcrumbs>
-
-    <x-admin.ui.form :action="route('superadmin.emission-factors.store')" :back-route="route('superadmin.emission-factors.index')">
-        <x-admin.ui.panel title="Detail faktor emisi">
-            @include('superadmin.emission-factors._form')
-        </x-admin.ui.panel>
-    </x-admin.ui.form>
+<x-superadmin.layouts.app title="Tambah faktor" heading="Tambah faktor">
+    <x-slot:breadcrumbs><x-admin.ui.breadcrumbs :items="[['label'=>'Dashboard','url'=>route('superadmin.dashboard')],['label'=>'Faktor emisi','url'=>route('superadmin.emission-factors.index')],['label'=>'Tambah']]" /></x-slot:breadcrumbs>
+    <x-superadmin.ui.panel><x-superadmin.ui.form :action="route('superadmin.emission-factors.store')" :back-route="route('superadmin.emission-factors.index')"><div class="max-w-[520px] space-y-4">@include('superadmin.emission-factors._form')</div></x-admin.ui.form></x-superadmin.ui.panel>
 </x-superadmin.layouts.app>

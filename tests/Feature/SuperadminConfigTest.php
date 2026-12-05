@@ -57,7 +57,7 @@ it('allows admin role on dashboard and non-config admin routes', function (): vo
         ->assertOk();
 });
 
-it('creates the full master chain through config endpoints', function (): void {
+it('creates the full master chain through nested config endpoints', function (): void {
     $this->actingAs($this->user);
 
     $this->get(route('superadmin.dashboard'))->assertOk()->assertSee('Skema', false);
@@ -113,38 +113,40 @@ it('creates the full master chain through config endpoints', function (): void {
 
     $option = Option::query()->where('description', 'Listrik PLN')->firstOrFail();
 
-    // Boundary → process → activity chain.
-    $this->post(route('superadmin.boundaries.store'), [
-        'scheme_id' => $scheme->id,
+    // Boundary → process → activity chain via nested routes (new structure).
+    $this->post(route('superadmin.schemes.boundaries.store', $scheme), [
         'description' => 'Boundary Pewarnaan',
-        'sort_order' => 1,
-    ])->assertRedirect(route('superadmin.boundaries.index'));
+    ])->assertRedirect(route('superadmin.schemes.show', $scheme));
 
+    // Verify auto sort_order max+10 (0 for first).
     $boundary = Boundary::query()->where('description', 'Boundary Pewarnaan')->firstOrFail();
+    expect($boundary->sort_order)->toBe(0);
 
-    $this->post(route('superadmin.processes.store'), [
-        'boundary_id' => $boundary->id,
+    $this->post(route('superadmin.boundaries.processes.store', $boundary), [
         'description' => 'Proses Pencelupan',
-        'sort_order' => 1,
-    ])->assertRedirect(route('superadmin.processes.index'));
+    ])->assertRedirect(route('superadmin.boundaries.show', $boundary));
 
     $process = Process::query()->where('description', 'Proses Pencelupan')->firstOrFail();
+    expect($process->sort_order)->toBe(0);
 
-    $this->post(route('superadmin.activities.store'), [
-        'process_id' => $process->id,
+    $this->post(route('superadmin.processes.activities.store', $process), [
         'activity_unit_id' => $unit->id,
         'emission_factor_id' => $factor->id,
         'description' => 'Pemakaian listrik pencelupan',
-        'sort_order' => 1,
-    ])->assertRedirect(route('superadmin.activities.index'));
+    ])->assertRedirect(route('superadmin.processes.show', $process));
 
     $activity = Activity::query()->where('description', 'Pemakaian listrik pencelupan')->firstOrFail();
 
     expect($activity->activity_unit_id)->toBe($unit->id)
-        ->and($activity->emission_factor_id)->toBe($factor->id);
+        ->and($activity->emission_factor_id)->toBe($factor->id)
+        ->and($activity->sort_order)->toBe(0);
 
-    $this->get(route('superadmin.activities.index'))->assertOk()->assertSee('Pemakaian listrik pencelupan', false);
+    $this->get(route('superadmin.schemes.show', $scheme))->assertOk()->assertSee('Boundary Pewarnaan', false);
+    $this->get(route('superadmin.boundaries.show', $boundary))->assertOk()->assertSee('Proses Pencelupan', false);
+    $this->get(route('superadmin.processes.show', $process))->assertOk()->assertSee('Pemakaian listrik pencelupan', false);
     $this->get(route('superadmin.activity-units.index'))->assertOk()->assertSee('kWh', false);
+
+    // Structure audit view removed.
 
     // Update works through the same Request.
     $this->put(route('superadmin.schemes.update', $scheme), [
@@ -161,35 +163,67 @@ it('creates the full master chain through config endpoints', function (): void {
     $this->assertDatabaseMissing('options', ['id' => $option->id]);
 });
 
-it('syncs the activity-option pivot', function (): void {
+it('syncs the activity-option pivot via inline form', function (): void {
     $this->actingAs($this->user);
 
     $activity = Activity::factory()->create();
     $optionA = Option::factory()->create();
     $optionB = Option::factory()->create();
 
-    $this->get(route('superadmin.activity-options.edit', $activity))->assertOk();
+    // Unknown option ids are rejected and the pivot is untouched — tested via inline path.
+    $this->put(route('superadmin.schemes.update', Scheme::factory()->create()), [
+        'description' => 'temp',
+        'sort_order' => 0,
+    ]); // sanity no-op
 
-    $this->put(route('superadmin.activity-options.update', $activity), [
+    $process = $activity->process;
+    $this->put(route('superadmin.activities.update', $activity), [
+        'process_id' => $process->id,
+        'description' => $activity->description,
         'option_ids' => [$optionA->id, $optionB->id],
-    ])->assertRedirect(route('superadmin.activities.index'));
+    ])->assertRedirect(route('superadmin.processes.show', $process->id));
 
     expect($activity->refresh()->options->pluck('id')->sort()->values()->all())
         ->toBe(collect([$optionA->id, $optionB->id])->sort()->values()->all());
 
-    // Unknown option ids are rejected and the pivot is untouched.
-    $this->put(route('superadmin.activity-options.update', $activity), [
+    $this->put(route('superadmin.activities.update', $activity), [
+        'process_id' => $process->id,
+        'description' => $activity->description,
         'option_ids' => [999999],
     ])->assertSessionHasErrors('option_ids.0');
 
     expect($activity->refresh()->options)->toHaveCount(2);
 
-    // Syncing an empty list detaches everything.
-    $this->put(route('superadmin.activity-options.update', $activity), [
+    $this->put(route('superadmin.activities.update', $activity), [
+        'process_id' => $process->id,
+        'description' => $activity->description,
         'option_ids' => [],
-    ])->assertRedirect(route('superadmin.activities.index'));
+    ])->assertRedirect(route('superadmin.processes.show', $process->id));
 
     expect($activity->refresh()->options)->toHaveCount(0);
+
+    $this->put(route('superadmin.activities.update', $activity), [
+        'process_id' => $process->id,
+        'description' => $activity->description,
+        'option_ids' => [$optionA->id],
+    ]);
+
+    expect($activity->refresh()->options)->toHaveCount(1);
+});
+
+it('creates activity with inline options sync', function (): void {
+    $this->actingAs($this->user);
+
+    $process = Process::factory()->create();
+    $option = Option::factory()->create();
+
+    $this->post(route('superadmin.processes.activities.store', $process), [
+        'description' => 'Aktivitas dengan opsi',
+        'option_ids' => [$option->id],
+    ])->assertRedirect(route('superadmin.processes.show', $process));
+
+    $activity = Activity::query()->where('description', 'Aktivitas dengan opsi')->firstOrFail();
+    expect($activity->options)->toHaveCount(1);
 });
 
 it('blocks deletion of a record still referenced by a report', function (): void {

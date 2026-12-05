@@ -1,15 +1,8 @@
-<x-superadmin.layouts.app title="Tambah Skema - Konfigurasi" heading="Tambah skema" subheading="Buat jalur produksi baru untuk dihitung.">
-    <x-slot:breadcrumbs>
-        <x-admin.ui.breadcrumbs :items="[
-            ['label' => 'Dashboard', 'url' => route('superadmin.dashboard')],
-            ['label' => 'Skema', 'url' => route('superadmin.schemes.index')],
-            ['label' => 'Tambah'],
-        ]" />
-    </x-slot:breadcrumbs>
-
-    <x-admin.ui.form :action="route('superadmin.schemes.store')" :back-route="route('superadmin.schemes.index')">
-        <x-admin.ui.panel title="Detail skema">
+<x-superadmin.layouts.app title="Tambah skema" heading="Tambah skema">
+    <x-slot:breadcrumbs><x-admin.ui.breadcrumbs :items="[['label'=>'Dashboard','url'=>route('superadmin.dashboard')],['label'=>'Skema','url'=>route('superadmin.schemes.index')],['label'=>'Tambah']]" /></x-slot:breadcrumbs>
+    <x-superadmin.ui.panel>
+        <x-superadmin.ui.form :action="route('superadmin.schemes.store')" :back-route="route('superadmin.schemes.index')">
             @include('superadmin.schemes._form')
-        </x-admin.ui.panel>
-    </x-admin.ui.form>
+        </x-superadmin.ui.form>
+    </x-superadmin.ui.panel>
 </x-superadmin.layouts.app>

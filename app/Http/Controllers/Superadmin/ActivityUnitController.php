@@ -15,7 +15,8 @@ class ActivityUnitController extends Controller
 {
     public function index(): View
     {
-        $units = ActivityUnit::query()->orderBy('id')->paginate(20);
+        $q = trim((string) request('q', ''));
+        $units = ActivityUnit::query()->when($q !== '', fn ($qq) => $qq->whereLike('unit_name', "%{$q}%"))->orderBy('id')->paginate(20)->withQueryString();
 
         return view('superadmin.activity-units.index', compact('units'));
     }

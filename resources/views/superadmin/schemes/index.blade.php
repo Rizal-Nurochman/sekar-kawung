@@ -1,61 +1,33 @@
-<x-superadmin.layouts.app title="Skema - Konfigurasi" heading="Skema" subheading="Jalur produksi yang dihitung, misalnya Gedog Tuban.">
-    <x-slot:breadcrumbs>
-        <x-admin.ui.breadcrumbs :items="[
-            ['label' => 'Dashboard', 'url' => route('superadmin.dashboard')],
-            ['label' => 'Skema'],
-        ]" />
-    </x-slot:breadcrumbs>
-
-    <x-admin.ui.data-shell
-        title="Skema"
-        :count="$schemes->total()"
-        count-label="skema"
-        create-label="Tambah skema"
-        :create-route="route('superadmin.schemes.create')"
-    >
-        @if ($schemes->isEmpty())
-            <x-admin.ui.empty-state
-                title="Belum ada skema"
-                description="Skema adalah titik awal semua perhitungan. Buat satu skema untuk setiap jalur produksi."
-            >
-                <x-slot:icon>
-                    <x-lucide-layers />
-                </x-slot:icon>
-                <x-slot:action>
-                    <x-admin.ui.button :href="route('superadmin.schemes.create')" variant="primary" size="sm">Tambah skema</x-admin.ui.button>
-                </x-slot:action>
-            </x-admin.ui.empty-state>
-        @else
-            <div class="overflow-x-auto">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="w-16">Urutan</th>
-                            <th scope="col">Deskripsi</th>
-                            <th scope="col" class="w-24"><span class="sr-only">Aksi</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($schemes as $scheme)
-                            <tr>
-                                <td class="tabular-nums text-ink-muted">{{ $scheme->sort_order }}</td>
-                                <td class="font-medium text-pine-900">{{ $scheme->description }}</td>
-                                <td>
-                                    <x-admin.ui.row-actions
-                                        :label="$scheme->description"
-                                        :edit-route="route('superadmin.schemes.edit', $scheme)"
-                                        :delete-route="route('superadmin.schemes.destroy', $scheme)"
-                                    />
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+<x-superadmin.layouts.app title="Skema" heading="Skema">
+    <x-slot:breadcrumbs><x-admin.ui.breadcrumbs :items="[['label'=>'Dashboard','url'=>route('superadmin.dashboard')],['label'=>'Skema']]" /></x-slot:breadcrumbs>
+    <div class="space-y-3">
+        <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="text-[12px] text-ink-muted"><span class="font-semibold tabular-nums text-pine-900">{{ $schemes->total() }}</span> skema</span>
+                <x-superadmin.ui.search placeholder="Cari skema" />
             </div>
+            <x-admin.ui.button :href="route('superadmin.schemes.create')" variant="primary" size="sm"><x-lucide-plus class="size-3.5" /> Tambah skema</x-admin.ui.button>
+        </div>
+        @if($schemes->isEmpty())
+            <x-superadmin.ui.panel><x-superadmin.ui.empty title="Belum ada skema"><x-slot:icon><x-lucide-layers /></x-slot:icon><x-slot:action><x-admin.ui.button :href="route('superadmin.schemes.create')" variant="primary" size="sm">Tambah skema</x-admin.ui.button></x-slot:action></x-superadmin.ui.empty></x-superadmin.ui.panel>
+        @else
+            @php($canSort = request('q','') === '' && !$schemes->hasPages())
+            <div x-data="sortableList">
+                @if(!$canSort)<p class="text-[11px] text-ink-muted">Hapus filter dan tampilkan semua baris untuk mengurutkan.</p>@endif
+                <div data-sortable data-sortable-url="{{ route('superadmin.reorder','schemes') }}" data-sortable-enabled="{{ $canSort ? 'true' : 'false' }}" class="overflow-hidden rounded-panel border border-line bg-white divide-y divide-line">
+                    <div class="flex items-center gap-2 px-3 py-2 text-[12px] text-ink-muted"><span class="w-8"></span><span class="flex-1">Nama</span><span class="w-16 text-right"></span></div>
+                    @foreach($schemes as $scheme)
+                        <div data-id="{{ $scheme->id }}" class="group flex items-center gap-2 px-3 py-2.5 hover:bg-sage-50/40">
+                            <button type="button" class="drag-handle flex size-7 shrink-0 items-center justify-center rounded-control text-ink-muted/50 opacity-60 hover:bg-line hover:text-pine-900 group-hover:opacity-100 disabled:opacity-20" @if(!$canSort) disabled @endif aria-label="Geser untuk urutkan" title="Geser untuk urutkan (Alt+panah)"><x-lucide-grip-vertical class="size-4" /></button>
+                            <a href="{{ route('superadmin.schemes.show',$scheme) }}" class="min-w-0 flex-1 truncate text-[13px] font-medium text-pine-900 hover:underline">{{ $scheme->description }}</a>
+                            <div class="flex w-16 shrink-0 justify-end"><x-superadmin.ui.row-actions :label="$scheme->description" :edit-route="route('superadmin.schemes.edit',$scheme)" :delete-route="route('superadmin.schemes.destroy',$scheme)" /></div>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="mt-2 flex items-center gap-2 text-[11px]"><span x-show="saving" x-cloak class="text-ink-muted">Menyimpan urutan…</span><span x-show="error" x-cloak class="text-red-700" x-text="error"></span></div>
+                <p class="sr-only" aria-live="polite" x-ref="live"></p>
+            </div>
+            <div class="mt-3 flex justify-end">{{ $schemes->links() }}</div>
         @endif
-
-        <x-slot:footer>
-            {{ $schemes->links() }}
-        </x-slot:footer>
-    </x-admin.ui.data-shell>
+    </div>
 </x-superadmin.layouts.app>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Scheme;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -75,6 +76,8 @@ it('allows superadmin on new superadmin routes', function () {
     $su = User::factory()->superadmin()->create();
     $this->actingAs($su)->get(route('superadmin.dashboard'))->assertOk();
     $this->actingAs($su)->get(route('superadmin.schemes.index'))->assertOk();
+    $scheme = Scheme::factory()->create();
+    $this->actingAs($su)->get(route('superadmin.schemes.show', $scheme))->assertOk();
 });
 
 it('returns 404 for admin on superadmin routes', function () {

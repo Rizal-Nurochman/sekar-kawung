@@ -1,15 +1,4 @@
-<x-superadmin.layouts.app title="Tambah Aktivitas - Konfigurasi" heading="Tambah aktivitas" subheading="Satu baris inventaris yang diisi di kalkulator.">
-    <x-slot:breadcrumbs>
-        <x-admin.ui.breadcrumbs :items="[
-            ['label' => 'Dashboard', 'url' => route('superadmin.dashboard')],
-            ['label' => 'Aktivitas', 'url' => route('superadmin.activities.index')],
-            ['label' => 'Tambah'],
-        ]" />
-    </x-slot:breadcrumbs>
-
-    <x-admin.ui.form :action="route('superadmin.activities.store')" :back-route="route('superadmin.activities.index')">
-        <x-admin.ui.panel title="Detail aktivitas">
-            @include('superadmin.activities._form')
-        </x-admin.ui.panel>
-    </x-admin.ui.form>
+<x-superadmin.layouts.app title="Tambah aktivitas" heading="Tambah aktivitas">
+    <x-slot:breadcrumbs><x-admin.ui.breadcrumbs :items="[['label'=>'Dashboard','url'=>route('superadmin.dashboard')],['label'=>'Skema','url'=>route('superadmin.schemes.index')],['label'=>$scheme->description,'url'=>route('superadmin.schemes.show',$scheme)],['label'=>$boundary->description,'url'=>route('superadmin.boundaries.show',$boundary)],['label'=>$process->description,'url'=>route('superadmin.processes.show',$process)],['label'=>'Tambah']]" /></x-slot:breadcrumbs>
+    <x-superadmin.ui.panel><x-superadmin.ui.form :action="route('superadmin.processes.activities.store',$process)" :back-route="route('superadmin.processes.show',$process)">@include('superadmin.activities._form')</x-admin.ui.form></x-superadmin.ui.panel>
 </x-superadmin.layouts.app>

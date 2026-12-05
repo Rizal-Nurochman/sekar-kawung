@@ -1,13 +1,4 @@
-<x-superadmin.layouts.app title="Ubah Proses - Konfigurasi" heading="Ubah proses" subheading="{{ $process->description }}">
-    <x-slot:breadcrumbs>
-        <x-admin.ui.breadcrumbs :items="[
-            ['label' => 'Dashboard', 'url' => route('superadmin.dashboard')],
-            ['label' => 'Proses', 'url' => route('superadmin.processes.index')],
-            ['label' => 'Ubah proses'],
-        ]" />
-    </x-slot:breadcrumbs>
-
-    <x-admin.ui.form :action="route('superadmin.processes.update', $process)" method="PUT" :back-route="route('superadmin.processes.index')" submit-label="Simpan perubahan">
-        @include('superadmin.processes._form')
-    </x-admin.ui.form>
+<x-superadmin.layouts.app title="Ubah proses" heading="Ubah proses">
+    <x-slot:breadcrumbs><x-admin.ui.breadcrumbs :items="[['label'=>'Dashboard','url'=>route('superadmin.dashboard')],['label'=>'Skema','url'=>route('superadmin.schemes.index')],['label'=>isset($scheme) ? $scheme->description : 'Skema','url'=>isset($scheme) ? route('superadmin.schemes.show',$scheme) : route('superadmin.schemes.index')],['label'=>isset($boundary) ? $boundary->description : 'Boundary','url'=>isset($boundary) ? route('superadmin.boundaries.show',$boundary) : route('superadmin.schemes.index')],['label'=>$process->description,'url'=>route('superadmin.processes.show',$process)],['label'=>'Ubah']]" /></x-slot:breadcrumbs>
+    <x-superadmin.ui.panel><x-superadmin.ui.form :action="route('superadmin.processes.update',$process)" method="PUT" :back-route="route('superadmin.processes.show',$process)" submit-label="Simpan perubahan">@include('superadmin.processes._form')</x-admin.ui.form></x-superadmin.ui.panel>
 </x-superadmin.layouts.app>

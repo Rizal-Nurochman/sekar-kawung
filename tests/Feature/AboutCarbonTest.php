@@ -68,10 +68,8 @@ it('renders new boundaries and keeps photos with the right cards after a reorder
     Boundary::findOrFail(2)->forceFill(['sort_order' => 0, 'image_path' => 'boundaries/batik.webp'])->save();
     $scheme = Scheme::factory()->create();
     $this->actingAs(User::factory()->superadmin()->create())
-        ->post(route('superadmin.boundaries.store'), [
-            'scheme_id' => $scheme->id,
+        ->post(route('superadmin.schemes.boundaries.store', $scheme), [
             'description' => 'Penenunan kain serat baru',
-            'sort_order' => 1,
             'about_title' => 'Kain Serat Baru',
             'about_scope' => 'Dari Benang hingga Kain',
             'about_summary' => 'Penenunan kain di lokakarya.',

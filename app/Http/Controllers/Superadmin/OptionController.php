@@ -17,7 +17,8 @@ class OptionController extends Controller
 {
     public function index(): View
     {
-        $options = Option::query()->with(['activityUnit', 'emissionFactor'])->orderBy('id')->paginate(20);
+        $q = trim((string) request('q', ''));
+        $options = Option::query()->with(['activityUnit', 'emissionFactor'])->when($q !== '', fn ($qq) => $qq->whereLike('description', "%{$q}%"))->orderBy('id')->paginate(20)->withQueryString();
 
         return view('superadmin.options.index', compact('options'));
     }

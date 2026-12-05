@@ -14,13 +14,13 @@ use App\Http\Controllers\Public\CalculatorController as PublicCalculatorControll
 use App\Http\Controllers\Public\ReportPdfController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Superadmin\ActivityController as SuperadminActivityController;
-use App\Http\Controllers\Superadmin\ActivityOptionController as SuperadminActivityOptionController;
 use App\Http\Controllers\Superadmin\ActivityUnitController as SuperadminActivityUnitController;
 use App\Http\Controllers\Superadmin\BoundaryController as SuperadminBoundaryController;
 use App\Http\Controllers\Superadmin\DashboardController as SuperadminDashboardController;
 use App\Http\Controllers\Superadmin\EmissionFactorController as SuperadminEmissionFactorController;
 use App\Http\Controllers\Superadmin\OptionController as SuperadminOptionController;
 use App\Http\Controllers\Superadmin\ProcessController as SuperadminProcessController;
+use App\Http\Controllers\Superadmin\ReorderController as SuperadminReorderController;
 use App\Http\Controllers\Superadmin\SchemeController as SuperadminSchemeController;
 use App\Http\Controllers\Superadmin\SourceController as SuperadminSourceController;
 use Illuminate\Support\Facades\Route;
@@ -74,14 +74,47 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
 Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'superadmin'])->group(function (): void {
     Route::get('/', [SuperadminDashboardController::class, 'index'])->name('dashboard');
-    Route::resource('schemes', SuperadminSchemeController::class)->except(['show']);
-    Route::resource('boundaries', SuperadminBoundaryController::class)->except(['show']);
-    Route::resource('processes', SuperadminProcessController::class)->except(['show']);
-    Route::resource('activities', SuperadminActivityController::class)->except(['show']);
+
+    Route::resource('schemes', SuperadminSchemeController::class);
+
+    // Boundaries nested under schemes
+    Route::prefix('schemes/{scheme}')->name('schemes.')->group(function (): void {
+        Route::get('boundaries', [SuperadminBoundaryController::class, 'indexForScheme'])->name('boundaries.index');
+        Route::get('boundaries/create', [SuperadminBoundaryController::class, 'createForScheme'])->name('boundaries.create');
+        Route::post('boundaries', [SuperadminBoundaryController::class, 'storeForScheme'])->name('boundaries.store');
+    });
+    Route::prefix('boundaries/{boundary}')->name('boundaries.')->group(function (): void {
+        Route::get('/', [SuperadminBoundaryController::class, 'show'])->name('show');
+        Route::get('processes', [SuperadminProcessController::class, 'indexForBoundary'])->name('processes.index');
+        Route::get('processes/create', [SuperadminProcessController::class, 'createForBoundary'])->name('processes.create');
+        Route::post('processes', [SuperadminProcessController::class, 'storeForBoundary'])->name('processes.store');
+    });
+    // Boundaries edit/update/destroy
+    Route::get('boundaries/{boundary}/edit', [SuperadminBoundaryController::class, 'edit'])->name('boundaries.edit');
+    Route::put('boundaries/{boundary}', [SuperadminBoundaryController::class, 'update'])->name('boundaries.update');
+    Route::delete('boundaries/{boundary}', [SuperadminBoundaryController::class, 'destroy'])->name('boundaries.destroy');
+
+    // Processes nested under boundaries
+    Route::prefix('processes/{process}')->name('processes.')->group(function (): void {
+        Route::get('/', [SuperadminProcessController::class, 'show'])->name('show');
+        Route::get('activities', [SuperadminActivityController::class, 'indexForProcess'])->name('activities.index');
+        Route::get('activities/create', [SuperadminActivityController::class, 'createForProcess'])->name('activities.create');
+        Route::post('activities', [SuperadminActivityController::class, 'storeForProcess'])->name('activities.store');
+    });
+    Route::get('processes/{process}/edit', [SuperadminProcessController::class, 'edit'])->name('processes.edit');
+    Route::put('processes/{process}', [SuperadminProcessController::class, 'update'])->name('processes.update');
+    Route::delete('processes/{process}', [SuperadminProcessController::class, 'destroy'])->name('processes.destroy');
+
+    // Activities edit/update/destroy
+    Route::get('activities/{activity}/edit', [SuperadminActivityController::class, 'edit'])->name('activities.edit');
+    Route::put('activities/{activity}', [SuperadminActivityController::class, 'update'])->name('activities.update');
+    Route::delete('activities/{activity}', [SuperadminActivityController::class, 'destroy'])->name('activities.destroy');
+
+    // Reference
     Route::resource('activity-units', SuperadminActivityUnitController::class)->except(['show'])->parameters(['activity-units' => 'activityUnit']);
     Route::resource('sources', SuperadminSourceController::class)->except(['show']);
     Route::resource('emission-factors', SuperadminEmissionFactorController::class)->except(['show'])->parameters(['emission-factors' => 'emissionFactor']);
     Route::resource('options', SuperadminOptionController::class)->except(['show']);
-    Route::get('activities/{activity}/options/edit', [SuperadminActivityOptionController::class, 'edit'])->name('activity-options.edit');
-    Route::put('activities/{activity}/options', [SuperadminActivityOptionController::class, 'update'])->name('activity-options.update');
+
+    Route::post('reorder/{type}', [SuperadminReorderController::class, '__invoke'])->name('reorder');
 });
