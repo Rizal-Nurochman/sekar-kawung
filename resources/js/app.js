@@ -7,9 +7,11 @@ import { adminCalculator } from './modules/admin-calculator.js';
 import { schemeSelect } from './modules/scheme-select.js';
 import { customSchemeBuilder } from './modules/custom-scheme-builder.js';
 import { confirmDialog, confirmStore } from './modules/confirm-dialog.js';
+import { sortableList } from './modules/sortable-list.js';
 
 window.Alpine = Alpine;
 
+Alpine.data('sortableList', sortableList);
 Alpine.data('navigation', navigation);
 Alpine.data('catalog', catalog);
 Alpine.data('productModal', productModal);
