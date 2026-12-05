@@ -42,7 +42,6 @@
         Langsung ke konten
     </a>
 
-    {{-- Header --}}
     <header x-data="navigation" class="sticky top-0 z-40 border-b border-gray-100 bg-white/90 shadow-sm backdrop-blur-md transition-all duration-200">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex h-20 items-center justify-between">
@@ -93,7 +92,6 @@
         {{ $slot }}
     </main>
 
-    {{-- Footer --}}
     <footer id="kontak" class="mt-auto border-t border-slate-800 bg-slate-900 text-white">
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 gap-10 md:grid-cols-4">

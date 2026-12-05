@@ -1,5 +1,4 @@
 <x-old.layouts.app>
-    {{-- Hero --}}
     <section class="relative overflow-hidden bg-slate-900 text-white">
         <div class="absolute inset-0 opacity-25 mix-blend-overlay">
             <img src="{{ asset('images/hero-textile.webp') }}" alt="" class="size-full object-cover">
@@ -48,7 +47,6 @@
         </div>
     </section>
 
-    {{-- Catalog --}}
     <section id="katalog" x-data="catalog({{ Js::from($products) }})" class="bg-white py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="mb-12 flex flex-col justify-between md:flex-row md:items-end">
@@ -89,7 +87,6 @@
         </div>
     </section>
 
-    {{-- Producer spotlight --}}
     <section class="bg-slate-100/70 py-16">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 class="text-3xl font-bold">Desa Kerek, Tuban</h2>
@@ -109,7 +106,6 @@
         </div>
     </section>
 
-    {{-- Carbon calculator --}}
     <section id="kalkulator" x-data="calculator({{ Js::from($calculatorDefaults) }})" @calculate-product.window="loadProduct($event.detail)" class="border-y border-gray-200/60 bg-slate-50 py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="mx-auto mb-16 max-w-3xl text-center">
@@ -250,7 +246,6 @@
         </div>
     </section>
 
-    {{-- About --}}
     <section id="tentang" class="bg-white py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
@@ -272,6 +267,5 @@
         </div>
     </section>
 
-    {{-- Product detail modal --}}
     <x-old.product.modal />
 </x-old.layouts.app>

@@ -60,7 +60,6 @@ class BuildReportPdfData
         $sources = $sources instanceof Collection ? $sources : collect($sources);
         $hotspot = $review['hotspot'] ?? null;
 
-        // Group into synthetic stages by process name
         $stages = $items
             ->groupBy(fn (array $row) => $row['process'] ?? 'Lainnya')
             ->map(fn (Collection $rows, string $process) => [
@@ -138,13 +137,11 @@ class BuildReportPdfData
             ->select('boundaries.*')
             ->get();
 
-        // Group items by boundary for filtering
         $boundarySections = $orderedBoundaries->map(function (Boundary $boundary) use ($report): array {
             $rows = $report->items
                 ->filter(fn ($item) => (int) $item->reportBoundaryId() === (int) $boundary->getKey())
                 ->values();
 
-            // Skip boundaries with no items — but keep shape for consistency
             $boundaryTotal = (float) $rows->sum(fn ($item) => (float) $item->emission_result);
 
             $stages = $rows
@@ -160,7 +157,6 @@ class BuildReportPdfData
                 ])
                 ->values();
 
-            // Normalize items to same shape as wizard's enriched rows
             $normalizedItems = $rows->map(function ($item) {
                 $factor = $item->option?->emissionFactor?->ef_value ?? $item->activity?->emissionFactor?->ef_value ?? 0;
                 $unit = $item->option?->activityUnit?->unit_name ?? $item->activity?->activityUnit?->unit_name ?? '';
@@ -196,11 +192,9 @@ class BuildReportPdfData
                 'items' => $normalizedItems,
             ];
         })
-        // Only include boundaries that actually have items for clean PDF
             ->filter(fn (array $b) => $b['count'] > 0)
             ->values();
 
-        // If all empty (edge), keep at least one for meta
         if ($boundarySections->isEmpty()) {
             $boundarySections = $orderedBoundaries->take(1)->map(fn (Boundary $boundary) => [
                 'id' => $boundary->getKey(),

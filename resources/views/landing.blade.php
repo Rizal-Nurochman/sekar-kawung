@@ -1,5 +1,4 @@
 <x-landing.layouts.app>
-    {{-- Hero Section --}}
     <div class="relative isolate -mt-[84px] overflow-hidden bg-mist-100 pt-[84px] sm:-mt-[92px] sm:pt-[92px]">
         <img src="{{ asset('images/landing/hero-background.png') }}" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-8">
 
@@ -55,7 +54,6 @@
         </section>
     </div>
 
-    {{-- About / Emissions --}}
     <section class="bg-pine-900 py-16 sm:py-24" aria-labelledby="emissions-heading">
         <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0">
             <div class="grid items-center gap-10 lg:grid-cols-[536px_1fr] lg:gap-16">
@@ -104,7 +102,6 @@
         </div>
     </section>
 
-    {{-- Methodology --}}
     <section class="bg-white py-16 sm:py-24" aria-labelledby="methodology-heading">
         <div class="mx-auto grid w-full max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[600px_1fr] lg:gap-16 lg:px-0">
             <img
@@ -133,7 +130,6 @@
         </div>
     </section>
 
-    {{-- CTA --}}
     <section class="bg-white pb-16 sm:pb-24" aria-labelledby="cta-heading">
         <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0">
             <div class="relative flex flex-col gap-6 overflow-clip rounded-3xl bg-pine-900 px-6 py-10 sm:px-12 lg:flex-row lg:items-center lg:justify-between">

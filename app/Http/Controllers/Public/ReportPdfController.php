@@ -13,7 +13,6 @@ class ReportPdfController extends Controller
 {
     public function __invoke(CalculatorWizard $wizard): RedirectResponse|Response
     {
-        // Custom mode branch
         if ($wizard->isCustomMode()) {
             if (! $wizard->isCustomAtReview()) {
                 return redirect()->route('calculator')->with('status', 'Selesaikan ulasan terlebih dahulu.');

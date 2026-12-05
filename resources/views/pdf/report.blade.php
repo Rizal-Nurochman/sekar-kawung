@@ -136,7 +136,6 @@ if (isset($pdf) && isset($fontMetrics)) {
     @endif
 </table>
 
-{{-- 1 --}}
 <h2>1. Ringkasan Hasil</h2>
 <table class="data" cellpadding="0" cellspacing="0">
     <thead>
@@ -161,7 +160,6 @@ if (isset($pdf) && isset($fontMetrics)) {
     </tbody>
 </table>
 
-{{-- 2 --}}
 <h2>2. Rincian Perhitungan</h2>
 
 @forelse($boundaries as $idx => $boundary)
@@ -246,7 +244,6 @@ if (isset($pdf) && isset($fontMetrics)) {
     <div class="small muted" style="font-style: italic;">Tidak ada data untuk ditampilkan.</div>
 @endforelse
 
-{{-- 3 --}}
 <div class="bab-break">
 <h2>3. Sumber Faktor Emisi</h2>
 @if($sources->isNotEmpty())

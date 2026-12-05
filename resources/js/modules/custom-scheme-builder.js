@@ -95,7 +95,6 @@ export const customSchemeBuilder = (params = {}) => ({
         return filtered;
     },
 
-    // Flatten grouped result for keyboard nav + legacy filteredFor
     filteredFlatFor(uid) {
         return this.filteredGroupsFor(uid).flatMap((g) => g.activities);
     },
@@ -104,7 +103,6 @@ export const customSchemeBuilder = (params = {}) => ({
         return this.filteredFlatFor(uid);
     },
 
-    // For template: get active flat item
     activeItemFor(uid) {
         const state = this.searchStates[uid];
         if (!state) return null;
@@ -199,7 +197,6 @@ export const customSchemeBuilder = (params = {}) => ({
         row.option_id = null;
         row.unit = libItem.unit ?? '';
         row.ef = libItem.ef ?? 0;
-        // Default boolean to 0 (Tidak) when switching to boolean activity
         if (row.is_boolean) {
             row.quantity = 0;
         }

@@ -95,7 +95,6 @@ class CalculatorWizard
         if (is_array($raw)) {
             $existingCustom = is_array($raw['custom_entries'] ?? null) ? $raw['custom_entries'] : [];
             $stash = is_array($raw['custom_stash'] ?? null) ? $raw['custom_stash'] : [];
-            // If stash has data and live is empty, restore it
             if ($existingCustom === [] && $stash !== []) {
                 $existingCustom = $stash;
                 $stash = [];
@@ -184,12 +183,10 @@ class CalculatorWizard
             $sort++;
         }
 
-        // Re-sort by sort field
         usort($normalized, fn ($a, $b) => $a['sort'] <=> $b['sort']);
 
         $raw = session()->get(self::SESSION_KEY) ?? [];
         $raw['custom_entries'] = $normalized;
-        // Ensure custom flags persist
         $raw['is_custom'] = true;
         $raw['current'] = $raw['current'] ?? 0;
         $raw['entries'] = $raw['entries'] ?? [];
@@ -263,7 +260,6 @@ class CalculatorWizard
             $customEntries = is_array($raw['custom_entries'] ?? null) ? $raw['custom_entries'] : [];
         }
 
-        // When leaving custom for official, stash custom live entries
         if ($this->isCustomMode()) {
             $customStash = $customEntries;
             $customEntries = [];
@@ -367,7 +363,6 @@ class CalculatorWizard
 
         $calculation = $this->calculator->handle(['items' => $calcInput]);
 
-        // Map calc result by position (allow duplicates, so preserve order)
         $calcResults = $calculation['items'] ?? [];
         $calcTotal = (float) ($calculation['total'] ?? 0);
 
@@ -683,8 +678,6 @@ class CalculatorWizard
             ];
         })->values();
 
-        // Per-boundary cumulative scheme subtotals: within one scheme,
-        // boundary 2 includes boundary 1 (PRD progressive Cradle-to-Gate).
         $cumulativeByScheme = [];
         $boundarySections = $inventory->map(function (Boundary $boundary) use ($enriched, $stages, $total, &$cumulativeByScheme): array {
             $rows = $enriched->where(fn ($row): bool => $row['boundary'] === $boundary->description);
@@ -706,7 +699,6 @@ class CalculatorWizard
             ];
         })->values();
 
-        // Per-scheme totals
         $schemeTotals = $enriched->groupBy('scheme')->map(function ($rows, $schemeName) {
             return [
                 'name' => $schemeName,
@@ -716,7 +708,6 @@ class CalculatorWizard
             ];
         })->values();
 
-        // Per-scheme hotspots
         $hotspotByScheme = $enriched->groupBy('scheme')->map(function ($rows): ?array {
             return $rows->sortByDesc('emission')->first();
         })->toArray();

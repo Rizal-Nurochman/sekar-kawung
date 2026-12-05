@@ -356,8 +356,6 @@ class CalculatorWizard
             ];
         })->values();
 
-        // Per-boundary cumulative scheme subtotals: within one scheme,
-        // boundary 2 includes boundary 1 (PRD progressive Cradle-to-Gate).
         $cumulativeByScheme = [];
         $boundarySections = $inventory->map(function (Boundary $boundary) use ($enriched, $stages, $total, &$cumulativeByScheme): array {
             $rows = $enriched->where(fn ($row): bool => $row['boundary'] === $boundary->description);
@@ -379,7 +377,6 @@ class CalculatorWizard
             ];
         })->values();
 
-        // Per-scheme totals
         $schemeTotals = $enriched->groupBy('scheme')->map(function ($rows, $schemeName) {
             return [
                 'name' => $schemeName,
@@ -389,7 +386,6 @@ class CalculatorWizard
             ];
         })->values();
 
-        // Per-scheme hotspots
         $hotspotByScheme = $enriched->groupBy('scheme')->map(function ($rows): ?array {
             return $rows->sortByDesc('emission')->first();
         })->toArray();

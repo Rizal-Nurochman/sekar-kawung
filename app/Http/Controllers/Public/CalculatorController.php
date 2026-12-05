@@ -19,7 +19,6 @@ class CalculatorController extends Controller
         $schemes = Scheme::query()->orderBy('sort_order')->orderBy('id')->get();
         $state = $wizard->state();
 
-        // Custom mode branch
         if ($wizard->isCustomMode()) {
             $selectedSchemeId = CalculatorWizard::CUSTOM_SENTINEL;
             $isAtReview = $wizard->isCustomAtReview();
@@ -138,15 +137,12 @@ class CalculatorController extends Controller
 
     public function start(Request $request, CalculatorWizard $wizard): RedirectResponse
     {
-        // Accept both int (existing tests/clients) and string 'custom' sentinel
         $rawInput = $request->input('scheme_id');
 
-        // Normalize empty string to null
         if ($rawInput === '') {
             $rawInput = null;
         }
 
-        // Custom sentinel branch - string 'custom'
         if (is_string($rawInput) && $rawInput === CalculatorWizard::CUSTOM_SENTINEL) {
             $existingLive = $wizard->customEntries();
             $stash = $wizard->customStash();
@@ -159,16 +155,12 @@ class CalculatorController extends Controller
             return redirect()->route('calculator');
         }
 
-        // Validate as nullable integer for official schemes
         $validated = $request->validate([
             'scheme_id' => ['nullable', 'integer', 'exists:schemes,id'],
         ]);
 
         $rawSchemeId = $validated['scheme_id'] ?? null;
 
-        // Custom sentinel handling already done above - this section only handles official switch
-
-        // Official scheme: if leaving custom, stash it
         $schemeId = null;
         if ($rawSchemeId !== null && $rawSchemeId !== '') {
             $schemeId = (int) $rawSchemeId;
@@ -225,11 +217,8 @@ class CalculatorController extends Controller
 
     public function customReview(Request $request, CalculatorWizard $wizard): RedirectResponse
     {
-        // Save first if items posted alongside, then switch to review mode
         $items = $request->input('items');
         if (is_array($items) && $items !== []) {
-            // Reuse same normalization as customSave but without strict validation for quick nav
-            // Validate via CalculatorCustomRequest would be overkill here; just normalize if needed
             $wizard->saveCustomEntries($items);
         }
 
@@ -329,7 +318,6 @@ class CalculatorController extends Controller
             ];
         })->values()->all();
 
-        // For Kustom display: trim transport names to "Transport" (same EF across all transport rows, quantity x option EF)
         $flatForKustom = array_map(function (array $item): array {
             if ($this->isTransportActivity($item['description'])) {
                 $item['description'] = 'Transport';
@@ -339,10 +327,8 @@ class CalculatorController extends Controller
             return $item;
         }, $flat);
 
-        // Group by processKey, dedupe activities inside each group by normalized description
-        // After transport trim, all "Transport ke X" collapse to one "Transport" per group
         $grouped = [];
-        $seenInGroup = []; // [processKey => [normDesc => true]]
+        $seenInGroup = [];
 
         foreach ($flatForKustom as $item) {
             $pKey = $item['processKey'];
@@ -373,7 +359,6 @@ class CalculatorController extends Controller
             $grouped[$pKey]['activities'][] = $item;
         }
 
-        // Sort groups by desired order: budidaya first, then paska, benang, batik, pewarnaan
         $orderMap = [
             'mengolah tanah/media tanam' => 1,
             'pemeliharaan tanaman kapas' => 2,
@@ -389,7 +374,6 @@ class CalculatorController extends Controller
 
         $groupsList = collect($grouped)->map(function ($g) use ($orderMap): array {
             $key = $g['key'];
-            // Choose clean display name: strip "Proses " prefix for canvas headers
             $display = preg_replace('/^Proses\s+/i', '', $g['name']);
             $display = trim($display);
 
@@ -411,9 +395,6 @@ class CalculatorController extends Controller
     private function normalizeProcessKey(string $name): string
     {
         $s = strtolower(trim($name));
-        // Remove leading "proses " if present for grouping, but keep parens for warna distinction
-        // Untuk Kustom kita ingin semua warna tetap terpisah, jadi keep full lowercased
-        // Collapse "pembuatan benang – hingga jadi kain" variants with en-dash/em-dash
         $s = str_replace(['–', '—', '  '], ['-', '-', ' '], $s);
 
         return trim($s);
