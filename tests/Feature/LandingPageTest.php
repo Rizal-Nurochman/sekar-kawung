@@ -20,12 +20,17 @@ it('renders the new landing view with schemes and boundary cards', function () {
 it('shows the hero copy, navigation, and calculator call to action', function () {
     $this->seed();
 
-    $this->get('/')->assertOk()
+    $response = $this->get('/')->assertOk()
         ->assertSee('Kalkulator Jejak Karbon Produk Tekstil')
         ->assertSee('Menghitung emisi gas rumah kaca dan jejak karbon produk tekstil tradisional Indonesia untuk mendukung produksi yang lebih berkelanjutan.')
-        ->assertSee('Mulai Kalkulator Karbon')
         ->assertSee('Mulai Kenali Jejak Karbon Anda.')
         ->assertSee('Mulai Menghitung');
+
+    preg_match('~<section[^>]+aria-labelledby="landing-hero-heading"[^>]*>(.*?)</section>~s', $response->getContent(), $hero);
+
+    expect($hero[1] ?? '')->toContain('Gekiori oleh Sekar Kawung', 'Kalkulator Jejak Karbon Produk Tekstil')
+        ->toContain('href="'.route('calculator').'"', '>Mulai Kalkulator</a>')
+        ->toContain('href="'.route('methodology').'"', '>Lihat Metodologi</a>');
 });
 
 it('does not leak old design components into the landing', function () {
@@ -113,4 +118,14 @@ it('renders a boundary image on the about page when it is set', function () {
 it('serves the remaining separate routes', function () {
     $this->get('/calculator')->assertOk()->assertSee('Kalkulator Publik');
     $this->get('/about')->assertOk()->assertSee('Tentang');
+});
+
+it('links to the Sekar Kawung website after the calculator in both navigation menus', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    foreach (['Navigasi utama', 'Navigasi seluler'] as $label) {
+        preg_match('~<nav\b[^>]*aria-label="'.$label.'"[^>]*>(.*?)</nav>~s', $html, $navigation);
+
+        expect($navigation[1] ?? '')->toMatch('~>Kalkulator Publik</a>\s*<a href="https://sekarkawung\.com"[^>]*>Sekar Kawung</a>~');
+    }
 });

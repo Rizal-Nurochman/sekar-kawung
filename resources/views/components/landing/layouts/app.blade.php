@@ -146,15 +146,16 @@
     <div class="sticky top-3 z-40 bg-transparent px-4 sm:top-4 sm:px-6">
         <header x-data="navigation" class="relative mx-auto w-full max-w-[1200px]">
             <nav class="flex items-center justify-between rounded-full border border-white/65 bg-white/70 px-4 py-2 shadow-[0_10px_28px_0_rgba(0,53,36,0.16)] backdrop-blur-[14px] sm:px-6" aria-label="Navigasi utama">
-                <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="Sekar Kawung beranda">
-                    <img src="{{ asset('images/landing/nav-logo.png') }}" alt="Logo Sekar Kawung" width="500" height="222" class="block aspect-[500/222] h-10 w-auto max-w-full shrink-0 object-contain sm:h-12" decoding="async" fetchpriority="high">
+                <a href="{{ route('home') }}" class="flex h-10 shrink-0 items-center sm:h-12" aria-label="Gekiori oleh Sekar Kawung — Beranda">
+                    <img src="{{ asset('images/landing/navbar-gekiori-lockup.png') }}" alt="" width="1059" height="220" class="block aspect-[1059/220] h-7 w-auto max-w-full object-contain sm:h-8" decoding="async" fetchpriority="high">
                 </a>
 
-                <div class="hidden items-center gap-10 text-base leading-6 text-pine-900 md:flex">
+                <div class="hidden items-center gap-3 whitespace-nowrap text-base leading-6 text-pine-900 md:flex lg:gap-10">
                     <a href="{{ route('home') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('home') ? 'font-bold' : 'font-normal' }}">Beranda</a>
                     <a href="{{ route('about') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('about') ? 'font-bold' : 'font-normal' }}">Tentang</a>
                     <a href="{{ route('methodology') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('methodology') ? 'font-bold' : 'font-normal' }}">Metodologi</a>
                     <a href="{{ route('calculator') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('calculator') ? 'font-bold' : 'font-normal' }}">Kalkulator Publik</a>
+                    <a href="https://sekarkawung.com" class="tracking-normal transition-colors hover:text-sage-600">Sekar Kawung</a>
                 </div>
 
                 <div class="flex items-center md:hidden">
@@ -171,6 +172,7 @@
                     <a href="{{ route('about') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Tentang</a>
                     <a href="{{ route('methodology') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Metodologi</a>
                     <a href="{{ route('calculator') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Kalkulator Publik</a>
+                    <a href="https://sekarkawung.com" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Sekar Kawung</a>
                 </nav>
             </div>
         </header>
@@ -184,7 +186,10 @@
         <div class="mx-auto w-full max-w-300 px-4 pb-12 pt-16 sm:px-6 lg:px-0">
             <div class="flex flex-col gap-12 lg:flex-row lg:gap-12">
                 <div class="flex-1">
-                    <img src="{{ asset('images/landing/footer-logo.png') }}" alt="Logo Sekar Kawung" width="1882" height="836" class="block aspect-[1882/836] h-10 w-auto max-w-full shrink-0 object-contain" decoding="async" loading="lazy">
+                    <div class="flex max-w-full items-center gap-2">
+                        <img src="{{ asset('images/landing/gekiori-mark.png') }}" alt="Logo Gekiori" width="512" height="512" class="block size-12 shrink-0 object-contain" decoding="async" loading="lazy">
+                        <img src="{{ asset('images/landing/footer-logo.png') }}" alt="Logo Sekar Kawung" width="1882" height="836" class="block aspect-[1882/836] h-12 w-auto max-w-full shrink-0 object-contain" decoding="async" loading="lazy">
+                    </div>
                     <p class="mt-4 max-w-[360px] text-[15px] leading-6 text-sage-muted">
                         Inovasi katalog dan alat kalkulasi karbon terkini untuk percepatan industri tekstil hijau yang ramah lingkungan.
                     </p>
