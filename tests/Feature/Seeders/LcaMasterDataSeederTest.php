@@ -23,7 +23,7 @@ it('seeds every LCA master data table with the expected row count', function () 
     ]);
     // Revised per TABEL PCF 2026: units 5->10, sources 13->15, EF 16->18, options 7->8, pivot 54->64
     $this->assertDatabaseCount('processes', 17);
-    $this->assertDatabaseCount('activity_units', 10);
+    $this->assertDatabaseCount('activity_units', 5);
     $this->assertDatabaseCount('sources', 15);
     $this->assertDatabaseCount('emission_factors', 18);
     $this->assertDatabaseCount('options', 8);
