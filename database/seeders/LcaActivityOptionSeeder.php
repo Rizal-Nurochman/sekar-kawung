@@ -15,7 +15,7 @@ class LcaActivityOptionSeeder extends Seeder
     /**
      * @var array<int, int>
      */
-    private const array TRANSPORT_OPTION_IDS = [1, 2, 3, 4, 5];
+    private const array TRANSPORT_OPTION_IDS = [1, 2, 3, 4, 5, 8];
 
     /**
      * @var array<int, int>

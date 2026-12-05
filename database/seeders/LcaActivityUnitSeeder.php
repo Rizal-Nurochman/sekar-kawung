@@ -16,6 +16,11 @@ class LcaActivityUnitSeeder extends Seeder
         ['id' => 6, 'unit_name' => 'kWh'],
         ['id' => 8, 'unit_name' => 'km'],
         ['id' => 10, 'unit_name' => 'Liter bensin'],
+        ['id' => 11, 'unit_name' => 'kg pupuk agregat'],
+        ['id' => 12, 'unit_name' => 'kg pestisida organik'],
+        ['id' => 13, 'unit_name' => 'kg malam (paraffin wax)'],
+        ['id' => 14, 'unit_name' => 'kg LPG'],
+        ['id' => 15, 'unit_name' => 'kg kayu bakar'],
     ];
 
     public function run(): void

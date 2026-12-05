@@ -13,13 +13,13 @@ class LcaSourceSeeder extends Seeder
     private const array SOURCES = [
         [
             'id' => 1,
-            'title' => 'IPCC 2019',
-            'link_reference' => 'https://www.ipcc-nggip.iges.or.jp/public/2019rf/pdf/4_Volume4/19R_V4_Ch11_Soils_N2O_CO2.pdf',
+            'title' => 'IPCC 2019, Ucaroglu (2024) & Hillabs (2026)',
+            'link_reference' => "https://www.ipcc-nggip.iges.or.jp/?secure_file=2770&_wpnonce=a1f4904a8e#page=13\nhttps://link.springer.com/article/10.1007/s11270-024-07142-0\nhttps://umaine.edu/soiltestinglab/wp-content/uploads/sites/227/2016/07/Compost-Report-Interpretation-Guide.pdf",
         ],
         [
             'id' => 2,
-            'title' => 'HONG KONG GREEN ORGANISATION CERTIFICATION',
-            'link_reference' => 'https://www.hkgoc.gov.hk/uploads/2023%20CRC-Type%20III-Guidebook_Eng.pdf',
+            'title' => 'WRI Indonesia (2021)',
+            'link_reference' => 'https://wri-indonesia.org/sites/default/files/Indonesia%20Zero%20Emissions%20Application%20%28EMISI%29-%20Methodology%20for%20Calculating%20Individual%20Emissions%20from%20Goods%20Deliveries%2C%20and%20Marine%20and%20Aviation%20Transport%20v5.pdf',
         ],
         [
             'id' => 3,
@@ -39,7 +39,7 @@ class LcaSourceSeeder extends Seeder
         [
             'id' => 6,
             'title' => 'Keputusan Menteri Energi dan Sumber Daya Mineral Republik Indonesia Nomor 163.K/HK.02/MEM.S/2021',
-            'link_reference' => null,
+            'link_reference' => 'https://jdih.esdm.go.id/common/dokumen-external/Kepmen%20ESDM%20No.%20163.K_HK.02-MEM.S-2021.pdf',
         ],
         [
             'id' => 7,
@@ -49,17 +49,17 @@ class LcaSourceSeeder extends Seeder
         [
             'id' => 8,
             'title' => 'WRI Indonesia (2021)',
-            'link_reference' => 'https://wri-indonesia.org/id/publikasi/aplikasi-nol-emisi-indonesia-emisi-metode-penghitungan-emisi-dari-transportasi-dan?utm_source=chatgpt.com',
+            'link_reference' => 'https://wri-indonesia.org/sites/default/files/Indonesia%20Zero%20Emissions%20Application%20%28EMISI%29-%20Methodology%20for%20Calculating%20Individual%20Emissions%20from%20Goods%20Deliveries%2C%20and%20Marine%20and%20Aviation%20Transport%20v5.pdf',
         ],
         [
             'id' => 9,
             'title' => 'WRI Indonesia (2021)',
-            'link_reference' => 'https://wri-indonesia.org/en/publications/indonesia-zero-emissions-application-emisi-methodology-calculating-individual-0?__cf_chl_rt_tk=KDI86GyBA4Rpx1W3novqrRU.HLlgZGYf9FwI7yPCTLM-1794844870-1.0.1.1-aZibRkTqZLndMdx1VNCFLnnAGApnw4uIKThXvzD4LPI',
+            'link_reference' => 'https://wri-indonesia.org/sites/default/files/Indonesia%20Zero%20Emissions%20Application%20%28EMISI%29-%20Methodology%20for%20Calculating%20Individual%20Emissions%20from%20Goods%20Deliveries%2C%20and%20Marine%20and%20Aviation%20Transport%20v5.pdf',
         ],
         [
             'id' => 10,
             'title' => 'WRI Indonesia (2021)',
-            'link_reference' => 'https://wri-indonesia.org/sites/default/files/Indonesia_Zero_Emissions_Application_EMISI_Methodology_for_Calculating.pdf',
+            'link_reference' => 'https://wri-indonesia.org/sites/default/files/Indonesia%20Zero%20Emissions%20Application%20%28EMISI%29-%20Methodology%20for%20Calculating%20Individual%20Emissions%20from%20Goods%20Deliveries%2C%20and%20Marine%20and%20Aviation%20Transport%20v5.pdf',
         ],
         [
             'id' => 11,
@@ -69,12 +69,22 @@ class LcaSourceSeeder extends Seeder
         [
             'id' => 12,
             'title' => 'WRI Indonesia (2020)',
-            'link_reference' => null,
+            'link_reference' => 'https://wri-indonesia.org/sites/default/files/TN_Indonesia%20Zero%20Emissions%20Application%20%28EMISI%29.pdf',
         ],
         [
             'id' => 13,
             'title' => 'Survei Lapangan Tuban (Bu Samiun, Bu Uswatun) & WRI Indonesia (2021)',
-            'link_reference' => 'https://wri-indonesia.org/sites/default/files/Indonesia_Zero_Emissions_Application_EMISI_Methodology_for_Calculating.pdf',
+            'link_reference' => 'https://wri-indonesia.org/sites/default/files/Indonesia%20Zero%20Emissions%20Application%20%28EMISI%29-%20Methodology%20for%20Calculating%20Individual%20Emissions%20from%20Goods%20Deliveries%2C%20and%20Marine%20and%20Aviation%20Transport%20v5.pdf',
+        ],
+        [
+            'id' => 14,
+            'title' => 'IPCC Volume 2 Chapter 2 (2006)',
+            'link_reference' => 'https://archive.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_2_Ch2_Stationary_Combustion.pdf',
+        ],
+        [
+            'id' => 15,
+            'title' => 'IPCC Volume 2 Chapter 2 (2006) & European Union (2023)',
+            'link_reference' => "https://archive.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_2_Ch2_Stationary_Combustion.pdf\nhttps://eur-lex.europa.eu/legal-content/EN/TXT/?qid=1789333022459&uri=CELEX:02023R1773-20241031",
         ],
     ];
 

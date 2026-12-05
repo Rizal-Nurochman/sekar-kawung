@@ -236,12 +236,13 @@ it('splits the review total and hotspot per scheme', function () {
     expect(substr_count($response->getContent(), 'Kontribusi terbesar'))->toBe(2);
 });
 
-it('counts zero-emission rows correctly: blank stays unfilled, tosa and heritage count as filled but emit nothing', function () {
+it('counts zero-emission rows correctly: blank stays unfilled, cart and heritage count as filled but emit nothing', function () {
     [, $boundary, $process] = publicCalculatorContext();
 
-    $tosa = Option::factory()->withoutEmissionFactor()->withoutUnit()->create(['description' => 'Tosa']);
+    // Tosa is now quantified (0.815) after revision, so use a custom unquantified option for testing zero-emission handling
+    $cart = Option::factory()->withoutEmissionFactor()->withoutUnit()->create(['description' => 'Gerobak Manual']);
     $transport = Activity::factory()->withoutEmissionFactor()->withoutUnit()->create(['process_id' => $process->id]);
-    $transport->options()->attach($tosa->id);
+    $transport->options()->attach($cart->id);
     $heritage = Activity::factory()->withoutEmissionFactor()->withoutUnit()->create(['process_id' => $process->id]);
     $blank = Activity::factory()->withoutEmissionFactor()->withoutUnit()->create(['process_id' => $process->id]);
 
@@ -251,7 +252,7 @@ it('counts zero-emission rows correctly: blank stays unfilled, tosa and heritage
         'boundary_id' => $boundary->id,
         'direction' => 'next',
         'items' => [
-            ['activity_id' => $transport->id, 'option_id' => $tosa->id, 'quantity' => 5],
+            ['activity_id' => $transport->id, 'option_id' => $cart->id, 'quantity' => 5],
             ['activity_id' => $heritage->id, 'option_id' => null, 'quantity' => 9],
             ['activity_id' => $blank->id, 'option_id' => null, 'quantity' => null],
         ],
