@@ -68,7 +68,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('reports/{report}/pdf', [AdminReportPdfController::class, '__invoke'])->name('reports.pdf');
         Route::post('reports/{report}/activate', [ActiveReportController::class, 'store'])->name('reports.activate');
         Route::delete('reports/{report}/activate', [ActiveReportController::class, 'destroy'])->name('reports.deactivate');
-        Route::prefix('config')->name('config.')->group(function (): void {
+        Route::prefix('config')->name('config.')->middleware('superadmin')->group(function (): void {
             Route::get('/', [ConfigController::class, 'index'])->name('index');
             Route::resource('schemes', SchemeController::class)->except(['show']);
             Route::resource('boundaries', BoundaryController::class)->except(['show']);

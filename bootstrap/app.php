@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureSuperadmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
         } elseif ($proxies === null) {
             $middleware->trustProxies(at: '*');
         }
+
+        $middleware->alias([
+            'superadmin' => EnsureSuperadmin::class,
+        ]);
 
         $middleware->redirectGuestsTo('/admin/login');
         $middleware->redirectUsersTo('/admin');

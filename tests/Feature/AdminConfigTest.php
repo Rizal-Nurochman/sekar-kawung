@@ -33,7 +33,7 @@ uses(RefreshDatabase::class);
  */
 beforeEach(function (): void {
     if (! Route::has('admin.config.schemes.index')) {
-        Route::middleware(['web', 'auth'])->prefix('admin/config')->name('admin.config.')->group(function (): void {
+        Route::middleware(['web', 'auth', 'superadmin'])->prefix('admin/config')->name('admin.config.')->group(function (): void {
             Route::get('/', [ConfigController::class, 'index'])->name('index');
             Route::resource('schemes', SchemeController::class)->except(['show']);
             Route::resource('boundaries', BoundaryController::class)->except(['show']);
@@ -53,13 +53,45 @@ beforeEach(function (): void {
         Route::getRoutes()->refreshNameLookups();
     }
 
-    $this->user = User::factory()->create();
+    $this->user = User::factory()->superadmin()->create();
 });
 
 it('redirects guests away from config pages', function (): void {
     $this->get(route('admin.config.schemes.index'))->assertRedirect('/admin/login');
     $this->get(route('admin.config.sources.create'))->assertRedirect('/admin/login');
     $this->get(route('admin.config.index'))->assertRedirect('/admin/login');
+});
+
+it('returns 404 for admin role on config routes', function (): void {
+    $admin = User::factory()->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.config.schemes.index'))
+        ->assertNotFound();
+
+    $this->actingAs($admin)
+        ->get(route('admin.config.index'))
+        ->assertNotFound();
+});
+
+it('allows superadmin role on config routes', function (): void {
+    $superadmin = User::factory()->superadmin()->create();
+
+    $this->actingAs($superadmin)
+        ->get(route('admin.config.schemes.index'))
+        ->assertOk();
+});
+
+it('allows admin role on dashboard and non-config admin routes', function (): void {
+    $admin = User::factory()->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk();
+
+    $this->actingAs($admin)
+        ->get(route('admin.reports.index'))
+        ->assertOk();
 });
 
 it('creates the full master chain through config endpoints', function (): void {

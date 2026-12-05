@@ -67,7 +67,7 @@ it('renders new boundaries and keeps photos with the right cards after a reorder
     Boundary::findOrFail(1)->forceFill(['sort_order' => 5, 'image_path' => 'boundaries/gedog.webp'])->save();
     Boundary::findOrFail(2)->forceFill(['sort_order' => 0, 'image_path' => 'boundaries/batik.webp'])->save();
     $scheme = Scheme::factory()->create();
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->superadmin()->create())
         ->post(route('admin.config.boundaries.store'), [
             'scheme_id' => $scheme->id,
             'description' => 'Penenunan kain serat baru',
