@@ -4,16 +4,6 @@ use App\Http\Controllers\Admin\ActiveReportController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BoundaryImageController;
 use App\Http\Controllers\Admin\CalculatorController as AdminCalculatorController;
-use App\Http\Controllers\Admin\Config\ActivityController;
-use App\Http\Controllers\Admin\Config\ActivityOptionController;
-use App\Http\Controllers\Admin\Config\ActivityUnitController;
-use App\Http\Controllers\Admin\Config\BoundaryController;
-use App\Http\Controllers\Admin\Config\ConfigController;
-use App\Http\Controllers\Admin\Config\EmissionFactorController;
-use App\Http\Controllers\Admin\Config\OptionController;
-use App\Http\Controllers\Admin\Config\ProcessController;
-use App\Http\Controllers\Admin\Config\SchemeController;
-use App\Http\Controllers\Admin\Config\SourceController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReportPdfController as AdminReportPdfController;
@@ -23,6 +13,16 @@ use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\CalculatorController as PublicCalculatorController;
 use App\Http\Controllers\Public\ReportPdfController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\Superadmin\ActivityController as SuperadminActivityController;
+use App\Http\Controllers\Superadmin\ActivityOptionController as SuperadminActivityOptionController;
+use App\Http\Controllers\Superadmin\ActivityUnitController as SuperadminActivityUnitController;
+use App\Http\Controllers\Superadmin\BoundaryController as SuperadminBoundaryController;
+use App\Http\Controllers\Superadmin\DashboardController as SuperadminDashboardController;
+use App\Http\Controllers\Superadmin\EmissionFactorController as SuperadminEmissionFactorController;
+use App\Http\Controllers\Superadmin\OptionController as SuperadminOptionController;
+use App\Http\Controllers\Superadmin\ProcessController as SuperadminProcessController;
+use App\Http\Controllers\Superadmin\SchemeController as SuperadminSchemeController;
+use App\Http\Controllers\Superadmin\SourceController as SuperadminSourceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -57,7 +57,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
     Route::middleware('auth')->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
-        Route::resource('boundary-images', BoundaryImageController::class)->only(['index', 'update', 'destroy'])->parameters(['boundary-images' => 'boundary']);
+        Route::resource('boundary-images', BoundaryImageController::class)->only(['index', 'update', 'destroy'])->middleware('admin')->parameters(['boundary-images' => 'boundary']);
         Route::get('/kalkulator', [AdminCalculatorController::class, 'edit'])->name('calculator.edit');
         Route::post('/kalkulator/mulai', [AdminCalculatorController::class, 'start'])->name('calculator.start');
         Route::post('/kalkulator/langkah', [AdminCalculatorController::class, 'step'])->name('calculator.step');
@@ -68,19 +68,20 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('reports/{report}/pdf', [AdminReportPdfController::class, '__invoke'])->name('reports.pdf');
         Route::post('reports/{report}/activate', [ActiveReportController::class, 'store'])->name('reports.activate');
         Route::delete('reports/{report}/activate', [ActiveReportController::class, 'destroy'])->name('reports.deactivate');
-        Route::prefix('config')->name('config.')->middleware('superadmin')->group(function (): void {
-            Route::get('/', [ConfigController::class, 'index'])->name('index');
-            Route::resource('schemes', SchemeController::class)->except(['show']);
-            Route::resource('boundaries', BoundaryController::class)->except(['show']);
-            Route::resource('processes', ProcessController::class)->except(['show']);
-            Route::resource('activities', ActivityController::class)->except(['show']);
-            Route::resource('activity-units', ActivityUnitController::class)->except(['show'])->parameters(['activity-units' => 'activityUnit']);
-            Route::resource('sources', SourceController::class)->except(['show']);
-            Route::resource('emission-factors', EmissionFactorController::class)->except(['show'])->parameters(['emission-factors' => 'emissionFactor']);
-            Route::resource('options', OptionController::class)->except(['show']);
-            Route::get('activities/{activity}/options/edit', [ActivityOptionController::class, 'edit'])->name('activity-options.edit');
-            Route::put('activities/{activity}/options', [ActivityOptionController::class, 'update'])->name('activity-options.update');
-        });
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     });
+});
+
+Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'superadmin'])->group(function (): void {
+    Route::get('/', [SuperadminDashboardController::class, 'index'])->name('dashboard');
+    Route::resource('schemes', SuperadminSchemeController::class)->except(['show']);
+    Route::resource('boundaries', SuperadminBoundaryController::class)->except(['show']);
+    Route::resource('processes', SuperadminProcessController::class)->except(['show']);
+    Route::resource('activities', SuperadminActivityController::class)->except(['show']);
+    Route::resource('activity-units', SuperadminActivityUnitController::class)->except(['show'])->parameters(['activity-units' => 'activityUnit']);
+    Route::resource('sources', SuperadminSourceController::class)->except(['show']);
+    Route::resource('emission-factors', SuperadminEmissionFactorController::class)->except(['show'])->parameters(['emission-factors' => 'emissionFactor']);
+    Route::resource('options', SuperadminOptionController::class)->except(['show']);
+    Route::get('activities/{activity}/options/edit', [SuperadminActivityOptionController::class, 'edit'])->name('activity-options.edit');
+    Route::put('activities/{activity}/options', [SuperadminActivityOptionController::class, 'update'])->name('activity-options.update');
 });

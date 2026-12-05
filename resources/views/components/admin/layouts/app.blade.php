@@ -5,8 +5,6 @@
 ])
 
 @php
-    // Konfigurasi is temporarily hidden from the navigation; its routes stay
-    // registered so the screens remain reachable by URL.
     $navigation = [
         'Kerja' => [
             ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'layout-dashboard'],
