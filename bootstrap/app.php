@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureSuperadmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,11 +26,24 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         $middleware->alias([
+            'admin' => EnsureAdmin::class,
             'superadmin' => EnsureSuperadmin::class,
         ]);
 
         $middleware->redirectGuestsTo('/admin/login');
-        $middleware->redirectUsersTo('/admin');
+        $middleware->redirectUsersTo(function (): string {
+            $user = request()->user();
+
+            if ($user && $user->isSuperadmin()) {
+                if (Route::has('superadmin.dashboard')) {
+                    return route('superadmin.dashboard');
+                }
+
+                return '/superadmin';
+            }
+
+            return '/admin';
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

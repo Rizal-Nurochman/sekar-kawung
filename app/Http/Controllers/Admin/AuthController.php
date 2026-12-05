@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -21,6 +22,16 @@ class AuthController extends Controller
         $validated = $request->safe()->only(['email', 'password']);
 
         if ($authenticate->handle($validated, true)) {
+            $user = auth()->user();
+
+            if ($user && $user->isSuperadmin()) {
+                $target = Route::has('superadmin.dashboard')
+                    ? route('superadmin.dashboard')
+                    : '/superadmin';
+
+                return redirect()->intended($target);
+            }
+
             return redirect()->intended(route('admin.dashboard'));
         }
 

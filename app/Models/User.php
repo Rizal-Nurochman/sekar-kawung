@@ -30,4 +30,9 @@ class User extends Authenticatable
     {
         return $this->role === UserRole::Superadmin;
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
 }
