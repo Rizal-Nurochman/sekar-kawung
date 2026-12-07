@@ -23,7 +23,7 @@ function aboutReport(Boundary $reportBoundary, Activity $activity, float $quanti
     ]);
 }
 
-it('shows the saved subtotal for each scope from the most recent report', function () {
+it('shows the saved subtotal for each scope from the active report', function () {
     $this->seed(LcaMasterDataSeeder::class);
     $cloth = Boundary::findOrFail(1);
     $batik = Boundary::findOrFail(2);
@@ -39,10 +39,19 @@ it('shows the saved subtotal for each scope from the most recent report', functi
     $this->get('/about')->assertSeeText('45 kg CO₂e')->assertSeeText('25 kg CO₂e')
         ->assertDontSeeText('70 kg CO₂e');
 
-    aboutReport($batik, $clothActivity, 9);
-    $old->update(['is_active' => true]);
-    $this->get('/about')->assertSeeText('22,5 kg CO₂e')->assertSeeText('0 kg CO₂e')
-        ->assertDontSeeText('45 kg CO₂e')->assertDontSeeText('25 kg CO₂e')->assertSee('Data belum tersedia');
+    $new = aboutReport($batik, $clothActivity, 9);
+    $this->get('/about')->assertSeeText('22,5 kg CO₂e');
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.reports.activate', $old))->assertRedirect();
+    expect($new->fresh()->is_active)->toBeFalse();
+
+    $this->get('/about')->assertSeeText('45 kg CO₂e')->assertSeeText('25 kg CO₂e')
+        ->assertDontSeeText('22,5 kg CO₂e')->assertDontSeeText('70 kg CO₂e');
+
+    $this->delete(route('admin.reports.deactivate', $old))->assertRedirect();
+    $this->get('/about')->assertSeeText('0 kg CO₂e')->assertSee('Data belum tersedia')
+        ->assertDontSeeText('45 kg CO₂e')->assertDontSeeText('22,5 kg CO₂e');
 });
 
 it('distinguishes a quantified zero from a zero shown for missing data', function () {
