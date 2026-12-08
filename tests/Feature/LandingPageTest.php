@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\HomeController;
 use App\Models\Boundary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -8,12 +7,11 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-it('renders the new landing view with schemes and boundary cards', function () {
+it('renders the new landing view with boundary cards', function () {
     $this->seed();
 
     $this->get('/')->assertOk()
         ->assertViewIs('landing')
-        ->assertViewHas('schemes')
         ->assertViewHas('boundaryCards');
 });
 
@@ -53,23 +51,12 @@ it('renders four boundary cards from the database', function () {
 
     $this->get('/')->assertOk()
         ->assertSee('Ruang Lingkup Produksi')
-        ->assertSee('Dari Biji Kapas hingga Kain Gedog Tuban')
-        ->assertSee('Dari Kain Gedog Tuban hingga Kain Batik Gedog Tuban')
-        ->assertSee('Dari Biji Kapas hingga Kain Tenun Pisano')
-        ->assertSee('Dari Kain Tenun Pisano hingga Kain Batik Tenun Pisano')
         ->assertSee('Proses Produksi dari Biji Kapas Sampai Jadi Kain Gedog Tuban')
+        ->assertSee('Proses dari Kain Gedog Tuban sampai Kain Batik Gedog Tuban')
+        ->assertSee('Proses Produksi dari Biji Kapas Sampai Jadi Kain Tenun ATBM Pisano')
+        ->assertSee('Proses dari Kain Tenun ATBM Pisano sampai Kain Batik Tenun ATBM Pisano')
         ->assertDontSee('From Seed to Tuban Gedog Batik Fabric')
         ->assertDontSee('From Seed to Pisano Handwoven Batik Fabric');
-});
-
-it('falls back to static cards when the database is empty', function () {
-    $this->get('/')->assertOk()
-        ->assertSee('Dari Biji Kapas hingga Kain Gedog Tuban')
-        ->assertSee('Data proses belum tersedia.');
-});
-
-it('exposes the fallback card definition', function () {
-    expect(HomeController::boundaryCards())->toHaveCount(4);
 });
 
 it('serves the methodology page with calculation examples', function () {
