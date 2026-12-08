@@ -23,8 +23,12 @@ class AboutController extends Controller
             ->select('boundaries.*')
             ->get();
 
-        $latestReport = SustainabilityReport::query()->with('items.activity.process')->latest('id')->first();
-        $itemsByBoundary = $latestReport?->items->groupBy(fn ($item) => $item->reportBoundaryId()) ?? collect();
+        $activeReport = SustainabilityReport::query()
+            ->with('items.activity.process')
+            ->where('is_active', true)
+            ->latest('id')
+            ->first();
+        $itemsByBoundary = $activeReport?->items->groupBy(fn ($item) => $item->reportBoundaryId()) ?? collect();
 
         $cards = $storedBoundaries->map(function (Boundary $boundary, int $index) use ($itemsByBoundary): array {
             $items = $itemsByBoundary->get($boundary->id, collect());
