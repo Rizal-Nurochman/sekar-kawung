@@ -35,19 +35,19 @@
         <div class="mx-auto grid w-full max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[600px_520px] lg:gap-20 lg:px-0">
             <div class="space-y-6">
                 <h2 id="report-heading" class="text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-[40px] sm:leading-[48px]">Apa Itu Laporan Jejak Karbon Produk?</h2>
-                <p class="text-lg leading-[30px] lg:text-justify">Laporan Jejak Karbon Produk (Product Carbon Footprint/PCF Report) menyajikan estimasi total emisi gas rumah kaca (GRK) yang terkait dengan suatu produk tekstil berdasarkan batas sistem dan metode perhitungan yang telah ditetapkan.</p>
-                <p class="text-lg leading-[30px] lg:text-justify">Hasil perhitungan dinyatakan dalam satuan ekuivalen karbon dioksida (CO₂e). Laporan ini membantu pengguna memahami besarnya jejak karbon produk, mengenali sumber emisi utama, serta mengevaluasi peluang pengurangan emisi dalam proses produksi.</p>
+                <p class="text-base leading-[30px] lg:text-justify">Laporan Jejak Karbon Produk (Product Carbon Footprint/PCF Report) menyajikan estimasi total emisi gas rumah kaca (GRK) yang terkait dengan suatu produk tekstil berdasarkan batas sistem dan metode perhitungan yang telah ditetapkan.</p>
+                <p class="text-base leading-[30px] lg:text-justify">Hasil perhitungan dinyatakan dalam satuan ekuivalen karbon dioksida (CO₂e). Laporan ini membantu pengguna memahami besarnya jejak karbon produk, mengenali sumber emisi utama, serta mengevaluasi peluang pengurangan emisi dalam proses produksi.</p>
             </div>
             <div>
                 <h3 class="text-2xl font-bold leading-8">Cakupan Laporan</h3>
-                <ul class="mt-6 space-y-4 text-lg leading-[30px]">
+                <ul class="mt-6 space-y-4 text-base leading-[30px]">
                     <li class="flex gap-[14px]"><span aria-hidden="true">1.</span><span>Deskripsi produk dan jumlah produk yang dinilai.</span></li>
                     <li class="flex gap-[14px]"><span aria-hidden="true">2.</span><span>Batas sistem dan tahapan produksi yang diperhitungkan.</span></li>
                     <li class="flex gap-[14px]"><span aria-hidden="true">3.</span><span>Data aktivitas dan faktor emisi yang digunakan.</span></li>
                     <li class="flex gap-[14px]"><span aria-hidden="true">4.</span><span>Total estimasi emisi GRK dan rincian kontribusi setiap aktivitas.</span></li>
                     <li class="flex gap-[14px]"><span aria-hidden="true">5.</span><span>Sumber data, asumsi, dan keterbatasan perhitungan.</span></li>
                 </ul>
-                <p class="mt-6 text-base italic leading-6">Emisi per unit produk ditampilkan apabila jumlah produk dan satuan yang digunakan telah ditetapkan dengan jelas.</p>
+                <p class="mt-6 text-sm italic leading-6">Emisi per unit produk ditampilkan apabila jumlah produk dan satuan yang digunakan telah ditetapkan dengan jelas.</p>
             </div>
         </div>
     </section>
@@ -55,7 +55,7 @@
     <section class="bg-white pb-20 pt-8 text-pine-900" aria-labelledby="boundaries-heading" x-data="aboutReport(@js($reportModalData))">
         <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0">
             <h2 id="boundaries-heading" class="text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-[40px] sm:leading-[48px]">{{ count($boundaries) === 4 ? 'Empat Ruang Lingkup Produksi' : 'Ruang Lingkup Produksi' }}</h2>
-            <p class="mt-5 text-lg leading-[30px]">Ruang lingkup produksi menentukan kegiatan mana yang disertakan dalam perhitungan jejak karbon serta di mana penilaian dimulai dan berakhir. Setiap ruang lingkup memiliki rangkaian kegiatannya sendiri.</p>
+            <p class="mt-5 text-base leading-[30px]">Ruang lingkup produksi menentukan kegiatan mana yang disertakan dalam perhitungan jejak karbon serta di mana penilaian dimulai dan berakhir. Setiap ruang lingkup memiliki rangkaian kegiatannya sendiri.</p>
 
             <div class="mt-8 grid gap-6 lg:grid-cols-2">
                 @foreach ($boundaries as $boundary)
