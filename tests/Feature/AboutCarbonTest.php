@@ -70,18 +70,19 @@ it('renders new boundaries and keeps photos with the right cards after a reorder
     $this->actingAs(User::factory()->superadmin()->create())
         ->post(route('superadmin.schemes.boundaries.store', $scheme), [
             'description' => 'Penenunan kain serat baru',
-            'about_title' => 'Kain Serat Baru',
-            'about_scope' => 'Dari Benang hingga Kain',
             'about_summary' => 'Penenunan kain di lokakarya.',
         ])->assertSessionHasNoErrors()->assertRedirect();
 
-    $cards = collect($this->get('/about')->assertOk()
-        ->assertSee('Kain Serat Baru')->assertSee('Dari Benang hingga Kain')
-        ->assertSee('Penenunan kain di lokakarya.')->viewData('boundaries'))->keyBy('title');
+    $response = $this->get('/about')->assertOk()
+        ->assertSee('Penenunan kain serat baru')->assertSee('Penenunan kain di lokakarya.');
+
+    /** @var array<int, array{title: string, image_url: ?string}> $boundaries */
+    $boundaries = $response->viewData('boundaries');
+    $cards = collect($boundaries)->keyBy('title');
 
     expect($cards)->toHaveCount(5)
-        ->and($cards['Kain Gedog Tuban']['image_url'])->toEndWith('/storage/boundaries/gedog.webp')
-        ->and($cards['Kain Batik Gedog Tuban']['image_url'])->toEndWith('/storage/boundaries/batik.webp');
+        ->and($cards['Proses Produksi dari Biji Kapas Sampai Jadi Kain Gedog Tuban']['image_url'])->toEndWith('/storage/boundaries/gedog.webp')
+        ->and($cards['Proses dari Kain Gedog Tuban sampai Kain Batik Gedog Tuban']['image_url'])->toEndWith('/storage/boundaries/batik.webp');
 });
 
 it('keeps the original scope when an activity moves after calculation', function () {

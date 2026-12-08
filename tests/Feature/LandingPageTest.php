@@ -81,10 +81,12 @@ it('serves the methodology page with calculation examples', function () {
 });
 
 it('shows each production boundary with its own scope on the about page', function () {
+    $this->seed();
+
     $this->get('/about')->assertOk()
         ->assertSee('Empat Ruang Lingkup Produksi')
-        ->assertSee('Dari Biji Kapas hingga Kain')
-        ->assertSee('Dari Kain hingga Kain Batik')
+        ->assertSee('Proses Produksi dari Biji Kapas Sampai Jadi Kain Gedog Tuban')
+        ->assertSee('Proses dari Kain Gedog Tuban sampai Kain Batik Gedog Tuban')
         ->assertDontSee('From Seed to Finished Fabric');
 });
 
@@ -108,11 +110,13 @@ it('renders a boundary image on the about page when it is set', function () {
     $boundary->image_path = $storedPath;
     $boundary->save();
 
+    $description = $boundary->description;
+
     $this->get('/about')->assertOk()
         ->assertSee('Empat Ruang Lingkup Produksi')
-        ->assertSee('Kain Gedog Tuban')
+        ->assertSee($description)
         ->assertSee('/storage/boundaries/', false)
-        ->assertSee('alt="Kain Gedog Tuban"', false);
+        ->assertSee('alt="'.e($description).'"', false);
 });
 
 it('serves the remaining separate routes', function () {

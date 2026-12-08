@@ -77,7 +77,7 @@ class ActivityController extends Controller
     public function update(ActivityRequest $request, Activity $activity, UpsertMasterRecord $upsert): RedirectResponse
     {
         $validated = $request->validated();
-        $data = collect($validated)->only(['process_id', 'activity_unit_id', 'emission_factor_id', 'description', 'sort_order'])->all();
+        $data = collect($validated)->only(['activity_unit_id', 'emission_factor_id', 'description', 'sort_order'])->all();
 
         if (! array_key_exists('sort_order', $data) || $data['sort_order'] === null) {
             unset($data['sort_order']);

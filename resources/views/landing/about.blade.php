@@ -80,10 +80,7 @@
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                 <div class="min-w-0">
                                     <p class="text-base font-bold leading-6">{{ $boundary['number'] }}</p>
-                                    <h3 class="mt-3 text-2xl font-bold leading-8">{{ $boundary['title'] }}</h3>
-                                    @if ($boundary['scope'])
-                                        <p class="mt-2 text-base leading-6">{{ $boundary['scope'] }}</p>
-                                    @endif
+                                    <h3 class="mt-3 text-xl font-bold leading-8">{{ $boundary['title'] }}</h3>
                                 </div>
                                 <dl class="min-w-0 rounded-xl border border-pine-900/20 px-4 py-3 sm:w-44 sm:shrink-0 lg:w-40 xl:w-44">
                                     <dt class="text-sm font-medium">Estimasi jejak karbon</dt>
@@ -100,7 +97,7 @@
                             @endif
                             @if ($boundary['activities'] !== [])
                                 <h4 class="mt-5 text-base font-bold leading-6">Kegiatan yang Disertakan</h4>
-                                <ul class="mt-3 list-disc space-y-2 pl-6 text-lg leading-[30px]">
+                                <ul class="mt-3 list-disc space-y-2 pl-6 text-base leading-[30px]">
                                     @foreach ($boundary['activities'] as $activity)
                                         <li>{{ $activity }}</li>
                                     @endforeach
