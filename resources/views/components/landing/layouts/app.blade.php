@@ -1,5 +1,5 @@
 @props([
-    'title' => 'Kalkulator Jejak Karbon Produk Tekstil | Sekar Kawung',
+    'title' => 'Kalkulator Jejak Karbon Produk Tekstil | Gekiori oleh Sekar Kawung',
     'description' => 'Hitung estimasi jejak karbon produk tekstil tenun Gedog Tuban dan ATBM Pisano berdasarkan data aktivitas, faktor emisi, dan ruang lingkup produksi.',
     'image' => null,
     'imageAlt' => 'Kalkulator jejak karbon produk tekstil Sekar Kawung',
