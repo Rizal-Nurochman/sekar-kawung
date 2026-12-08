@@ -157,8 +157,8 @@
                 <img src="{{ asset('images/landing/credits/universitas-kristen-maranatha.jpg') }}" alt="Universitas Kristen Maranatha" width="1280" height="1280" class="absolute inset-x-0 top-1/2 h-auto w-full -translate-y-1/2" style="filter: url(#maranatha-logo-on-white)" decoding="async" loading="lazy">
             </li>
             <li class="flex items-center gap-3 sm:gap-4">
-                <img src="{{ asset('images/landing/credits/sith-itb.jpg') }}" alt="SITH ITB" width="1280" height="596" class="h-auto w-24 sm:w-32" decoding="async" loading="lazy">
                 <img src="{{ asset('images/landing/credits/institut-teknologi-bandung.jpg') }}" alt="Institut Teknologi Bandung" width="1280" height="1280" class="size-10 rounded-full sm:size-14" decoding="async" loading="lazy">
+                <img src="{{ asset('images/landing/credits/sith-itb.jpg') }}" alt="SITH ITB" width="1280" height="596" class="h-auto w-24 sm:w-32" decoding="async" loading="lazy">
             </li>
             <li class="min-w-0">
                 <img src="{{ asset('images/landing/credits/universitas-airlangga.webp') }}" alt="Universitas Airlangga" width="768" height="768" class="size-10 sm:size-14" decoding="async" loading="lazy">
