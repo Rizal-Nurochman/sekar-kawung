@@ -95,7 +95,7 @@ class BuildReportPdfData
         $now = Carbon::now();
 
         return [
-            'title' => 'Laporan Jejak Karbon Produk — Kustom',
+            'title' => 'Laporan Jejak Karbon Produk - Kustom',
             'meta' => [
                 'date' => $now->translatedFormat('j F Y'),
                 'scheme_summary' => 'Kustom',
@@ -123,6 +123,7 @@ class BuildReportPdfData
             'items.activity.process.boundary.scheme',
             'items.activity.activityUnit',
             'items.activity.emissionFactor.source',
+            'items.activity.options',
             'items.option.activityUnit',
             'items.option.emissionFactor.source',
         ]);
@@ -162,6 +163,7 @@ class BuildReportPdfData
                 $unit = $item->option?->activityUnit?->unit_name ?? $item->activity?->activityUnit?->unit_name ?? '';
                 $source = $item->option?->emissionFactor?->source ?? $item->activity?->emissionFactor?->source;
                 $isHeritage = $item->activity?->emissionFactor === null && ($item->activity?->options->isEmpty() ?? true);
+                $inputType = (string) ($item->activity?->input_type ?? 'quantity');
 
                 return [
                     'activity_id' => $item->activity_id,
@@ -172,6 +174,8 @@ class BuildReportPdfData
                     'option' => $item->option?->description,
                     'quantity' => (float) $item->quantity,
                     'unit' => $unit,
+                    'input_type' => $inputType,
+                    'is_boolean' => $inputType === 'boolean',
                     'factor' => (float) $factor,
                     'source' => $source?->title,
                     'source_link' => $source?->link_reference,
@@ -257,5 +261,51 @@ class BuildReportPdfData
             'total_emission' => $total,
             'is_custom' => false,
         ];
+    }
+
+    /**
+     * Build complete PDF data for one boundary inside a persisted report.
+     *
+     * @return array<string, mixed>|null Null when the boundary has no rows.
+     */
+    public static function fromPersistedBoundary(SustainabilityReport $report, int $boundaryId): ?array
+    {
+        $data = self::fromPersisted($report);
+
+        $section = $data['boundaries']->first(
+            fn (array $section): bool => (int) $section['id'] === $boundaryId
+        );
+
+        if ($section === null || (int) ($section['count'] ?? 0) === 0) {
+            return null;
+        }
+
+        $schemeName = filled($section['scheme'] ?? null)
+            ? (string) $section['scheme']
+            : 'Tanpa skema';
+
+        $sources = collect($section['items'] ?? [])
+            ->filter(fn (array $row): bool => filled($row['source'] ?? null))
+            ->map(fn (array $row): array => [
+                'title' => (string) $row['source'],
+                'link' => filled($row['source_link'] ?? null) ? (string) $row['source_link'] : null,
+            ])
+            ->unique('title')
+            ->values();
+
+        $data['title'] = 'Laporan Jejak Karbon Produk - '.$section['description'];
+        $data['boundaries'] = collect([$section]);
+        $data['scheme_totals'] = collect([[
+            'name' => $schemeName,
+            'total' => (float) ($section['total'] ?? 0),
+            'filled' => (int) ($section['filled'] ?? 0),
+            'count' => (int) ($section['count'] ?? 0),
+        ]]);
+        $data['sources'] = $sources;
+        $data['total_emission'] = (float) ($section['total'] ?? 0);
+        $data['meta']['scope_count'] = 1;
+        $data['meta']['scheme_summary'] = $schemeName;
+
+        return $data;
     }
 }

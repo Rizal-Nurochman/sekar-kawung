@@ -113,3 +113,100 @@ it('does not assign the original product copy to an unrelated boundary with an e
     expect($boundary->id)->toBe(1);
     $this->get('/about')->assertOk()->assertSee('Ruang lingkup kain lokal')->assertDontSee('Kain Gedog Tuban');
 });
+
+it('offers report details for each scope that has data in the active report', function () {
+    $this->seed(LcaMasterDataSeeder::class);
+    $cloth = Boundary::findOrFail(1);
+    $batik = Boundary::findOrFail(2);
+    $factor = EmissionFactor::factory()->create(['ef_value' => 2.5]);
+    $clothActivity = Activity::factory()->for(Process::factory()->for($cloth))->for($factor)->create(['description' => 'Pemintalan serat kapas']);
+    $batikActivity = Activity::factory()->for(Process::factory()->for($batik))->for($factor)->create();
+
+    aboutReport($batik, $clothActivity, 18, [
+        ['activity_id' => $batikActivity->id, 'quantity' => 10],
+    ]);
+
+    $response = $this->get('/about')->assertOk()
+        ->assertSee('Lihat laporan')
+        ->assertSee('Laporan belum tersedia.')
+        ->assertSee('x-data="aboutReport(', false)
+        ->assertSee('x-on:click.prevent="openReport('.$cloth->id.')"', false);
+
+    $reports = $response->viewData('reportModalData');
+
+    expect($reports)->toHaveKey($cloth->id)
+        ->and($reports[$cloth->id]['total_display'])->toBe('45')
+        ->and($reports[$cloth->id]['pdf_url'])->toContain('pdf='.$cloth->id)
+        ->and(collect($reports[$cloth->id]['items'])->pluck('activity'))->toContain('Pemintalan serat kapas')
+        ->and($reports[$cloth->id]['stages'])->toHaveCount(1)
+        ->and($reports)->not->toHaveKey(Boundary::findOrFail(3)->id);
+});
+
+it('does not offer a report link when no report is active', function () {
+    $this->seed(LcaMasterDataSeeder::class);
+
+    $this->get('/about')->assertOk()
+        ->assertDontSee('Lihat laporan')
+        ->assertSee('Laporan belum tersedia.')
+        ->assertViewHas('reportModalData', []);
+});
+
+it('reflects admin-managed scope copy on the about page', function () {
+    $boundary = Boundary::factory()->create(['description' => 'Ruang lingkup awal']);
+    $process = Process::factory()->for($boundary)->create(['description' => 'Proses awal']);
+
+    $this->get('/about')->assertOk()
+        ->assertSee('Ruang lingkup awal')
+        ->assertSee('Proses awal');
+
+    $boundary->update(['about_summary' => 'Ringkasan terbaru dari admin']);
+    $process->update(['description' => 'Proses terbaru dari admin']);
+
+    $this->get('/about')->assertOk()
+        ->assertSee('Ringkasan terbaru dari admin')
+        ->assertSee('Proses terbaru dari admin')
+        ->assertDontSee('Proses awal');
+});
+
+it('downloads a pdf scoped to one boundary from the about page', function () {
+    $boundary = Boundary::factory()->create(['description' => 'Ruang lingkup pilihan']);
+    $factor = EmissionFactor::factory()->create(['ef_value' => 2]);
+    $activity = Activity::factory()->for(Process::factory()->for($boundary))->for($factor)->create();
+    aboutReport($boundary, $activity, 5);
+
+    $response = $this->get('/about?pdf='.$boundary->id);
+
+    $response->assertOk()->assertHeader('content-type', 'application/pdf');
+    expect($response->headers->get('content-disposition'))
+        ->toContain('ruang-lingkup-pilihan')
+        ->toContain('.pdf');
+});
+
+it('returns 404 for a scope pdf when no report is active', function () {
+    $boundary = Boundary::factory()->create();
+
+    $this->get('/about?pdf='.$boundary->id)->assertNotFound();
+});
+
+it('returns 404 for a scope pdf when the active report has no items', function () {
+    $boundary = Boundary::factory()->create();
+
+    app(UpsertReport::class)->handle([
+        'scheme_id' => $boundary->scheme_id,
+        'boundary_id' => $boundary->id,
+        'is_active' => true,
+        'items' => [],
+    ]);
+
+    $this->get('/about?pdf='.$boundary->id)->assertNotFound();
+});
+
+it('returns 404 for a scope pdf that is not part of the active report', function () {
+    $boundary = Boundary::factory()->create();
+    $factor = EmissionFactor::factory()->create(['ef_value' => 2]);
+    $activity = Activity::factory()->for(Process::factory()->for($boundary))->for($factor)->create();
+    aboutReport($boundary, $activity, 5);
+    $other = Boundary::factory()->create();
+
+    $this->get('/about?pdf='.$other->id)->assertNotFound();
+});
