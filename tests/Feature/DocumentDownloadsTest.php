@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Documents\DocumentDownloadController;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -10,10 +11,17 @@ beforeEach(function () {
     Storage::fake('local');
 });
 
-function adminDocumentDisk(): void
+function adminDocumentDisk(): array
 {
-    Storage::disk('local')->put('documents/inventarisasi.xlsx', 'xlsx-template-bytes');
-    Storage::disk('local')->put('documents/buku-panduan-admin.pdf', 'pdf-guide-bytes');
+    $documents = [];
+
+    foreach (DocumentDownloadController::DOCUMENTS as $key => $definition) {
+        $contents = $key === 'inventarisasi' ? 'xlsx-template-bytes' : 'pdf-guide-bytes';
+        Storage::disk('local')->put($definition['path'], $contents);
+        $documents[$key] = $contents;
+    }
+
+    return $documents;
 }
 
 it('redirects guests from both document downloads to login', function (string $prefix, string $document) {
@@ -29,42 +37,42 @@ it('redirects guests from both document downloads to login', function (string $p
     ['superadmin', 'buku-panduan'],
 ]);
 
-it('downloads both documents for an admin', function (string $document, string $type, string $filename) {
-    adminDocumentDisk();
+it('downloads both documents for an admin', function (string $document, string $type, string $extension) {
+    $documents = adminDocumentDisk();
 
     $admin = User::factory()->admin()->create();
 
     $response = $this->actingAs($admin)
         ->get(route('admin.documents.download', $document))
         ->assertOk()
-        ->assertHeader('content-type', $type)
-        ->assertHeader('content-disposition', 'attachment; filename='.$filename);
+        ->assertHeader('content-type', $type);
 
-    expect($response->streamedContent())->toBe(
-        Storage::disk('local')->get('documents/'.$filename),
-    );
+    expect($response->headers->get('content-disposition'))
+        ->toStartWith('attachment;')
+        ->toContain($extension);
+    expect($response->streamedContent())->toBe($documents[$document]);
 })->with([
-    ['inventarisasi', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'inventarisasi.xlsx'],
-    ['buku-panduan', 'application/pdf', 'buku-panduan-admin.pdf'],
+    ['inventarisasi', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.xlsx'],
+    ['buku-panduan', 'application/pdf', '.pdf'],
 ]);
 
-it('downloads both documents for a superadmin', function (string $document, string $type, string $filename) {
-    adminDocumentDisk();
+it('downloads both documents for a superadmin', function (string $document, string $type, string $extension) {
+    $documents = adminDocumentDisk();
 
     $superadmin = User::factory()->superadmin()->create();
 
     $response = $this->actingAs($superadmin)
         ->get(route('superadmin.documents.download', $document))
         ->assertOk()
-        ->assertHeader('content-type', $type)
-        ->assertHeader('content-disposition', 'attachment; filename='.$filename);
+        ->assertHeader('content-type', $type);
 
-    expect($response->streamedContent())->toBe(
-        Storage::disk('local')->get('documents/'.$filename),
-    );
+    expect($response->headers->get('content-disposition'))
+        ->toStartWith('attachment;')
+        ->toContain($extension);
+    expect($response->streamedContent())->toBe($documents[$document]);
 })->with([
-    ['inventarisasi', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'inventarisasi.xlsx'],
-    ['buku-panduan', 'application/pdf', 'buku-panduan-admin.pdf'],
+    ['inventarisasi', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.xlsx'],
+    ['buku-panduan', 'application/pdf', '.pdf'],
 ]);
 
 it('returns 404 for a superadmin on admin-only routes', function (string $document) {

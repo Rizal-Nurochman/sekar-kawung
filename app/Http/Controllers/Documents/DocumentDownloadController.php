@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentDownloadController extends Controller
 {
-    private const DOCUMENTS = [
+    public const DOCUMENTS = [
         'inventarisasi' => [
             'path' => 'documents/Form_Inventarisasi_Aktivitas_PCF_Sekar_Kawung 1.0.xlsx',
             'headers' => [
