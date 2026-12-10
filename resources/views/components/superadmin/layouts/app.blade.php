@@ -71,6 +71,16 @@
                 @endforeach
             </nav>
             <div class="border-t border-white/[0.08] p-2.5">
+                <div class="space-y-0.5 px-1 pb-2" aria-label="Unduhan dokumen">
+                    <a href="{{ route('superadmin.documents.download', 'inventarisasi') }}" class="flex items-center gap-2 rounded-control px-2 py-1.5 text-[13px] font-medium text-footer-link/80 transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-pale">
+                        <x-lucide-file-spreadsheet class="size-4 shrink-0 text-sage-muted/60" aria-hidden="true" />
+                        Inventarisasi (.xlsx)
+                    </a>
+                    <a href="{{ route('superadmin.documents.download', 'buku-panduan') }}" class="flex items-center gap-2 rounded-control px-2 py-1.5 text-[13px] font-medium text-footer-link/80 transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-pale">
+                        <x-lucide-book-open class="size-4 shrink-0 text-sage-muted/60" aria-hidden="true" />
+                        Buku Panduan (.pdf)
+                    </a>
+                </div>
                 <div class="flex items-center gap-2 rounded-control px-2 py-1.5">
                     <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-semibold text-white">{{ mb_strtoupper(mb_substr(auth()->user()?->name ?? 'A',0,1)) }}</span>
                     <div class="min-w-0 flex-1">

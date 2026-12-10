@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CalculatorController as AdminCalculatorController
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReportPdfController as AdminReportPdfController;
+use App\Http\Controllers\Documents\DocumentDownloadController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OldHomeController;
 use App\Http\Controllers\Public\AboutController;
@@ -69,6 +70,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('reports/{report}/activate', [ActiveReportController::class, 'store'])->name('reports.activate');
         Route::delete('reports/{report}/activate', [ActiveReportController::class, 'destroy'])->name('reports.deactivate');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+        Route::get('/documents/{document}', DocumentDownloadController::class)
+            ->where('document', 'inventarisasi|buku-panduan')
+            ->name('documents.download');
     });
 });
 
@@ -117,4 +121,8 @@ Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'superadmi
     Route::resource('options', SuperadminOptionController::class)->except(['show']);
 
     Route::post('reorder/{type}', [SuperadminReorderController::class, '__invoke'])->name('reorder');
+
+    Route::get('/documents/{document}', DocumentDownloadController::class)
+        ->where('document', 'inventarisasi|buku-panduan')
+        ->name('documents.download');
 });

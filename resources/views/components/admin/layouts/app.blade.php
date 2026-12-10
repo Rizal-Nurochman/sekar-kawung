@@ -81,6 +81,16 @@
             </nav>
 
             <div class="border-t border-white/10 p-3">
+                <div class="space-y-0.5 px-1 pb-2.5" aria-label="Unduhan dokumen">
+                    <a href="{{ route('admin.documents.download', 'inventarisasi') }}" class="flex items-center gap-2.5 rounded-control px-2 py-1.5 text-[13.5px] font-medium text-footer-link/85 transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-pale">
+                        <x-lucide-file-spreadsheet class="size-[18px] shrink-0 text-sage-muted/70" aria-hidden="true" />
+                        Inventarisasi (.xlsx)
+                    </a>
+                    <a href="{{ route('admin.documents.download', 'buku-panduan') }}" class="flex items-center gap-2.5 rounded-control px-2 py-1.5 text-[13.5px] font-medium text-footer-link/85 transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-pale">
+                        <x-lucide-book-open class="size-[18px] shrink-0 text-sage-muted/70" aria-hidden="true" />
+                        Buku Panduan (.pdf)
+                    </a>
+                </div>
                 <div class="flex items-center gap-2.5 rounded-control px-2 py-1.5">
                     <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-[13px] font-semibold text-white" aria-hidden="true">
                         {{ mb_strtoupper(mb_substr(auth()->user()?->name ?? 'A', 0, 1)) }}
