@@ -162,6 +162,17 @@
             </header>
 
             <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+                <div class="mb-5 flex flex-wrap gap-2 lg:hidden" aria-label="Unduhan dokumen">
+                    <a href="{{ route('admin.documents.download', 'inventarisasi') }}" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-pine-900 transition-colors hover:bg-mist-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-900">
+                        <x-lucide-file-spreadsheet class="size-4 shrink-0 text-sage-600" aria-hidden="true" />
+                        Inventarisasi (.xlsx)
+                    </a>
+                    <a href="{{ route('admin.documents.download', 'buku-panduan') }}" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-pine-900 transition-colors hover:bg-mist-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-900">
+                        <x-lucide-book-open class="size-4 shrink-0 text-sage-600" aria-hidden="true" />
+                        Buku Panduan (.pdf)
+                    </a>
+                </div>
+
                 @if (session('status'))
                     <div class="mb-5 flex items-start gap-2.5 rounded-panel border border-sage-500/30 bg-white px-4 py-3" role="status">
                         <x-lucide-circle-check class="mt-0.5 text-sage-600" />

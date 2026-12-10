@@ -120,6 +120,10 @@
                 </div>
             </header>
             <main id="main" class="mx-auto w-full max-w-[1120px] flex-1 px-4 py-5 sm:px-6 lg:py-7">
+                <div class="mb-4 flex flex-wrap gap-2 lg:hidden" aria-label="Unduhan dokumen">
+                    <a href="{{ route('superadmin.documents.download', 'inventarisasi') }}" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-pine-900 transition-colors hover:bg-mist-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-900"><x-lucide-file-spreadsheet class="size-4 shrink-0 text-sage-600" aria-hidden="true" />Inventarisasi (.xlsx)</a>
+                    <a href="{{ route('superadmin.documents.download', 'buku-panduan') }}" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-pine-900 transition-colors hover:bg-mist-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-900"><x-lucide-book-open class="size-4 shrink-0 text-sage-600" aria-hidden="true" />Buku Panduan (.pdf)</a>
+                </div>
                 @if(session('status'))
                     <div class="mb-4 flex items-start gap-2 rounded-control border border-line bg-white px-3 py-2.5" role="status"><x-lucide-check class="mt-0.5 size-4 text-sage-600" /><p class="text-[13px] leading-5 text-pine-900">{{ session('status') }}</p></div>
                 @endif

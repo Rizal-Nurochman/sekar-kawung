@@ -140,3 +140,27 @@ it('shows both downloads in the superadmin sidebar footer', function () {
         ->assertSee('href="'.route('superadmin.documents.download', 'inventarisasi').'"', false)
         ->assertSee('href="'.route('superadmin.documents.download', 'buku-panduan').'"', false);
 });
+
+it('renders both downloads twice for an admin so they are reachable on mobile', function () {
+    $admin = User::factory()->admin()->create();
+
+    $html = $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->getContent();
+
+    expect(substr_count($html, 'href="'.route('admin.documents.download', 'inventarisasi').'"'))->toBe(2)
+        ->and(substr_count($html, 'href="'.route('admin.documents.download', 'buku-panduan').'"'))->toBe(2);
+});
+
+it('renders both downloads twice for a superadmin so they are reachable on mobile', function () {
+    $superadmin = User::factory()->superadmin()->create();
+
+    $html = $this->actingAs($superadmin)
+        ->get(route('superadmin.dashboard'))
+        ->assertOk()
+        ->getContent();
+
+    expect(substr_count($html, 'href="'.route('superadmin.documents.download', 'inventarisasi').'"'))->toBe(2)
+        ->and(substr_count($html, 'href="'.route('superadmin.documents.download', 'buku-panduan').'"'))->toBe(2);
+});
