@@ -181,9 +181,9 @@
                     <a href="{{ route('methodology') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Metodologi</a>
                     <a href="{{ route('calculator') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Kalkulator Publik</a>
                     <a href="https://sekarkawung.com" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Sekar Kawung</a>
-                    <a href="{{ asset('docs/buku-panduan-gekiori.pdf') }}" download class="mt-3 flex items-center gap-2 border-t border-pine-900/10 px-3 pb-2 pt-3 text-base font-semibold text-pine-900 transition-colors hover:bg-mist-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-900">
+                    <a href="{{ asset('docs/User Guide Gekiori By Sekar Kawung.pdf') }}" download class="mt-3 flex items-center gap-2 border-t border-pine-900/10 px-3 pb-2 pt-3 text-base font-semibold text-pine-900 transition-colors hover:bg-mist-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-900">
                         <x-lucide-download class="size-5 shrink-0 text-sage-600" aria-hidden="true" />
-                        Unduh Buku Panduan (PDF)
+                        Unduh Buku Panduan
                     </a>
                 </nav>
             </div>
@@ -214,7 +214,7 @@
                         <li><a href="{{ route('about') }}" class="transition-colors hover:text-white">Tentang</a></li>
                         <li><a href="{{ route('methodology') }}" class="transition-colors hover:text-white">Metodologi</a></li>
                         <li><a href="{{ route('calculator') }}" class="transition-colors hover:text-white">Kalkulator Publik</a></li>
-                        <li><a href="{{ asset('docs/buku-panduan-gekiori.pdf') }}" download class="transition-colors hover:text-white">Buku Panduan (PDF)</a></li>
+                        <li><a href="{{ asset('docs/User Guide Gekiori By Sekar Kawung.pdf') }}" download class="transition-colors hover:text-white">Buku Panduan</a></li>
                     </ul>
                 </div>
 
