@@ -145,17 +145,25 @@
 
     <div class="sticky top-3 z-40 bg-transparent px-4 sm:top-4 sm:px-6">
         <header x-data="navigation" class="relative mx-auto w-full max-w-[1200px]">
-            <nav class="flex items-center justify-between rounded-full border border-white/65 bg-white/70 px-4 py-2 shadow-[0_10px_28px_0_rgba(0,53,36,0.16)] backdrop-blur-[14px] sm:px-6" aria-label="Navigasi utama">
-                <a href="{{ route('home') }}" class="flex h-10 shrink-0 items-center sm:h-12" aria-label="Gekiori oleh Sekar Kawung — Beranda">
+            <nav class="flex items-center justify-between rounded-full border border-white/65 bg-white/70 px-4 py-2 shadow-[0_10px_28px_0_rgba(0,53,36,0.16)] backdrop-blur-[14px] sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]" aria-label="Navigasi utama">
+                <a href="{{ route('home') }}" class="flex h-10 shrink-0 items-center sm:h-12 lg:justify-self-start" aria-label="Gekiori oleh Sekar Kawung — Beranda">
                     <img src="{{ asset('images/landing/navbar-gekiori-lockup.png') }}" alt="" width="1059" height="220" class="block aspect-[1059/220] h-7 w-auto max-w-full object-contain sm:h-8" decoding="async" fetchpriority="high">
                 </a>
 
-                <div class="hidden items-center gap-3 whitespace-nowrap text-base leading-6 text-pine-900 md:flex lg:gap-10">
+                <div class="hidden items-center gap-3 whitespace-nowrap text-base leading-6 text-pine-900 md:flex lg:justify-self-center lg:gap-6">
                     <a href="{{ route('home') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('home') ? 'font-bold' : 'font-normal' }}">Beranda</a>
                     <a href="{{ route('about') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('about') ? 'font-bold' : 'font-normal' }}">Tentang</a>
                     <a href="{{ route('methodology') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('methodology') ? 'font-bold' : 'font-normal' }}">Metodologi</a>
                     <a href="{{ route('calculator') }}" class="tracking-normal transition-colors hover:text-sage-600 {{ request()->routeIs('calculator') ? 'font-bold' : 'font-normal' }}">Kalkulator Publik</a>
                     <a href="https://sekarkawung.com" class="tracking-normal transition-colors hover:text-sage-600">Sekar Kawung</a>
+                </div>
+
+                <div class="hidden items-center md:flex lg:justify-self-end">
+                    <a href="{{ asset('docs/User Guide Gekiori By Sekar Kawung.pdf') }}" download class="inline-flex shrink-0 items-center gap-1.5 font-semibold tracking-normal transition-colors hover:text-sage-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pine-900">
+                        <x-lucide-download class="size-[18px] shrink-0 text-sage-600" aria-hidden="true" />
+                        <span class="hidden lg:inline text-sage-600">Buku Panduan</span>
+                        <span class="lg:hidden">Panduan</span>
+                    </a>
                 </div>
 
                 <div class="flex items-center md:hidden">
@@ -173,6 +181,10 @@
                     <a href="{{ route('methodology') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Metodologi</a>
                     <a href="{{ route('calculator') }}" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Kalkulator Publik</a>
                     <a href="https://sekarkawung.com" class="block rounded-xl px-3 py-2 text-base text-pine-900 hover:bg-mist-100">Sekar Kawung</a>
+                    <a href="{{ asset('docs/buku-panduan-gekiori.pdf') }}" download class="mt-3 flex items-center gap-2 border-t border-pine-900/10 px-3 pb-2 pt-3 text-base font-semibold text-pine-900 transition-colors hover:bg-mist-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-900">
+                        <x-lucide-download class="size-5 shrink-0 text-sage-600" aria-hidden="true" />
+                        Unduh Buku Panduan (PDF)
+                    </a>
                 </nav>
             </div>
         </header>
@@ -202,6 +214,7 @@
                         <li><a href="{{ route('about') }}" class="transition-colors hover:text-white">Tentang</a></li>
                         <li><a href="{{ route('methodology') }}" class="transition-colors hover:text-white">Metodologi</a></li>
                         <li><a href="{{ route('calculator') }}" class="transition-colors hover:text-white">Kalkulator Publik</a></li>
+                        <li><a href="{{ asset('docs/buku-panduan-gekiori.pdf') }}" download class="transition-colors hover:text-white">Buku Panduan (PDF)</a></li>
                     </ul>
                 </div>
 

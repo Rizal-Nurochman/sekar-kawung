@@ -120,3 +120,20 @@ it('links to the Sekar Kawung website after the calculator in both navigation me
         expect($navigation[1] ?? '')->toMatch('~>Kalkulator Publik</a>\s*<a href="https://sekarkawung\.com"[^>]*>Sekar Kawung</a>~');
     }
 });
+
+it('offers the visitor guide as a pdf download in both navigation menus and the footer', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+    $guideUrl = preg_quote(asset('docs/buku-panduan-gekiori.pdf'), '~');
+
+    foreach (['Navigasi utama', 'Navigasi seluler'] as $label) {
+        preg_match('~<nav\b[^>]*aria-label="'.$label.'"[^>]*>(.*?)</nav>~s', $html, $navigation);
+
+        expect($navigation[1] ?? '')->toMatch('~<a href="'.$guideUrl.'"\s+download\b~')
+            ->toContain('Buku Panduan');
+    }
+
+    preg_match('~<footer[^>]*>(.*?)</footer>~s', $html, $footer);
+
+    expect($footer[1] ?? '')->toMatch('~<a href="'.$guideUrl.'"\s+download\b~')
+        ->toContain('Buku Panduan (PDF)');
+});
