@@ -6,7 +6,7 @@
     <div class="-mt-[84px] bg-foam-50 pt-[84px] sm:-mt-[92px] sm:pt-[92px]">
         <section class="mx-auto w-full max-w-[1200px] px-4 pb-10 pt-14 sm:px-6 lg:px-0">
             <p class="text-[13px] font-medium text-ink-muted">Kalkulator Publik</p>
-            <h1 class="mt-2 max-w-[688px] text-4xl font-bold leading-tight tracking-[-0.02em] text-balance text-pine-900 sm:text-5xl sm:leading-[1.2]">Kalkulator Emisi Karbon</h1>
+            <h1 class="mt-2 max-w-[688px] text-4xl font-bold leading-tight tracking-[-0.02em] text-balance text-pine-900 sm:text-5xl sm:leading-[1.2]">Kalkulator Jejak Karbon</h1>
             <p class="mt-4 max-w-[65ch] text-lg leading-8 text-ink-soft">Isi aktivitas Anda tahap demi tahap, lalu lihat hasil perhitungan jejak karbon Anda secara langsung.</p>
         </section>
     </div>
@@ -22,7 +22,7 @@
     @elseif ($mode === 'start')
         <section class="mx-auto flex min-h-[40dvh] w-full max-w-[1200px] items-center justify-center px-4 pb-20 sm:px-6 lg:px-0">
             <div class="w-full max-w-md">
-                <h2 class="text-xl font-bold leading-7 tracking-tight text-pine-900">Kalkulator Emisi Karbon</h2>
+                <h2 class="text-xl font-bold leading-7 tracking-tight text-pine-900">Kalkulator Jejak Karbon</h2>
 
                 <form id="start-form" method="POST" action="{{ route('calculator.start') }}" class="mt-6">
                     @csrf
